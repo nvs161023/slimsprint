@@ -236,8 +236,10 @@ _tmr.push({id: "3824928", type: "pageView", start: (new Date()).getTime()});
         form.hidden = true;
         form.style.display = "none";
         message.dataset.state = "success";
-        if (typeof window.slimGoal === "function") { try { window.slimGoal("lead_success"); } catch (_) {} }
-        try { window._tmr = window._tmr || []; window._tmr.push({ type: 'reachGoal', id: 3824928, goal: 'lead_success'}); } catch (_) {}
+        if (result.saved === true) {
+          if (typeof window.slimGoal === "function") { try { window.slimGoal("lead_success"); } catch (_) {} }
+          try { window._tmr = window._tmr || []; window._tmr.push({ type: 'reachGoal', id: 3824928, goal: 'lead_success'}); } catch (_) {}
+        }
         message.textContent = "Спасибо! Твоя заявка принята. Мы сообщим о запуске SlimSprint.";
       } catch (error) {
         message.dataset.state = "error";

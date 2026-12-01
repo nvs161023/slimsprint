@@ -1,0 +1,51 @@
+-- Draft YDB schema; not yet executed.
+CREATE TABLE product_submissions (
+ submission_id Utf8 NOT NULL,
+ name Utf8 NOT NULL,
+ brand Utf8,
+ barcode Utf8,
+ category Utf8,
+ food_state Utf8,
+ basis Utf8 NOT NULL,
+ kcal Double NOT NULL,
+ protein Double NOT NULL,
+ fat Double NOT NULL,
+ carbs Double NOT NULL,
+ source_url Utf8,
+ evidence_key Utf8,
+ status Utf8 NOT NULL,
+ created_at Timestamp,
+ PRIMARY KEY (submission_id)
+);
+CREATE TABLE products (
+ product_id Utf8 NOT NULL,
+ name Utf8 NOT NULL,
+ brand Utf8,
+ barcode Utf8,
+ category Utf8,
+ food_state Utf8,
+ basis Utf8 NOT NULL,
+ kcal Double NOT NULL,
+ protein Double NOT NULL,
+ fat Double NOT NULL,
+ carbs Double NOT NULL,
+ source_url Utf8,
+ evidence_key Utf8,
+ approved_submission_id Utf8,
+ approved_at Timestamp,
+ version Uint64,
+ PRIMARY KEY (product_id)
+);
+CREATE TABLE product_reviews (
+ submission_id Utf8 NOT NULL,
+ review_id Utf8 NOT NULL,
+ reviewer_id Utf8 NOT NULL,
+ decision Utf8 NOT NULL,
+ reason Utf8,
+ reviewed_at Timestamp,
+ PRIMARY KEY (submission_id, review_id)
+);
+-- Public submission API must set pending status server-side.
+-- Only authenticated moderator may approve, using a transaction
+-- that records review and publishes product together.
+-- Never convert 100ml to 100g without confirmed density.

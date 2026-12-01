@@ -1,0 +1,5866 @@
+{
+  "source_commit_blob": "08c1cd5cd887e28987673f5ca83eb344e541ec7f",
+  "total": 829,
+  "policy": "Numerical checks only; source identity and values not independently verified. Energy differences are review flags, not errors.",
+  "records": [
+    {
+      "id": 169451,
+      "name": "Печень говяжья сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169451/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168626,
+      "name": "Печень говяжья тушёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168626/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168627,
+      "name": "Печень говяжья жареная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168627/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167862,
+      "name": "Печень свиная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167862/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167863,
+      "name": "Печень свиная тушёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167863/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171060,
+      "name": "Печень куриная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171060/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171061,
+      "name": "Печень куриная варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171061/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174491,
+      "name": "Печень куриная жареная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174491/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168625,
+      "name": "Сердце говяжье сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168625/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169448,
+      "name": "Сердце говяжье варёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169448/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169449,
+      "name": "Почки говяжьи сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169449/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169450,
+      "name": "Почки говяжьи варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169450/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170196,
+      "name": "Язык говяжий сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170196/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170598,
+      "name": "Язык говяжий варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170598/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170599,
+      "name": "Рубец говяжий сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170599/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174769,
+      "name": "Рубец говяжий варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174769/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168628,
+      "name": "Лёгкие говяжьи сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168628/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168629,
+      "name": "Лёгкие говяжьи тушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168629/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168267,
+      "name": "Сердце свиное сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168267/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168268,
+      "name": "Сердце свиное тушёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168268/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168270,
+      "name": "Почки свиные сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168270/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167860,
+      "name": "Почки свиные тушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167860/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168275,
+      "name": "Язык свиной сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168275/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168276,
+      "name": "Язык свиной тушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168276/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171456,
+      "name": "Желудки куриные сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171456/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171457,
+      "name": "Желудки куриные варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171457/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171458,
+      "name": "Сердце куриное сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171458/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171059,
+      "name": "Сердце куриное варёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171059/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171767,
+      "name": "Говядина, вырезка постная, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171767/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173988,
+      "name": "Говядина, вырезка с жиром, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173988/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168607,
+      "name": "Говядина, грудинка постная, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168607/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168664,
+      "name": "Говядина, грудинка с жиром, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168664/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174055,
+      "name": "Говядина, стейк из верхней части филейного отруба, постный, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174055/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168726,
+      "name": "Говядина, стейк из верхней части филейного отруба, с жиром, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168726/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171688,
+      "name": "Яблоко сырое с кожурой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171688/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171689,
+      "name": "Яблоко сырое без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171689/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173944,
+      "name": "Банан сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173944/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167762,
+      "name": "Клубника сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167762/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169097,
+      "name": "Апельсин сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169097/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169118,
+      "name": "Груша сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169118/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171705,
+      "name": "Авокадо сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171705/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168409,
+      "name": "Огурец сырой с кожурой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168409/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170457,
+      "name": "Помидор красный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170393,
+      "name": "Морковь сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170393/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170026,
+      "name": "Картофель сырой с кожурой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169975,
+      "name": "Капуста белокочанная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170000,
+      "name": "Лук репчатый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170000/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169230,
+      "name": "Чеснок сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169230/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170379,
+      "name": "Брокколи сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170379/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169291,
+      "name": "Кабачок цукини сырой с кожурой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169291/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169292,
+      "name": "Кабачок цукини варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169292/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168462,
+      "name": "Шпинат сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169251,
+      "name": "Шампиньоны белые сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169251/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170108,
+      "name": "Перец сладкий красный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170108/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169756,
+      "name": "Рис белый длиннозёрный сухой необогащённый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169756/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169757,
+      "name": "Рис белый длиннозёрный варёный без соли необогащённый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168935,
+      "name": "Рис белый длиннозёрный варёный с солью необогащённый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168935/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170685,
+      "name": "Гречневая крупа обжаренная сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170685/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170686,
+      "name": "Гречневая крупа обжаренная варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170686/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173904,
+      "name": "Овсяные хлопья обычные или быстрого приготовления сухие необогащённые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173904/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173905,
+      "name": "Овсяная каша на воде без соли необогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173905/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168927,
+      "name": "Макароны сухие необогащённые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168927/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168928,
+      "name": "Макароны варёные без соли необогащённые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168928/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171077,
+      "name": "Куриная грудка сырая без кожи и костей",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171077/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171477,
+      "name": "Куриная грудка запечённая без кожи",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171477/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171534,
+      "name": "Куриная грудка на гриле без кожи и костей",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171534/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171478,
+      "name": "Куриная грудка тушёная без кожи",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171478/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171287,
+      "name": "Яйцо куриное сырое целое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171287/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173424,
+      "name": "Яйцо куриное варёное вкрутую",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173424/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175167,
+      "name": "Лосось атлантический фермерский сырой — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175167/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175168,
+      "name": "Лосось атлантический фермерский приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175168/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173686,
+      "name": "Лосось атлантический дикий сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173686/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172217,
+      "name": "Молоко цельное 3,25% без добавленных витаминов A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172217/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171284,
+      "name": "Йогурт натуральный из цельного молока — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171284/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170886,
+      "name": "Йогурт натуральный маложирный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170886/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173430,
+      "name": "Масло сливочное несолёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173430/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173410,
+      "name": "Масло сливочное солёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173410/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171413,
+      "name": "Масло оливковое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171413/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171025,
+      "name": "Масло подсолнечное около 65% линолевой кислоты",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171025/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172420,
+      "name": "Чечевица сухая — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172420/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172421,
+      "name": "Чечевица варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172421/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173756,
+      "name": "Нут сухой — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173756/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173757,
+      "name": "Нут варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173757/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170567,
+      "name": "Миндаль",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170567/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169640,
+      "name": "Мёд",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169640/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169655,
+      "name": "Сахар-песок — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167746,
+      "name": "Лимон сырой без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167746/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167755,
+      "name": "Малина сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167755/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167765,
+      "name": "Арбуз сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167765/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168153,
+      "name": "Киви зелёный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168153/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168155,
+      "name": "Лайм сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168155/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169124,
+      "name": "Ананас сырой, все сорта",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169124/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169092,
+      "name": "Дыня канталупа сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169092/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169911,
+      "name": "Дыня медовая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169911/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169105,
+      "name": "Мандарин сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169105/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169134,
+      "name": "Гранат сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169134/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169910,
+      "name": "Манго сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169910/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169928,
+      "name": "Персик жёлтый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169928/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169941,
+      "name": "Хурма японская сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169941/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169942,
+      "name": "Хурма японская сушёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169942/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169949,
+      "name": "Слива сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169949/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171697,
+      "name": "Абрикос сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171697/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171711,
+      "name": "Голубика сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171711/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171719,
+      "name": "Черешня сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171719/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171722,
+      "name": "Клюква сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171722/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173021,
+      "name": "Инжир сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173021/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173030,
+      "name": "Крыжовник сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173030/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173033,
+      "name": "Грейпфрут сырой, разные сорта",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173033/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173946,
+      "name": "Ежевика сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173946/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173954,
+      "name": "Вишня кислая красная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173954/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173963,
+      "name": "Смородина чёрная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173963/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173964,
+      "name": "Смородина красная и белая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173964/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174683,
+      "name": "Виноград красный или зелёный европейский сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174683/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2263890,
+      "name": "Виноград красный без косточек сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2263890/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2263891,
+      "name": "Виноград зелёный без косточек сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2263891/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168389,
+      "name": "Спаржа сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168389/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168421,
+      "name": "Капуста кейл сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168421/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168422,
+      "name": "Лисички сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168422/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168423,
+      "name": "Сморчки сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168423/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168429,
+      "name": "Салат маслянистый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168429/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168431,
+      "name": "Салат листовой красный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168431/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168434,
+      "name": "Шампиньоны коричневые сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168434/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168436,
+      "name": "Шиитаке сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168436/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168448,
+      "name": "Тыква сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168448/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168449,
+      "name": "Тыква варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168449/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168451,
+      "name": "Редька восточная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168451/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168463,
+      "name": "Шпинат варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168463/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168482,
+      "name": "Батат сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168482/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168538,
+      "name": "Кукуруза сладкая белая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168538/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168539,
+      "name": "Кукуруза сладкая белая варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168539/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168576,
+      "name": "Перец халапеньо сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168576/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168580,
+      "name": "Вешенки сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168580/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169145,
+      "name": "Свёкла сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169145/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169225,
+      "name": "Огурец сырой без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169225/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169228,
+      "name": "Баклажан сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169228/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169229,
+      "name": "Баклажан варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169229/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169238,
+      "name": "Капуста кейл варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169238/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169242,
+      "name": "Шиитаке сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169242/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169246,
+      "name": "Лук-порей сырой (луковица и нижняя часть листьев)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169246/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169247,
+      "name": "Салат ромэн сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169247/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169248,
+      "name": "Салат айсберг сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169248/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169249,
+      "name": "Салат листовой зелёный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169249/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169252,
+      "name": "Шампиньоны белые варёные без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169252/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169255,
+      "name": "Шампиньоны портобелло сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169255/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169276,
+      "name": "Редис сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169276/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169289,
+      "name": "Патиссон сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169289/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169290,
+      "name": "Патиссон варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169290/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169295,
+      "name": "Тыква баттернат сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169295/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169298,
+      "name": "Тыква спагетти сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169298/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169383,
+      "name": "Перец сладкий жёлтый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169383/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169387,
+      "name": "Руккола сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169387/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169967,
+      "name": "Брокколи варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169967/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169969,
+      "name": "Брокколи замороженная нарезанная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169969/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169976,
+      "name": "Капуста белокочанная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169976/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169977,
+      "name": "Капуста краснокочанная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169977/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169978,
+      "name": "Капуста краснокочанная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169978/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169979,
+      "name": "Капуста пекинская сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169979/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169980,
+      "name": "Капуста пекинская варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169980/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169986,
+      "name": "Капуста цветная сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169988,
+      "name": "Сельдерей стеблевой сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169988/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169989,
+      "name": "Сельдерей стеблевой варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169989/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169998,
+      "name": "Кукуруза сладкая жёлтая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169998/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169999,
+      "name": "Кукуруза сладкая жёлтая варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169999/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170001,
+      "name": "Лук репчатый варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170001/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170005,
+      "name": "Лук зелёный сырой (перо и луковица)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170005/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170008,
+      "name": "Лук сладкий сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170008/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170028,
+      "name": "Картофель белый сырой с кожурой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170028/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170029,
+      "name": "Картофель красный сырой с кожурой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170029/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170058,
+      "name": "Репа варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170058/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170096,
+      "name": "Помидор жёлтый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170096/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170106,
+      "name": "Перец чили красный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170106/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170110,
+      "name": "Перец сладкий красный варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170110/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170388,
+      "name": "Капуста савойская сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170388/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170389,
+      "name": "Капуста савойская варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170389/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170390,
+      "name": "Капуста пак-чой сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170390/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170391,
+      "name": "Капуста пак-чой варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170391/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170394,
+      "name": "Морковь варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170394/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170397,
+      "name": "Капуста цветная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170397/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170399,
+      "name": "Капуста цветная замороженная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170399/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170419,
+      "name": "Горошек зелёный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170419/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170420,
+      "name": "Горошек зелёный варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170420/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170427,
+      "name": "Перец сладкий зелёный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170427/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170428,
+      "name": "Перец сладкий зелёный варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170428/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170456,
+      "name": "Помидор зелёный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170456/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170465,
+      "name": "Репа сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170465/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170497,
+      "name": "Перец чили зелёный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170497/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170502,
+      "name": "Помидор оранжевый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170502/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 790577,
+      "name": "Лук красный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/790577/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 790646,
+      "name": "Лук жёлтый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/790646/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 1104962,
+      "name": "Лук белый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1104962/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2258591,
+      "name": "Перец сладкий оранжевый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2258591/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346401,
+      "name": "Картофель сорта рассет сырой без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346401/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346402,
+      "name": "Картофель красный сырой без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346402/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346403,
+      "name": "Картофель золотистый сырой без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346403/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346404,
+      "name": "Батат с оранжевой мякотью сырой без кожуры",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346404/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2710831,
+      "name": "Киви зелёный сырой очищенный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2710831/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167818,
+      "name": "Свиная корейка, мясо и жир, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167818/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167820,
+      "name": "Свиная корейка, мясо и жир, под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167820/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167821,
+      "name": "Свиная корейка, мясо и жир, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167821/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167839,
+      "name": "Свиная корейка без кости, отбивная, мясо и жир, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167839/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167841,
+      "name": "Свиная корейка без кости, отбивная, мясо и жир, под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167841/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167842,
+      "name": "Свиная корейка без кости, кусок, мясо и жир, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167842/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167904,
+      "name": "Свиная вырезка, мясо и жир, под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167904/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167905,
+      "name": "Свиная вырезка, мясо и жир, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167905/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168230,
+      "name": "Свиная корейка, только постное мясо, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168230/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168232,
+      "name": "Свиная корейка, только постное мясо, под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168232/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168233,
+      "name": "Свиная корейка, только постное мясо, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168233/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168249,
+      "name": "Свиная вырезка, только постное мясо, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168249/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168250,
+      "name": "Свиная вырезка, только постное мясо, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168250/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168251,
+      "name": "Свиная корейка без кости, отбивная, только постное мясо, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168251/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168253,
+      "name": "Свиная корейка без кости, отбивная, только постное мясо, под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168253/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168254,
+      "name": "Свиная корейка без кости, кусок, только постное мясо, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168254/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168312,
+      "name": "Свиная вырезка, мясо и жир, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168312/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168313,
+      "name": "Свиная вырезка, только постное мясо, под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168313/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168314,
+      "name": "Свиная корейка без кости, кусок, мясо и жир, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168314/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168315,
+      "name": "Свиная корейка без кости, кусок, только постное мясо, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168315/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168650,
+      "name": "Говяжий фарш, 30% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168650/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168651,
+      "name": "Говяжий фарш, 30% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168651/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168652,
+      "name": "Говяжий фарш, 30% жира, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168652/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171052,
+      "name": "Куриное мясо без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171052/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171054,
+      "name": "Куриное мясо без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171054/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171062,
+      "name": "Курица, светлое мясо, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171062/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171065,
+      "name": "Куриное тёмное мясо с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171065/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171067,
+      "name": "Куриное тёмное мясо без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171067/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171069,
+      "name": "Куриное тёмное мясо без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171069/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171071,
+      "name": "Куриная спинка, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171071/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171073,
+      "name": "Куриная спинка, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171073/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171075,
+      "name": "Куриная грудка, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171075/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171081,
+      "name": "Индейка, мясо, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171081/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171086,
+      "name": "Индейка, шея, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171086/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171088,
+      "name": "Индейка, светлое мясо, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171088/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171089,
+      "name": "Индейка, светлое мясо, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171089/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171090,
+      "name": "Индейка, тёмное мясо, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171090/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171096,
+      "name": "Индейка, спинка, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171096/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171097,
+      "name": "Индейка, спинка, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171097/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171098,
+      "name": "Индейка, грудка, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171098/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171447,
+      "name": "Куриное мясо с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171447/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171450,
+      "name": "Куриное мясо с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171450/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171461,
+      "name": "Курица, светлое мясо, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171461/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171463,
+      "name": "Куриное тёмное мясо с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171463/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171464,
+      "name": "Курица, светлое мясо, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171464/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171466,
+      "name": "Курица, светлое мясо, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171466/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171469,
+      "name": "Куриная спинка, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171469/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171472,
+      "name": "Куриная спинка, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171472/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171474,
+      "name": "Куриная грудка, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171474/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171479,
+      "name": "Индейка, мясо, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171479/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171480,
+      "name": "Индейка, мясо, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171480/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171481,
+      "name": "Индейка, мясо, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171481/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171489,
+      "name": "Индейка, тёмное мясо, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171489/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171496,
+      "name": "Индейка, грудка, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171496/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171497,
+      "name": "Индейка, крыло, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171497/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171498,
+      "name": "Индейка, крыло, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171498/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171790,
+      "name": "Говяжий фарш, 5% жира, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171790/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171791,
+      "name": "Говяжий фарш, 5% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171791/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171792,
+      "name": "Говяжий фарш, 5% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171792/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171793,
+      "name": "Говяжий фарш, 10% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171793/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171796,
+      "name": "Говяжий фарш, 15% жира, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171796/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171797,
+      "name": "Говяжий фарш, 20% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171797/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171798,
+      "name": "Говяжий фарш, 20% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171798/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172373,
+      "name": "Куриная голень, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172373/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172376,
+      "name": "Куриная голень, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172376/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172378,
+      "name": "Куриный окорочок, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172378/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172380,
+      "name": "Куриный окорочок, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172380/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172382,
+      "name": "Куриная шея, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172382/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172385,
+      "name": "Куриное бедро, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172385/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172388,
+      "name": "Куриное бедро, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172388/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172390,
+      "name": "Куриное крыло, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172390/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172392,
+      "name": "Куриное крыло, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172392/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172408,
+      "name": "Утка, мясо, с кожей, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172408/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172409,
+      "name": "Утка, мясо, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172409/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172410,
+      "name": "Утка, мясо, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172410/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172411,
+      "name": "Утка, мясо, без кожи, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172411/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173110,
+      "name": "Говяжий фарш, 7% жира, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173110/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173111,
+      "name": "Говяжий фарш, 3% жира, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173111/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173112,
+      "name": "Говяжий фарш, 3% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173112/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173113,
+      "name": "Говяжий фарш, 3% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173113/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173612,
+      "name": "Куриная голень, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173612/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173614,
+      "name": "Куриная голень, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173614/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173617,
+      "name": "Куриный окорочок, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173617/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173619,
+      "name": "Куриный окорочок, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173619/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173623,
+      "name": "Куриная шея, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173623/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173625,
+      "name": "Куриное бедро, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173625/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173627,
+      "name": "Куриное бедро, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173627/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173630,
+      "name": "Куриное крыло, с кожей, запечённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173630/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173632,
+      "name": "Куриное крыло, без кожи, сырое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173632/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174030,
+      "name": "Говяжий фарш, 10% жира, сырой — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174030/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174031,
+      "name": "Говяжий фарш, 10% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174031/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174032,
+      "name": "Говяжий фарш, 15% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174032/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174033,
+      "name": "Говяжий фарш, 15% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174033/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174036,
+      "name": "Говяжий фарш, 20% жира, сырой — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174036/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174037,
+      "name": "Говяжий фарш, 25% жира, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174037/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174038,
+      "name": "Говяжий фарш, 25% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174038/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174039,
+      "name": "Говяжий фарш, 25% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174039/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174752,
+      "name": "Говяжий фарш, 7% жира, котлета, приготовленная под грилем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174752/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174753,
+      "name": "Говяжий фарш, 7% жира, котлета, жаренная на сковороде",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174753/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2514743,
+      "name": "Говяжий фарш, 10% жира, сырой — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2514743/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2514744,
+      "name": "Говяжий фарш, 20% жира, сырой — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2514744/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171955,
+      "name": "Треска атлантическая, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171955/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171956,
+      "name": "Треска атлантическая, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171956/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174190,
+      "name": "Треска атлантическая, сушёная солёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174190/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2684444,
+      "name": "Треска атлантическая, дикая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2684444/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174191,
+      "name": "Треска тихоокеанская, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174191/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171990,
+      "name": "Треска тихоокеанская, приготовленная сухим нагревом (возможны влагоудерживающие добавки)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171990/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175178,
+      "name": "Треска тихоокеанская, приготовленная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175178/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2747654,
+      "name": "Треска тихоокеанская, дикая замороженная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2747654/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173725,
+      "name": "Минтай, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173725/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173726,
+      "name": "Минтай, приготовленный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173726/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173681,
+      "name": "Минтай, приготовленный сухим нагревом (возможны влагоудерживающие добавки)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173681/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2768188,
+      "name": "Минтай, аляскинский сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2768188/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171998,
+      "name": "Лосось атлантический, дикий приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171998/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2684441,
+      "name": "Лосось атлантический, фермерский сырой — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2684441/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175138,
+      "name": "Горбуша, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175138/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172001,
+      "name": "Горбуша, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172001/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175175,
+      "name": "Горбуша, консервированная без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175175/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173724,
+      "name": "Горбуша, консервированная без жидкости, кожи и костей",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173724/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173689,
+      "name": "Кета, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173689/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172000,
+      "name": "Кета, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172000/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175135,
+      "name": "Кета, консервированная с костями без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175135/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173691,
+      "name": "Нерка, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173691/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173692,
+      "name": "Нерка, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173692/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173693,
+      "name": "Нерка, консервированная без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173693/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2684440,
+      "name": "Нерка, дикая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2684440/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175136,
+      "name": "Кижуч, дикий сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175136/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173719,
+      "name": "Кижуч, дикий приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173719/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173715,
+      "name": "Кижуч, фермерский сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173715/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173716,
+      "name": "Кижуч, фермерский приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173716/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173717,
+      "name": "Форель радужная, фермерская сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173717/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173718,
+      "name": "Форель радужная, фермерская приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173718/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175154,
+      "name": "Форель радужная, дикая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175154/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175155,
+      "name": "Форель радужная, дикая приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175155/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175119,
+      "name": "Скумбрия атлантическая, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175119/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175120,
+      "name": "Скумбрия атлантическая, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175120/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175116,
+      "name": "Сельдь атлантическая, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175116/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175117,
+      "name": "Сельдь атлантическая, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175117/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175118,
+      "name": "Сельдь атлантическая, маринованная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175118/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173669,
+      "name": "Сельдь тихоокеанская, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173669/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174233,
+      "name": "Сельдь тихоокеанская, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174233/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173708,
+      "name": "Тунец светлый, в масле без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173708/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173709,
+      "name": "Тунец светлый, в воде без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173709/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171986,
+      "name": "Тунец светлый, в воде без соли, без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171986/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174227,
+      "name": "Тунец светлый, в масле без соли, без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174227/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175157,
+      "name": "Тунец белый (альбакор), в масле без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175157/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175158,
+      "name": "Тунец белый (альбакор), в воде без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175158/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171987,
+      "name": "Тунец белый (альбакор), в масле без соли, без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171987/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171988,
+      "name": "Тунец белый (альбакор), в воде без соли, без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171988/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175159,
+      "name": "Тунец желтопёрый, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175159/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172006,
+      "name": "Тунец желтопёрый, приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172006/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171952,
+      "name": "Карп, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171952/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174185,
+      "name": "Карп, приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174185/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173680,
+      "name": "Щука обыкновенная, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173680/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175127,
+      "name": "Щука обыкновенная, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175127/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173678,
+      "name": "Окунь (смесь видов), сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173678/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173679,
+      "name": "Окунь (смесь видов), приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173679/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174200,
+      "name": "Палтус атлантический и тихоокеанский, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174200/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174201,
+      "name": "Палтус атлантический и тихоокеанский, приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174201/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175176,
+      "name": "Тиляпия, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175176/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175177,
+      "name": "Тиляпия, приготовленная сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175177/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2684442,
+      "name": "Тиляпия, фермерская сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2684442/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174196,
+      "name": "Камбала и морской язык (смесь видов), сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174196/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174197,
+      "name": "Камбала и морской язык (смесь видов), приготовленные сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174197/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174210,
+      "name": "Креветки (смесь видов), сырые (возможны влагоудерживающие добавки)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174210/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171971,
+      "name": "Креветки (смесь видов), приготовленные влажным нагревом (возможны влагоудерживающие добавки)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171971/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171970,
+      "name": "Креветки (смесь видов), жареные в панировке",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171970/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171972,
+      "name": "Креветки (смесь видов), консервированные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171972/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175179,
+      "name": "Креветки, сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175179/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175180,
+      "name": "Креветки, приготовленные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175180/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2684443,
+      "name": "Креветки, фермерские сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2684443/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174223,
+      "name": "Кальмары (смесь видов), сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174223/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171982,
+      "name": "Кальмары (смесь видов), жареные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171982/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174216,
+      "name": "Мидии голубые, сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174216/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174217,
+      "name": "Мидии голубые, приготовленные влажным нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174217/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174218,
+      "name": "Осьминог обыкновенный, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174218/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174249,
+      "name": "Осьминог обыкновенный, приготовленный влажным нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174249/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175164,
+      "name": "Краб камчатский, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175164/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174202,
+      "name": "Краб камчатский, приготовленный влажным нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174202/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174220,
+      "name": "Морские гребешки (смесь видов), сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174220/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174221,
+      "name": "Морские гребешки (смесь видов), жареные в панировке",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174221/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173701,
+      "name": "Осётр (смесь видов), сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173701/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175148,
+      "name": "Осётр (смесь видов), приготовленный сухим нагревом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175148/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175149,
+      "name": "Осётр (смесь видов), копчёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175149/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167697,
+      "name": "Пахта кисломолочная пониженной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167697/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167703,
+      "name": "Зернёный творожный сыр 1%, с пониженным содержанием лактозы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167703/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167705,
+      "name": "Пармезан с пониженным содержанием натрия",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167705/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167716,
+      "name": "Зернёный творожный сыр 1% с овощами",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167716/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167735,
+      "name": "Моцарелла с пониженным содержанием натрия",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167735/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168114,
+      "name": "Зернёный творожный сыр 1% без добавления натрия",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168114/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169051,
+      "name": "Моцарелла обезжиренная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169051/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169079,
+      "name": "Сливочный сыр пониженной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169079/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169898,
+      "name": "Йогурт фруктовый обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169898/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170843,
+      "name": "Сыр фонтина",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170843/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170844,
+      "name": "Сыр монтерей",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170844/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170845,
+      "name": "Моцарелла из цельного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170845/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170846,
+      "name": "Моцарелла из цельного молока пониженной влажности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170846/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170847,
+      "name": "Моцарелла из частично обезжиренного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170847/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170848,
+      "name": "Пармезан твёрдый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170848/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170849,
+      "name": "Сыр пор-салю",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170849/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170850,
+      "name": "Сыр проволоне",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170850/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170851,
+      "name": "Рикотта из цельного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170851/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170852,
+      "name": "Сыр тильзит",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170852/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170857,
+      "name": "Сливки питьевые лёгкие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170857/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170858,
+      "name": "Сливки для взбивания лёгкие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170858/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170859,
+      "name": "Сливки для взбивания высокой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170859/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170872,
+      "name": "Молоко 1% с витаминами A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170872/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170874,
+      "name": "Пахта кисломолочная низкой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170874/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170876,
+      "name": "Молоко сухое цельное с витамином D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170876/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170877,
+      "name": "Молоко сухое обезжиренное без добавления витаминов A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170877/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170882,
+      "name": "Молоко овечье",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170882/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170885,
+      "name": "Сыворотка кислая жидкая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170885/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170887,
+      "name": "Йогурт натуральный из обезжиренного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170887/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170888,
+      "name": "Йогурт ванильный низкой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170888/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170894,
+      "name": "Йогурт греческий натуральный обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170894/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170899,
+      "name": "Чеддер выдержанный нарезанный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170899/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170900,
+      "name": "Моцарелла тёртая пониженной влажности из частично обезжиренного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170900/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170901,
+      "name": "Йогурт греческий клубничный обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170901/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170902,
+      "name": "Йогурт греческий ванильный обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170902/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170903,
+      "name": "Йогурт греческий натуральный низкой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170903/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170904,
+      "name": "Кефир LIFEWAY натуральный низкой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170904/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171241,
+      "name": "Сыр гауда",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171241/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171242,
+      "name": "Сыр грюйер",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171242/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171243,
+      "name": "Сыр лимбургер",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171243/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171244,
+      "name": "Моцарелла пониженной влажности из частично обезжиренного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171244/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171245,
+      "name": "Сыр мюнстер",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171245/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171246,
+      "name": "Сыр нёшатель",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171246/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171247,
+      "name": "Пармезан тёртый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171247/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171248,
+      "name": "Рикотта из частично обезжиренного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171248/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171249,
+      "name": "Сыр романо",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171249/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171250,
+      "name": "Сыр рокфор",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171250/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171251,
+      "name": "Сыр швейцарского типа",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171251/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171255,
+      "name": "Смесь молока и сливок (half-and-half)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171255/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171256,
+      "name": "Сметана кисломолочная пониженной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171256/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171257,
+      "name": "Сметана кисломолочная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171257/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171265,
+      "name": "Молоко цельное 3,25% с витамином D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171265/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171266,
+      "name": "Молоко 3,7%",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171266/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171267,
+      "name": "Молоко 2% с витаминами A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171267/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171269,
+      "name": "Молоко обезжиренное с витаминами A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171269/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171275,
+      "name": "Молоко сгущённое с сахаром — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171275/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171276,
+      "name": "Молоко концентрированное без сахара с витамином D без добавления витамина A",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171276/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171278,
+      "name": "Молоко козье с витамином D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171278/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171280,
+      "name": "Молоко индийской буйволицы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171280/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171282,
+      "name": "Сыворотка сладкая жидкая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171282/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171283,
+      "name": "Сыворотка сладкая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171283/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171292,
+      "name": "Чеддер пониженной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171292/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171301,
+      "name": "Кефир LIFEWAY клубничный низкой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171301/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171304,
+      "name": "Йогурт греческий натуральный из цельного молока — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171304/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171314,
+      "name": "Масло топлёное гхи",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171314/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172175,
+      "name": "Сыр с голубой плесенью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172175/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172177,
+      "name": "Сыр бри",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172177/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172178,
+      "name": "Сыр камамбер",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172178/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172179,
+      "name": "Зернёный творожный сыр со сливками",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172179/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172181,
+      "name": "Зернёный творожный сыр обезжиренный без сливок",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172181/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172182,
+      "name": "Зернёный творожный сыр 2%",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172182/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172197,
+      "name": "Козий сыр твёрдый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172197/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172205,
+      "name": "Молоко 2% без добавления витаминов A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172205/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172207,
+      "name": "Сливочный сыр обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172207/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173414,
+      "name": "Сыр чеддер",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173414/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173417,
+      "name": "Зернёный творожный сыр 1%",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173417/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173418,
+      "name": "Сливочный сыр",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173418/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173419,
+      "name": "Сыр эдам",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173419/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173420,
+      "name": "Сыр фета",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173420/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173433,
+      "name": "Козий сыр полумягкий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173433/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173435,
+      "name": "Козий сыр мягкий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173435/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173441,
+      "name": "Молоко 1% без добавления витаминов A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173441/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173442,
+      "name": "Сметана пониженной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173442/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173443,
+      "name": "Сметана лёгкая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173443/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173444,
+      "name": "Сметана обезжиренная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173444/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173454,
+      "name": "Молоко сухое цельное без добавления витамина D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173454/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2259793,
+      "name": "Йогурт натуральный из цельного молока — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2259793/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2259794,
+      "name": "Йогурт греческий натуральный из цельного молока — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2259794/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346384,
+      "name": "Зернёный творожный сыр полной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346384/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346385,
+      "name": "Сливочный сыр полной жирности в брикете",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346385/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346386,
+      "name": "Сливки высокой жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346386/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346387,
+      "name": "Сметана полной жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346387/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2647437,
+      "name": "Йогурт натуральный обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2647437/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2758990,
+      "name": "Молоко сгущённое с сахаром — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2758990/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168871,
+      "name": "Пшено варёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168871/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168872,
+      "name": "Овсяные отруби сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168872/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 168873,
+      "name": "Овсяные отруби приготовленные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168873/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 168874,
+      "name": "Киноа сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168874/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168917,
+      "name": "Киноа варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168917/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168875,
+      "name": "Рис бурый среднезёрный варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168875/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168877,
+      "name": "Рис белый длиннозёрный обогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168877/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168878,
+      "name": "Рис белый длиннозёрный обогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168878/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168879,
+      "name": "Рис белый среднезёрный обогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168879/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168880,
+      "name": "Рис белый среднезёрный обогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168880/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168881,
+      "name": "Рис белый круглозёрный обогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168881/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168882,
+      "name": "Рис белый круглозёрный обогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168882/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168883,
+      "name": "Рис клейкий белый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168883/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168884,
+      "name": "Рожь цельное зерно",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168884/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168889,
+      "name": "Пшеница твёрдая красная яровая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168889/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168890,
+      "name": "Пшеница твёрдая красная озимая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168890/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168891,
+      "name": "Пшеница мягкая красная озимая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168891/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168899,
+      "name": "Макароны кукурузные без глютена сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168899/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168900,
+      "name": "Макароны кукурузные без глютена варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168900/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168901,
+      "name": "Макароны домашние яичные варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168901/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168902,
+      "name": "Макароны домашние без яиц варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168902/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168903,
+      "name": "Макароны овощные обогащённые сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168903/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168904,
+      "name": "Макароны овощные обогащённые варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168904/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168910,
+      "name": "Макароны цельнозерновые варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168910/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168911,
+      "name": "Спагетти со шпинатом сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168911/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168912,
+      "name": "Спагетти со шпинатом варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168912/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168914,
+      "name": "Лапша рисовая варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168914/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168918,
+      "name": "Теф варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168918/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168919,
+      "name": "Лапша яичная обогащённая варёная с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168919/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168926,
+      "name": "Лапша яичная необогащённая варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168926/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168930,
+      "name": "Рис белый среднезёрный необогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168930/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168931,
+      "name": "Рис белый круглозёрный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168931/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168932,
+      "name": "Рис белый круглозёрный необогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168932/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169699,
+      "name": "Кускус сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169699/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169700,
+      "name": "Кускус варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169700/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169702,
+      "name": "Пшено сухое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169702/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169703,
+      "name": "Рис бурый длиннозёрный сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169703/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169704,
+      "name": "Рис бурый длиннозёрный варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169704/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169705,
+      "name": "Овёс зерно",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169705/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169706,
+      "name": "Рис бурый среднезёрный сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169706/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169707,
+      "name": "Рис белый длиннозёрный пропаренный обогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169707/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169708,
+      "name": "Рис белый длиннозёрный пропаренный обогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169708/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169711,
+      "name": "Рис белый клейкий варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169711/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169713,
+      "name": "Рисовые отруби сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169713/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 169716,
+      "name": "Сорго зерно",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169716/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169721,
+      "name": "Пшеница дурум",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169721/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169725,
+      "name": "Пшеница пророщенная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169725/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169727,
+      "name": "Макароны свежие охлаждённые неприготовленные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169727/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169728,
+      "name": "Макароны свежие варёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169728/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169731,
+      "name": "Лапша яичная обогащённая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169731/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169732,
+      "name": "Лапша яичная обогащённая варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169732/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169736,
+      "name": "Макароны обогащённые сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169736/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169737,
+      "name": "Макароны обогащённые варёные без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169737/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169738,
+      "name": "Макароны цельнозерновые сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169738/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169742,
+      "name": "Лапша рисовая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169742/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169743,
+      "name": "Пшеница хорасан сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169743/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169744,
+      "name": "Пшеница хорасан варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169744/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169747,
+      "name": "Теф сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169747/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169751,
+      "name": "Макароны обогащённые варёные с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169751/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169755,
+      "name": "Лапша яичная необогащённая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169755/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169758,
+      "name": "Рис белый пропаренный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169758/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169759,
+      "name": "Рис белый пропаренный необогащённый варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169759/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169760,
+      "name": "Рис белый среднезёрный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169760/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170283,
+      "name": "Ячмень очищенный от шелухи",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170283/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170284,
+      "name": "Перловая крупа сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170284/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170285,
+      "name": "Перловая крупа варёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170285/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170286,
+      "name": "Гречиха зерно",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170286/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170287,
+      "name": "Булгур варёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170287/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170682,
+      "name": "Амарант зерно сухое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170682/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170683,
+      "name": "Амарант зерно варёное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170683/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170688,
+      "name": "Булгур сухой — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170688/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172429,
+      "name": "Горох колотый варёный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172429/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173734,
+      "name": "Фасоль чёрная сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173734/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173735,
+      "name": "Фасоль чёрная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173735/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173740,
+      "name": "Фасоль почковидная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173740/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173741,
+      "name": "Фасоль почковидная консервированная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173741/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173744,
+      "name": "Фасоль красная почковидная сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173744/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173745,
+      "name": "Фасоль белая мелкая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173745/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173746,
+      "name": "Фасоль белая мелкая варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173746/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173747,
+      "name": "Фасоль белая мелкая консервированная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173747/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173799,
+      "name": "Нут варёный с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173799/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173800,
+      "name": "Нут консервированный без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173800/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173801,
+      "name": "Нут консервированный промытый без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173801/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174284,
+      "name": "Чечевица красная или розовая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174284/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174285,
+      "name": "Фасоль красная консервированная без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174285/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175194,
+      "name": "Фасоль красная почковидная варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175194/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175199,
+      "name": "Фасоль пинто сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175199/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175200,
+      "name": "Фасоль пинто варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175200/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175202,
+      "name": "Фасоль белая сухая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175202/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175203,
+      "name": "Фасоль белая варёная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175203/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175204,
+      "name": "Фасоль белая консервированная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175204/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175206,
+      "name": "Нут консервированный с жидкостью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175206/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175254,
+      "name": "Чечевица варёная с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175254/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 175257,
+      "name": "Горох колотый варёный с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175257/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346396,
+      "name": "Овсяные хлопья цельнозерновые традиционные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346396/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346397,
+      "name": "Овёс цельнозерновой дроблёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346397/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512378,
+      "name": "Гречиха цельное зерно",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512378/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512379,
+      "name": "Просо цельное зерно",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512379/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512380,
+      "name": "Рис бурый длиннозёрный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512380/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512381,
+      "name": "Рис белый длиннозёрный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512381/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2644282,
+      "name": "Нут сухой — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2644282/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2644283,
+      "name": "Чечевица сухая — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2644283/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2710820,
+      "name": "Булгур сухой — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2710820/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2710825,
+      "name": "Рис чёрный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2710825/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2710838,
+      "name": "Рис красный необогащённый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2710838/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2758998,
+      "name": "Спагетти обогащённые сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2758998/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2759000,
+      "name": "Спагетти цельнозерновые сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2759000/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167751,
+      "name": "Чернослив тушёный без добавленного сахара",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167751/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167752,
+      "name": "Чернослив тушёный с добавленным сахаром",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167752/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168158,
+      "name": "Голубика сушёная подслащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168158/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168160,
+      "name": "Чернослив обезвоженный, неприготовленный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168160/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168162,
+      "name": "Чернослив сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168162/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168164,
+      "name": "Изюм золотистый без косточек",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168164/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168165,
+      "name": "Изюм тёмный без косточек",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168165/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168166,
+      "name": "Изюм с косточками",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168166/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168191,
+      "name": "Финики Меджул",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168191/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168588,
+      "name": "Миндальная паста без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168588/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168592,
+      "name": "Миндаль обжаренный с мёдом, с кожицей",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168592/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168593,
+      "name": "Семечки подсолнечника очищенные, жаренные в масле с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168593/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168594,
+      "name": "Семечки подсолнечника очищенные, поджаренные с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168594/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168595,
+      "name": "Паста из семечек подсолнечника с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168595/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168596,
+      "name": "Миндаль сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168596/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168597,
+      "name": "Паста кешью с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168597/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168598,
+      "name": "Макадамия сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168598/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168601,
+      "name": "Тыквенные семечки целые, жареные с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168601/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168602,
+      "name": "Миндаль жаренный в масле, слабосолёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168602/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168603,
+      "name": "Миндальная паста с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168603/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168604,
+      "name": "Кунжутная паста тахини (тип семян не указан)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168604/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169091,
+      "name": "Манго сушёное подслащённое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169091/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169121,
+      "name": "Груша сушёная, обработанная диоксидом серы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169121/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169406,
+      "name": "Тахини из необжаренного кунжута, оболочка удалена без химической обработки",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169406/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169407,
+      "name": "Семена арбуза очищенные сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169407/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169410,
+      "name": "Тахини из сырого кунжута каменного помола",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169410/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169412,
+      "name": "Кунжут очищенный сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169412/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169414,
+      "name": "Семена льна",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169414/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169415,
+      "name": "Тыквенные семечки очищенные, жареные с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169415/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169416,
+      "name": "Кунжут очищенный поджаренный с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169416/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169418,
+      "name": "Семечки подсолнечника очищенные сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169418/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169419,
+      "name": "Миндаль жаренный в масле с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169419/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169421,
+      "name": "Кешью сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169421/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169422,
+      "name": "Кешью жаренный в масле с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169422/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169424,
+      "name": "Пекан сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169424/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169425,
+      "name": "Пекан жаренный в масле с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169425/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169426,
+      "name": "Фисташки сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169426/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169934,
+      "name": "Персик сушёный, обработанный диоксидом серы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169934/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170148,
+      "name": "Семена конопли очищенные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170148/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170150,
+      "name": "Кунжут цельный сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170150/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170151,
+      "name": "Кунжут цельный обжаренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170151/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170152,
+      "name": "Кунжут очищенный поджаренный без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170152/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170154,
+      "name": "Семечки подсолнечника очищенные поджаренные без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170154/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170155,
+      "name": "Паста из семечек подсолнечника без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170155/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170158,
+      "name": "Миндаль сухой обжарки без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170158/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170159,
+      "name": "Миндаль жаренный в масле без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170159/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170162,
+      "name": "Кешью сырой — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170162/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170163,
+      "name": "Паста кешью без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170163/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170169,
+      "name": "Мякоть кокоса сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170169/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170170,
+      "name": "Кокосовая стружка сушёная неподслащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170170/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170178,
+      "name": "Макадамия сырая — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170178/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170179,
+      "name": "Макадамия сухой обжарки без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170179/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170182,
+      "name": "Орех пекан",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170182/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170183,
+      "name": "Пекан сухой обжарки без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170183/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170184,
+      "name": "Фисташки сырые — SR Legacy",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170184/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170185,
+      "name": "Фисташки сухой обжарки без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170185/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170187,
+      "name": "Грецкий орех",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170187/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170188,
+      "name": "Тыквенные семечки целые жареные без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170188/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170189,
+      "name": "Тахини из обжаренного кунжута",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170189/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170190,
+      "name": "Каштан европейский жареный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170190/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170554,
+      "name": "Семена чиа сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170554/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170556,
+      "name": "Тыквенные семечки очищенные сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170556/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170557,
+      "name": "Тыквенные семечки очищенные жареные без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170557/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170562,
+      "name": "Семечки подсолнечника очищенные сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170562/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170563,
+      "name": "Семечки подсолнечника очищенные сухой обжарки без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170563/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170564,
+      "name": "Семечки подсолнечника очищенные жаренные в масле без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170564/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170568,
+      "name": "Миндаль бланшированный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170568/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170569,
+      "name": "Бразильский орех сушёный небланшированный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170569/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170571,
+      "name": "Кешью сухой обжарки без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170571/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170572,
+      "name": "Кешью жаренный в масле без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170572/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170575,
+      "name": "Каштан европейский сырой очищенный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170575/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170579,
+      "name": "Кокосовая стружка сушёная поджаренная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170579/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170581,
+      "name": "Фундук",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170581/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170582,
+      "name": "Фундук бланшированный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170582/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170583,
+      "name": "Фундук сухой обжарки без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170583/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170589,
+      "name": "Пекан жаренный в масле без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170589/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170591,
+      "name": "Кедровые орехи сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170591/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170594,
+      "name": "Грецкий орех сухой обжарки с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170594/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171691,
+      "name": "Яблоки сушёные, обработанные диоксидом серы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171691/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171708,
+      "name": "Вишня кислая сушёная подслащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171708/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171723,
+      "name": "Клюква сушёная подслащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171723/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171724,
+      "name": "Изюм коринка сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171724/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171726,
+      "name": "Финики Деглет Нур",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171726/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173032,
+      "name": "Ягоды годжи сушёные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173032/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173941,
+      "name": "Абрикосы сушёные (курага), обработанные диоксидом серы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173941/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174665,
+      "name": "Инжир сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174665/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2261420,
+      "name": "Миндальная мука",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2261420/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2262075,
+      "name": "Семена льна молотые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2262075/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346392,
+      "name": "Кедровые орехи сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346392/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346393,
+      "name": "Миндаль цельный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346393/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346394,
+      "name": "Грецкий орех сырой, половинки ядра",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346394/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2346395,
+      "name": "Пекан сырой, половинки ядра",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2346395/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515373,
+      "name": "Бразильский орех сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515373/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515374,
+      "name": "Кешью сырой — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515374/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515375,
+      "name": "Фундук сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515375/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515378,
+      "name": "Макадамия сырая — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515378/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515379,
+      "name": "Фисташки сырые — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515379/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515380,
+      "name": "Тыквенные семечки очищенные сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515380/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515381,
+      "name": "Семечки подсолнечника очищенные сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515381/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515382,
+      "name": "Кокосовая мука",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515382/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167532,
+      "name": "Хлеб из белой пшеницы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167532/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168013,
+      "name": "Хлеб мультизерновой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168013/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167943,
+      "name": "Хлеб картофельный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167943/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167944,
+      "name": "Хлеб сырный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167944/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172675,
+      "name": "Хлеб французский или венский (включая заквасочный)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172675/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172676,
+      "name": "Хлеб с овсяными отрубями",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172676/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172678,
+      "name": "Хлеб овсяный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172678/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172684,
+      "name": "Хлеб ржаной",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172684/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172685,
+      "name": "Хлеб ржаной поджаренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172685/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172686,
+      "name": "Хлеб пшеничный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172686/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172688,
+      "name": "Хлеб цельнозерновой пшеничный покупной",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172688/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172690,
+      "name": "Хлеб цельнозерновой пшеничный домашний",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172690/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172793,
+      "name": "Булочки пшеничные столовые покупные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172793/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172794,
+      "name": "Булочки цельнозерновые пшеничные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172794/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172795,
+      "name": "Булочки французские",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172795/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172796,
+      "name": "Булочки для гамбургеров или хот-догов обычные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172796/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172816,
+      "name": "Пита белая необогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172816/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174916,
+      "name": "Пита цельнозерновая пшеничная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174916/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174918,
+      "name": "Хлеб пумперникель",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174918/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174924,
+      "name": "Хлеб белый покупной",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174924/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174925,
+      "name": "Хлеб белый покупной поджаренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174925/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174928,
+      "name": "Сухари панировочные без приправ",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174928/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174929,
+      "name": "Хлебные палочки обычные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174929/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171844,
+      "name": "Лепёшка чапати или роти покупная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171844/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171845,
+      "name": "Лепёшка наан обычная покупная охлаждённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171845/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174077,
+      "name": "Лепёшка наан цельнозерновая покупная охлаждённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174077/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168885,
+      "name": "Мука ржаная тёмная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168885/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168886,
+      "name": "Мука ржаная средняя",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168886/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168887,
+      "name": "Мука ржаная светлая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168887/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168893,
+      "name": "Мука пшеничная цельнозерновая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168893/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168894,
+      "name": "Мука пшеничная универсальная обогащённая отбеленная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168894/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168895,
+      "name": "Мука пшеничная самоподнимающаяся обогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168895/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168896,
+      "name": "Мука пшеничная хлебопекарная обогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168896/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168898,
+      "name": "Мука из бурого риса",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168898/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168936,
+      "name": "Мука пшеничная универсальная обогащённая неотбеленная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168936/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169714,
+      "name": "Мука рисовая белая необогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169714/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169761,
+      "name": "Мука пшеничная универсальная необогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169761/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 790276,
+      "name": "Мука кукурузная жёлтая мелкого помола обогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/790276/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2003586,
+      "name": "Мука типа 00",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2003586/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2003587,
+      "name": "Мука из спельты цельнозерновая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2003587/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2003588,
+      "name": "Семолина крупного и среднего помола",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2003588/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2003589,
+      "name": "Семолина мелкого помола",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2003589/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2261421,
+      "name": "Мука овсяная цельнозерновая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2261421/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2261422,
+      "name": "Мука картофельная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2261422/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512371,
+      "name": "Мука амарантовая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512371/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512372,
+      "name": "Мука из киноа",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512372/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512373,
+      "name": "Мука из сорго",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512373/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512374,
+      "name": "Мука гречневая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512374/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512375,
+      "name": "Мука ржаная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512375/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512376,
+      "name": "Мука ячменная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512376/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2512377,
+      "name": "Мука из маниока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2512377/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 2515377,
+      "name": "Мука каштановая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/2515377/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 167702,
+      "name": "Масло льняное холодного отжима",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/167702/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171013,
+      "name": "Масло рисовых отрубей",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171013/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171014,
+      "name": "Масло зародышей пшеницы",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171014/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171015,
+      "name": "Масло пальмовое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171015/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171016,
+      "name": "Масло кунжутное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171016/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171017,
+      "name": "Масло подсолнечное линолевое (менее 60%)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171017/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171028,
+      "name": "Масло виноградных косточек",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171028/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171029,
+      "name": "Масло кукурузное универсальное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171029/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171030,
+      "name": "Масло грецкого ореха",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171030/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171031,
+      "name": "Масло миндальное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171031/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171410,
+      "name": "Масло арахисовое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171410/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171411,
+      "name": "Масло соевое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171411/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171412,
+      "name": "Масло кокосовое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171412/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171421,
+      "name": "Масло какао",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171421/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171427,
+      "name": "Масло фундука",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171427/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172336,
+      "name": "Масло рапсовое канола",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172336/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172337,
+      "name": "Масло горчичное",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172337/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172338,
+      "name": "Масло подсолнечное высокоолеиновое (от 70%)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172338/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173573,
+      "name": "Масло авокадо",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173573/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170917,
+      "name": "Лавровый лист",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170917/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170918,
+      "name": "Тмин семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170918/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170919,
+      "name": "Кардамон",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170919/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170920,
+      "name": "Сельдерей семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170920/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170921,
+      "name": "Кинза сушёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170921/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170922,
+      "name": "Кориандр семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170922/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170923,
+      "name": "Зира семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170923/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170924,
+      "name": "Карри порошок",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170924/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170925,
+      "name": "Укроп семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170925/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170926,
+      "name": "Имбирь молотый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170926/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170927,
+      "name": "Мацис молотый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170927/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170928,
+      "name": "Майоран сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170928/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170929,
+      "name": "Горчица семена молотые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170929/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170930,
+      "name": "Петрушка сушёная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170930/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170931,
+      "name": "Перец чёрный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170931/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170932,
+      "name": "Перец красный кайенский",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170932/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170933,
+      "name": "Перец белый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170933/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170934,
+      "name": "Шафран",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170934/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 170935,
+      "name": "Шалфей молотый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170935/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170936,
+      "name": "Чабер молотый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170936/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170937,
+      "name": "Эстрагон сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170937/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 170938,
+      "name": "Тимьян сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170938/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171315,
+      "name": "Перец душистый молотый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171315/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171316,
+      "name": "Анис семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171316/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171317,
+      "name": "Базилик сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171317/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171319,
+      "name": "Приправа чили порошок",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171319/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171320,
+      "name": "Корица молотая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171320/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171321,
+      "name": "Гвоздика молотая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171321/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171322,
+      "name": "Укроп сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171322/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171323,
+      "name": "Фенхель семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171323/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171324,
+      "name": "Пажитник семена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171324/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171325,
+      "name": "Чеснок порошок",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171325/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171326,
+      "name": "Мускатный орех молотый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171326/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171327,
+      "name": "Лук порошок",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171327/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171328,
+      "name": "Орегано сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171328/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171329,
+      "name": "Паприка",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171329/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 171333,
+      "name": "Розмарин сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171333/nutrients",
+      "status": "source_review_required",
+      "flags": [
+        "energy_macro_review"
+      ]
+    },
+    {
+      "id": 172231,
+      "name": "Куркума молотая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172231/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173468,
+      "name": "Соль поваренная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173468/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168556,
+      "name": "Кетчуп",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168556/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169381,
+      "name": "Кетчуп с пониженным содержанием натрия",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169381/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172234,
+      "name": "Горчица жёлтая готовая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172234/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172237,
+      "name": "Уксус дистиллированный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172237/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172240,
+      "name": "Уксус красный винный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172240/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172241,
+      "name": "Уксус бальзамический",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172241/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173469,
+      "name": "Уксус яблочный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173469/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171009,
+      "name": "Майонез обычный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171009/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171443,
+      "name": "Майонез пониженной жирности с оливковым маслом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171443/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 173594,
+      "name": "Майонез лёгкий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173594/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169055,
+      "name": "Заправка Цезарь обычная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169055/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169877,
+      "name": "Заправка Цезарь низкокалорийная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169877/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171417,
+      "name": "Заправка домашняя из уксуса и масла",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171417/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171043,
+      "name": "Заправка медово-горчичная обычная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171043/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171167,
+      "name": "Соус терияки готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171167/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172890,
+      "name": "Соус терияки готовый с пониженным содержанием натрия",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172890/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171186,
+      "name": "Соус шрирача острый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171186/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171191,
+      "name": "Соус сырный готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171191/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171192,
+      "name": "Соус маринара для пасты готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171192/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171579,
+      "name": "Соус песто готовый охлаждённый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171579/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171580,
+      "name": "Соус песто готовый длительного хранения",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171580/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171610,
+      "name": "Соус вустерский",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171610/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171826,
+      "name": "Соус тартар готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171826/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 171833,
+      "name": "Соус из хрена",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171833/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172880,
+      "name": "Соус для пиццы консервированный готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172880/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 172886,
+      "name": "Соус хойсин готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172886/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174066,
+      "name": "Соус кисло-сладкий готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174066/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174523,
+      "name": "Соус барбекю",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174523/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174524,
+      "name": "Соус сальса готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174524/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174529,
+      "name": "Соус устричный готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174529/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 174531,
+      "name": "Соус рыбный готовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174531/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168833,
+      "name": "Сахар коричневый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168833/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169656,
+      "name": "Сахарная пудра",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169656/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169658,
+      "name": "Сахар кленовый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169658/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 334247,
+      "name": "Сахар-песок — Foundation Foods",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/334247/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169914,
+      "name": "Нектарин сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169914/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 169997,
+      "name": "Кинза свежая (листья кориандра)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169997/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    },
+    {
+      "id": 168933,
+      "name": "Манная крупа сухая необогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168933/nutrients",
+      "status": "source_review_required",
+      "flags": []
+    }
+  ]
+}

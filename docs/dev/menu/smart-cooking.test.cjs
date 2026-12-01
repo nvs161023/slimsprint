@@ -49,3 +49,12 @@ test('verified storage and generator groups respect span, course and free slots'
 test('blocked ingredients respected',()=>{
  const d=plan(2000,3,[171077],[],0,6,2,[],'mixed','second',999,'normal',{},'3');assert.ok(d.flat().every(m=>m.free||m.recipe.ingredients.every(([id])=>id!==171077)));
 });
+test('safe energy guard rejects unsafe manual goals and caps estimated deficit',()=>{
+ let saved=null;const ctx=vm.createContext({storedProfile:()=>saved});
+ const floor=html.slice(html.indexOf('function energyFloor('),html.indexOf('function hydratePlan('));
+ const est=html.slice(html.indexOf('function estimate('),html.indexOf("const PROFILE='slimsprint-profile-v1'"));
+ vm.runInContext(floor+est+';globalThis.energy={energyFloor,validateEnergy,estimate}',ctx);
+ const api=ctx.energy;assert.equal(api.energyFloor(null),1500);assert.throws(()=>api.validateEnergy(1400));
+ saved={ps:'m',pa:'35',ph:'180',pw:'120',pac:'1.725'};const r=api.estimate('m',35,180,120,1.725,'loss');assert.ok(r.k>=1500);assert.ok(r.tdee-r.k<=500);assert.throws(()=>api.validateEnergy(r.tdee-700));
+ saved={ps:'f',pa:'35',ph:'165',pw:'80',pac:'1.375'};assert.ok(api.energyFloor(saved)>=1200);assert.throws(()=>api.validateEnergy(1100));
+});

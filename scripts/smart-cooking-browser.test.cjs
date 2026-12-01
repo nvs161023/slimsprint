@@ -10,6 +10,11 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   await tab('Моё меню');await page.locator('#cooking').selectOption('3');await page.locator('#generate').click();await page.locator('#days section').first().waitFor();
   assert.equal(await page.locator('#days section').count(),7);assert.equal(await page.locator('#k').getAttribute('min'),'1500');
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('slimsprint-dev-diary-v1')));
+  // Positive replacement: only the chosen slot changes, and its displayed calories remain constant.
+  const breakfast=page.locator('#days section').first().locator('article').first();const previous=(await read()).plans[0].days[0][0];
+  const calories=await breakfast.locator('.meal-metric strong').first().textContent();await breakfast.getByRole('button',{name:'Заменить блюдо',exact:true}).click();
+  const options=breakfast.locator('[data-alternatives] button');assert.ok(await options.count()>=2);await options.first().click();
+  const replacement=(await read()).plans[0].days[0][0];assert.notEqual(replacement.id,previous.id);assert.equal(await breakfast.locator('.meal-metric strong').first().textContent(),calories);
   await tab('Покупки');const batch=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();await batch.locator('summary').click();const group=await batch.getAttribute('data-group');const parts=JSON.parse(group);
   await batch.getByRole('checkbox',{name:/Приготовлено/}).check();assert.ok((await read()).prepared[group]);
   assert.match(await batch.innerText(),/Предел хранения в холодильнике/);
@@ -17,7 +22,7 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   await batch.getByRole('button',{name:'Отменить списание одной порции',exact:true}).click();assert.equal((await read()).prepared[group].discarded,0);
   const food=page.locator('#shopping li').filter({has:page.getByRole('checkbox',{name:/Куплено недостающее количество/})}).first();const foodId=await food.getAttribute('data-food');const opening=food.locator('input[type=number]').first();await opening.fill('25');await opening.press('Tab');assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);
   const missing=food.getByRole('checkbox',{name:/Куплено недостающее количество/});if(await missing.isEnabled()){await missing.check();assert.equal((await read()).purchases[JSON.stringify([0,foodId])].length,1);await food.getByRole('button',{name:'Отменить последнюю покупку'}).click();assert.equal((await read()).purchases[JSON.stringify([0,foodId])],undefined)}
-  await page.reload();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);
+  await page.reload();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal((await read()).plans[0].days[0][0].id,replacement.id);
   await tab('Моё меню');await page.locator('#week').selectOption('1');await page.locator('#generate').click();assert.equal((await read()).pantry[JSON.stringify([1,foodId])],undefined);
   await page.locator('#week').selectOption('0');await page.locator('#generate').click();assert.match(await page.locator('#error').textContent(),/уже содержит/);
   const meal=page.locator('#days section').nth(parts[1]).locator('article').nth(parts[3]);await meal.getByRole('button',{name:/Заменить/}).click();assert.match(await page.locator('#error').textContent(),/Нельзя заменить/);

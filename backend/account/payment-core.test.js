@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {active,amount,signature,verifyResult,paymentTransition}=require('./payment-core');
+const now=1000000000, secret='test-only';
+assert.equal(amount('799.00'),79900);
+assert.equal(active({accessUntil:now},now),false);
+const p={OutSum:'799.00',InvId:'42',SignatureValue:signature('799.00:42:'+secret)};
+assert.equal(verifyResult(p,secret),true);
+assert.equal(verifyResult({...p,OutSum:'1.00'},secret),false);
+assert.equal(verifyResult({...p,SignatureValue:'0'.repeat(32)},secret),false);
+const r=paymentTransition({userId:'a',amount:79900,status:'pending'},{id:'a',accessUntil:0},now);
+assert.equal(r.account.accessUntil,now+30*86400000);
+assert.equal(paymentTransition(r.order,r.account,now).changed,false);
+assert.throws(()=>paymentTransition({userId:'b',amount:79900,status:'pending'},{id:'a'},now));
+console.log('payment-core tests passed');

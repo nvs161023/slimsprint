@@ -16,3 +16,21 @@ test('CSRF, rate limits, session expiration, account binding, payment gate and r
 test('workspace validates profile and calendar and rejects unsafe goals or manipulated plans',()=>{let w=workspace();assert.ok(validWorkspace(w,validState));assert.equal(validWorkspace({...w,startDate:'2026-02-31'},validState),false);assert.equal(validWorkspace({...w,profile:{ps:'m',pa:'35',ph:'180',pw:'120',pac:'1.725',pg:'loss',pm:'3',k:1200}},validState),false);assert.equal(validWorkspace({...w,profile:{ps:'f',pa:'35',ph:'165',pw:'80',pac:'1.375',pg:'loss',pm:'3',k:1100}},validState),false);w.diary.plans[0]={k:1500,m:3,blocked:[],pref:'',freeDay:'6',freeSlot:'2',days:Array.from({length:7},()=>Array.from({length:3},()=>({id:1,scale:.4})))};assert.equal(validWorkspace(w,validState),false);});
 test('Document API mock asserts stable keys and atomic CAS conditions',async()=>{const calls=[];class Get{constructor(input){this.input=input}}class Put{constructor(input){this.input=input}}let fail=false;const client={send:async cmd=>{calls.push(cmd.input);if(fail)throw Object.assign(Error(),{name:'ConditionalCheckFailedException'});return cmd instanceof Get?{Item:{revision:{N:'2'},payload:{S:'{"name":"a"}'}}}:{};}};const repo=createRepository({client,table:'Account',GetItemCommand:Get,PutItemCommand:Put});assert.deepEqual(await repo.get('user:a'),{version:2,value:{name:'a'}});assert.deepEqual(calls[0].Key,{pk:{S:'user:a'}});assert.equal(calls[0].ConsistentRead,true);await repo.cas('user:a',0,{name:'a'},null);assert.equal(calls[1].ConditionExpression,'attribute_not_exists(pk)');await repo.cas('session:b',2,{a:1},1700000000000);assert.equal(calls[2].ExpressionAttributeValues[':expected'].N,'2');assert.equal(calls[2].Item.expires_at.N,'1700000000');fail=true;assert.equal(await repo.cas('session:b',2,{a:1},null),false);});
 test('mail queue consumer validates target and expiry without mailing no-ops; failures retry safely',async()=>{const {createWorker}=require('./mail-worker');const sent=[];const from='sender@example.test',now=1700000000000;let fail=false;const worker=createWorker({transport:{sendMail:async m=>{if(fail)throw Error('sensitive smtp error');sent.push(m);}},from,origin:ORIGIN,now:()=>now});const entry=m=>({details:{message:{body:JSON.stringify(m)}}});const email='a@example.test',kind='reset',link=ORIGIN+'/account/#'+new URLSearchParams({email,action:kind,token:'a'.repeat(43)});const msg={email,kind,link,expiresAt:now+1000};await worker({messages:[entry({skip:true}),entry({...msg,expiresAt:now}),entry(msg)]});assert.equal(sent.length,1);assert.equal(sent[0].to,email);assert.match(sent[0].text,/новый пароль/);await assert.rejects(worker({messages:[entry({...msg,link:'https://evil.invalid/account/#token=x'})]}),/Invalid mail link/);fail=true;await assert.rejects(worker({messages:[entry(msg)]}),/^Error: Mail delivery failed$/);});
+
+test('email scanners cannot consume verification or reset links via safe methods or passwordless POST',async()=>{
+ const f=fixture(),email='scanner@example.test',nextPassword='new scanner test password';
+ for(const [requestPath,action,password] of [['/register','verify',PW],['/forgot','reset',nextPassword]]){
+  assert.equal((await f.call('POST',requestPath,{email})).statusCode,202);
+  const t=f.challenge().get('token'),before=structuredClone([...f.repo.rows]);
+  const link=new URL(f.mail.at(-1).link);assert.equal(link.pathname,'/account/');assert.equal(link.search,'');assert.equal(new URLSearchParams(link.hash.slice(1)).get('token'),t);
+  for(const method of ['GET','HEAD','OPTIONS']){
+   const response=await f.call(method,'/'+action,{email,token:t,password});
+   assert.equal(response.statusCode,method==='OPTIONS'?204:401);
+  }
+  assert.equal((await f.call('POST','/'+action,{email,token:t})).statusCode,400);
+  assert.deepEqual([...f.repo.rows].filter(([key])=>!key.startsWith('rate:')),before.filter(([key])=>!key.startsWith('rate:')));
+  assert.equal((await f.call('POST','/'+action,{email,token:t,password})).statusCode,200);
+  assert.equal((await f.call('POST','/'+action,{email,token:t,password})).statusCode,400);
+  assert.equal((await f.call('POST','/login',{email,password})).statusCode,200);
+ }
+});

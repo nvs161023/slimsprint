@@ -9,7 +9,30 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://localhost:${server.address().port}`;handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:true});
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const errors=[];const watch=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());};watch(page);
  const pw='unique test pass phrase';const login=async(p,email)=>{await p.locator('#loginForm input[name=email]').fill(email);await p.locator('#loginForm input[name=password]').fill(pw);await p.locator('#loginForm button').click();await p.locator('#signed').waitFor();};
- async function createAccount(p,email){await p.goto(origin+'/account/');await p.locator('#registerTab').click();await p.locator('#registerForm input').fill(email);await p.locator('#registerForm button').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('отправили письмо'));const m=mail.findLast(x=>x.email===email&&x.kind==='verify');assert.ok(m);await p.goto(m.link);await p.locator('#linkForm').waitFor();assert.equal(new URL(p.url()).hash,'');await p.locator('#linkForm input[name=password]').fill(pw);await p.locator('#linkForm input[name=repeat]').fill(pw);await p.locator('#linkForm button').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Пароль сохранён'));}
+ async function scanLink(message){
+  const scanner=await browser.newContext();
+  try{
+   const before=structuredClone([...rows]);const robot=await scanner.newPage();const writes=[];
+   robot.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/api/')&&!['GET','HEAD','OPTIONS'].includes(req.method()))writes.push(req.method()+' '+new URL(req.url()).pathname);});
+   await scanner.request.head(message.link);await scanner.request.get(message.link);
+   for(let i=0;i<2;i++){
+    await robot.goto('about:blank');
+    const session=robot.waitForResponse(r=>new URL(r.url()).pathname==='/api/session');
+    await robot.goto(message.link);await robot.locator('#linkForm').waitFor();await session;
+    assert.equal(new URL(robot.url()).hash,'');
+   }
+   assert.deepEqual(writes,[]);assert.deepEqual([...rows],before);
+  }finally{await scanner.close();}
+ }
+ async function createAccount(p,email){await p.goto(origin+'/account/');await p.locator('#registerTab').click();await p.locator('#registerForm input').fill(email);await p.locator('#registerForm button').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('отправили письмо'));const m=mail.findLast(x=>x.email===email&&x.kind==='verify');assert.ok(m);await scanLink(m);await p.goto(m.link);await p.locator('#linkForm').waitFor();assert.equal(new URL(p.url()).hash,'');await p.locator('#linkForm input[name=password]').fill(pw);await p.locator('#linkForm input[name=repeat]').fill(pw);await p.locator('#linkForm button').click();await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Пароль сохранён'));}
+ // Link scanners may execute JS; neither registration nor reset may mutate account state before submit.
+ const resetContext=await browser.newContext();try{
+  const resetPage=await resetContext.newPage();watch(resetPage);const email='reset-scanner@example.test';
+  await createAccount(resetPage,email);await resetPage.locator('#forgotTab').click();await resetPage.locator('#forgotForm input').fill(email);await resetPage.locator('#forgotForm button').click();await resetPage.waitForFunction(()=>document.querySelector('#status').textContent.includes('отправили письмо'));
+  const message=mail.findLast(x=>x.email===email&&x.kind==='reset');assert.ok(message);await scanLink(message);
+  await resetPage.goto(message.link);await resetPage.locator('#linkForm').waitFor();const newPassword='new browser scanner password';await resetPage.locator('#linkForm input[name=password]').fill(newPassword);await resetPage.locator('#linkForm input[name=repeat]').fill(newPassword);await resetPage.locator('#linkForm button').click();await resetPage.waitForFunction(()=>document.querySelector('#status').textContent.includes('Пароль сохранён'));
+  await resetPage.locator('#loginForm input[name=email]').fill(email);await resetPage.locator('#loginForm input[name=password]').fill(newPassword);await resetPage.locator('#loginForm button').click();await resetPage.locator('#signed').waitFor();console.log('Email scanner regression passed: repeated HEAD/GET and JS page visits did not consume verification/reset links.');
+ }finally{await resetContext.close();}
  // Anonymous demo data exists in the same browser origin but is never imported.
  await page.goto(origin+'/account/');await page.evaluate(()=>{localStorage.setItem('slimsprint-dev-diary-v1','ANONYMOUS-DIARY');localStorage.setItem('slimsprint-profile-v1','ANONYMOUS-PROFILE');localStorage.setItem('slimsprint-start-v1','2000-01-01');});
  await createAccount(page,'a@example.test');await login(page,'a@example.test');const firstCookie=(await context.cookies()).find(c=>c.name==='__Host-ss_session');assert.ok(firstCookie.httpOnly&&firstCookie.secure);console.log('Email registration and HttpOnly session verified.');assert.equal(await page.evaluate(()=>document.cookie.includes('__Host-ss_session')),false);

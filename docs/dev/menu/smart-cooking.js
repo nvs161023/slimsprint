@@ -1,0 +1,91 @@
+/* Smart Cooking: pure state transitions and derived food balance. */
+(function(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SmartCooking = api;
+})(typeof globalThis === 'object' ? globalThis : this, function() {
+  'use strict';
+  const num = n => Number.isFinite(Number(n)) && Number(n) > 0 ? Number(n) : 0;
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const foodKey = (week,id) => JSON.stringify([week,String(id)]);
+  const mealKey = (week,i,j,m) => [week,i,j,m.free?'free':m.recipe.id,m.free?m.k:m.scale.toFixed(5)].join(':');
+  const groupKey = (week,g) => JSON.stringify([week,g.start,g.end,g.slot,g.recipe.id,g.scale,g.count]);
+  function readKey(k) { try { const a=JSON.parse(k); return Array.isArray(a)?a:[]; } catch { return []; } }
+  function normalizeState(x) {
+    if (!x || typeof x !== 'object') x={};
+    const map=k=>x[k] && typeof x[k]==='object' && !Array.isArray(x[k]) ? x[k] : {};
+    const state={checks:map('checks'),weights:Array.isArray(x.weights)?x.weights:[],plans:map('plans'),ratings:map('ratings'),prepared:map('prepared'),pantry:map('pantry'),purchased:map('purchased'),purchases:map('purchases'),version:2};
+    // Legacy checkbox quantities are not an event log: retain only the largest marked quantity per week/product.
+    if (x.version!==2) {
+      for (const [k,v] of Object.entries(state.purchased)) {
+        const [w,id,grams]=readKey(k); if (!v || !Number.isInteger(w) || w<0 || w>4 || !/^\d+$/.test(id) || !num(grams)) continue;
+        const key=foodKey(w,id), old=state.purchases[key]||[];
+        if (!old.length || num(old[0].grams)<num(grams)) state.purchases[key]=[{grams:num(grams),legacy:true}];
+      }
+    }
+    return state;
+  }
+  function groupMeals(week,g,days) {
+    return Array.from({length:g.count},(_,z)=>mealKey(week,g.start+z,g.slot,days[g.start+z][g.slot]));
+  }
+  function portionState(state,week,g,days) {
+    const record=state.prepared[groupKey(week,g)];
+    const consumed=groupMeals(week,g,days).filter(k=>!!state.checks[k]).length;
+    const discarded=Math.min(g.count,Math.floor(num(record?.discarded)));
+    return {record, consumed, discarded, remaining:record?Math.max(0,g.count-consumed-discarded):null};
+  }
+  function setPrepared(state,week,g,days,value,at=new Date().toISOString()) {
+    const key=groupKey(week,g), p=portionState(state,week,g,days);
+    if (!!p.record===value) return;
+    if (!value && (p.consumed||p.discarded)) throw Error('Сначала отмените отметки о съеденных и списанных порциях.');
+    if (value) state.prepared[key]={at,discarded:0}; else delete state.prepared[key];
+  }
+  function setConsumed(state,week,i,j,m,value,groups,days) {
+    const key=mealKey(week,i,j,m);
+    if (!!state.checks[key]===value) return;
+    if (value&&!m.free) {
+      const g=groups.find(g=>g.slot===j&&g.start<=i&&i<=g.end);
+      if (g) {const p=portionState(state,week,g,days);if(p.record&&p.remaining===0)throw Error('Все приготовленные порции уже отмечены или списаны. Отмените неверную отметку.');}
+    }
+    if(value) state.checks[key]=true;else delete state.checks[key];
+  }
+  function discard(state,week,g,days,delta) {
+    const p=portionState(state,week,g,days);
+    if(!p.record || ![-1,1].includes(delta) || delta===1&&p.remaining===0 || delta===-1&&p.discarded===0) return false;
+    state.prepared[groupKey(week,g)]={...p.record,discarded:p.discarded+delta};return true;
+  }
+  function registerPurchase(state,week,id,grams,at=new Date().toISOString()) {
+    if (!Number.isFinite(grams)||grams<=0||grams>100000) throw Error('Проверьте количество покупки.');
+    const k=foodKey(week,id);state.purchases[k]=[...(state.purchases[k]||[]),{grams,at}];
+  }
+  function undoPurchase(state,week,id) { const k=foodKey(week,id); const entries=state.purchases[k]||[];if(entries.length<2)delete state.purchases[k];else state.purchases[k]=entries.slice(0,-1); }
+  function balance(state,week,days,groups) {
+    const rows={}; const get=id=>rows[id]??={planned:0,used:0,opening:0,purchased:0,remaining:0,shortage:0,toBuy:0};
+    for (const row of days) for (const m of row) if(!m.free) for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale;
+    for (const g of groups) {
+      const p=portionState(state,week,g,days);
+      const used=p.record?g.count:p.consumed;
+      for (const [id,grams] of g.recipe.ingredients) get(id).used+=grams*g.scale*used;
+    }
+    for (const k of [...Object.keys(state.pantry),...Object.keys(state.purchases)]) {
+      const [w,id]=readKey(k); if(w===week&&/^\d+$/.test(id))get(id);
+    }
+    for (const [id,r] of Object.entries(rows)) {
+      const key=foodKey(week,id);
+      r.opening=num(state.pantry[key]);
+      r.purchased=(Array.isArray(state.purchases[key])?state.purchases[key]:[]).reduce((a,p)=>a+num(p.grams),0);
+      const physical=r.opening+r.purchased-r.used;
+      r.remaining=Math.max(0,physical); r.shortage=Math.max(0,-physical);
+      r.toBuy=Math.max(0,Math.ceil(r.planned-r.used-r.remaining-1e-8));
+    }
+    return rows;
+  }
+  function weekHasActivity(state,week) {
+    return Object.entries(state.checks).some(([k,v])=>v&&k.startsWith(week+':')) || Object.entries(state.prepared).some(([k,v])=>v&&readKey(k)[0]===week);
+  }
+  function transact(state,change,save) {
+    const snapshot=JSON.parse(JSON.stringify(state));
+    try {const result=change();if(!save())throw Error('Не удалось сохранить изменение.');return result;} catch(e) {for(const k of Object.keys(state)) delete state[k];Object.assign(state,snapshot);throw e;}
+  }
+  return {foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+});

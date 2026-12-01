@@ -1,0 +1,29 @@
+'use strict';
+// Run after npm install --no-save playwright && npx playwright install chromium
+const { chromium }=require('playwright');const {spawn}=require('node:child_process');const assert=require('node:assert/strict');
+(async()=>{
+ const server=spawn(process.execPath,['scripts/serve.mjs','8089'],{stdio:['ignore','pipe','inherit']});let browser;
+ try {
+  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',()=>reject(Error('server stopped')))});
+  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:8089/dev/menu/');const tab=name=>page.getByRole('button',{name,exact:true}).first().click();
+  await tab('Моё меню');await page.locator('#cooking').selectOption('3');await page.locator('#generate').click();await page.locator('#days section').first().waitFor();
+  assert.equal(await page.locator('#days section').count(),7);assert.equal(await page.locator('#k').getAttribute('min'),'1500');
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('slimsprint-dev-diary-v1')));
+  await tab('Покупки');const batch=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();await batch.locator('summary').click();const group=await batch.getAttribute('data-group');const parts=JSON.parse(group);
+  await batch.getByRole('checkbox',{name:/Приготовлено/}).check();assert.ok((await read()).prepared[group]);
+  assert.match(await batch.innerText(),/Предел хранения в холодильнике/);
+  await batch.getByRole('button',{name:'Списать одну порцию',exact:true}).click();assert.equal((await read()).prepared[group].discarded,1);
+  await batch.getByRole('button',{name:'Отменить списание одной порции',exact:true}).click();assert.equal((await read()).prepared[group].discarded,0);
+  const food=page.locator('#shopping li').filter({has:page.getByRole('checkbox',{name:/Куплено недостающее количество/})}).first();const foodId=await food.getAttribute('data-food');const opening=food.locator('input[type=number]').first();await opening.fill('25');await opening.press('Tab');assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);
+  const missing=food.getByRole('checkbox',{name:/Куплено недостающее количество/});if(await missing.isEnabled()){await missing.check();assert.equal((await read()).purchases[JSON.stringify([0,foodId])].length,1);await food.getByRole('button',{name:'Отменить последнюю покупку'}).click();assert.equal((await read()).purchases[JSON.stringify([0,foodId])],undefined)}
+  await page.reload();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);
+  await tab('Моё меню');await page.locator('#week').selectOption('1');await page.locator('#generate').click();assert.equal((await read()).pantry[JSON.stringify([1,foodId])],undefined);
+  await page.locator('#week').selectOption('0');await page.locator('#generate').click();assert.match(await page.locator('#error').textContent(),/уже содержит/);
+  const meal=page.locator('#days section').nth(parts[1]).locator('article').nth(parts[3]);await meal.getByRole('button',{name:/Заменить/}).click();assert.match(await page.locator('#error').textContent(),/Нельзя заменить/);
+  // The shopping state is unchanged after failing to persist.
+  await tab('Покупки');const loc=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();await loc.locator('summary').click();await page.evaluate(()=>{Storage.prototype.setItem=function(){throw Error('quota')}});
+  await loc.getByRole('button',{name:'Списать одну порцию',exact:true}).click();assert.equal((await read()).prepared[group].discarded,0);assert.match(await page.locator('#stockStatus').textContent(),/Не удалось/);
+  assert.deepEqual(errors,[]);console.log('Smart Cooking: browser regression passed.');
+ }finally{if(browser)await browser.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});

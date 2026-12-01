@@ -1,0 +1,1 @@
+{"name":"slimsprint-smart-cooking-api","version":"1.0.0","private":true,"main":"index.js","engines":{"node":">=20"},"dependencies":{"@aws-sdk/client-dynamodb":"^3.600.0"},"scripts":{"test":"node --test core.test.js"}}

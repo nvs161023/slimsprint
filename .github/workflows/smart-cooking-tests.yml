@@ -1,4 +1,4 @@
-name: Smart Cooking regression
+name: SlimSprint account and Smart Cooking regression
 on:
   pull_request:
   workflow_dispatch:
@@ -12,7 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js
+      - run: node --test docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js
+      - run: node scripts/build-account-catalog.cjs --check
       - run: npm install --no-save playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/smart-cooking-browser.test.cjs
+      - run: node scripts/account-browser.test.cjs

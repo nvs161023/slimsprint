@@ -46,6 +46,20 @@ test('verified storage and generator groups respect span, course and free slots'
  }
  assert.equal(cookingGroups(plan(2000,3,[],[],4,6,2,[],'mixed','second',999,'normal',{},'3'),'3').every(g=>g.end<=1),true);
 });
+test('USDA Foundation Foods import contains source traceability and complete per-100g macros',()=>{
+ const imported=Object.values(DATA.foods).filter(f=>f.source==='USDA FoodData Central — Foundation Foods, 2026-10-29');
+ assert.equal(imported.length,38);
+ for(const f of imported){
+  assert.ok(Number.isInteger(f.fdc_id));
+  assert.equal(f.basis,'per_100g');
+  assert.equal(f.nutrient_ids.energy_kcal,1008);
+  assert.equal(f.nutrient_ids.protein_g,1003);
+  assert.equal(f.nutrient_ids.fat_g,1004);
+  assert.equal(f.nutrient_ids.carbohydrate_g,1005);
+  assert.ok(f.sourceUrl.includes(String(f.fdc_id)));
+  for(const key of ['k','p','f','c'])assert.ok(Number.isFinite(f[key])&&f[key]>=0, f.n);
+ }
+});
 test('replacement filters dish families and defining ingredients instead of offering flavour variants',()=>{
  const recipe=id=>DATA.recipes.find(r=>r.id===id);
  const omelet=recipe(28),almondSnack=recipe(143),fruitPlate=recipe(162);

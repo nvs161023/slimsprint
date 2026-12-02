@@ -58,3 +58,21 @@ test('safe energy guard rejects unsafe manual goals and caps estimated deficit',
  saved={ps:'m',pa:'35',ph:'180',pw:'120',pac:'1.725'};const r=api.estimate('m',35,180,120,1.725,'loss');assert.ok(r.k>=1500);assert.ok(r.tdee-r.k<=500);assert.throws(()=>api.validateEnergy(r.tdee-700));
  saved={ps:'f',pa:'35',ph:'165',pw:'80',pac:'1.375'};assert.ok(api.energyFloor(saved)>=1200);assert.throws(()=>api.validateEnergy(1100));
 });
+test('30-minute menu spans all 30 days and all four meal modes without relaxing time or portion constraints',()=>{
+ const quick=DATA.recipes.filter(r=>r.min<=30);
+ assert.ok(quick.filter(r=>r.course==='soup').length>=48);
+ assert.ok(quick.filter(r=>r.course==='second').length>=60);
+ const check=(d,k,m,w,lunch,dinner,cooking,blocked=[])=>{
+  assert.equal(d.length,w===4?2:7);
+  for(const [i,row] of d.entries()){assert.equal(row.length,m);assert.equal(row.filter(x=>x.free).length,w!==4&&i===6?1:0);near(sumMeals(row).k+row.reduce((a,x)=>a+(x.free?x.k:0),0),k);
+   for(const [j,x] of row.entries())if(!x.free){assert.ok(x.recipe.min<=30);assert.ok(x.scale>=.4-1e-8&&x.scale<=2+1e-8);assert.ok(x.recipe.ingredients.reduce((a,[,g])=>a+g*x.scale,0)<=850+1e-6);assert.ok(x.recipe.ingredients.every(([id])=>!blocked.includes(id)));assert.equal(x.recipe.type,j===0?'breakfast':j<=2?'main':'snack');if(j===1||j===2)assert.equal(x.recipe.course,courseFor(j,lunch,w*7+i,dinner,cooking));}
+  }
+ };
+ for(const k of [1800,2200,2600])for(const m of [3,4,5,6]){
+  const history=[];for(let w=0;w<5;w++){const d=plan(k,m,[],[],w,6,2,history,'mixed','second',30,'normal',{},'1');check(d,k,m,w,'mixed','second','1');history.push(...d.flat().filter(x=>!x.free).map(x=>x.recipe.id));}
+ }
+ for(const cooking of ['1','2','3','mixed'])for(const lunch of ['mixed','soup','second'])for(const dinner of ['mixed','soup','second']){
+  const d=plan(2200,4,[175167],[],0,6,2,[],lunch,dinner,30,'normal',{},cooking);check(d,2200,4,0,lunch,dinner,cooking,[175167]);
+ }
+ assert.throws(()=>plan(2200,4,Object.keys(DATA.foods).map(Number),[],0,6,2,[],'mixed','second',30),/Не хватает подходящих блюд/);
+});

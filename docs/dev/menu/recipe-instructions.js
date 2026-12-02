@@ -1,5 +1,5 @@
 /* Ingredient-aware cooking instructions. Only water is added to the catalog ingredients.
- * Timings are kitchen estimates; safe internal temperatures take precedence.
+ * Timings are kitchen estimates; safe internal temperatures take precedence. Reviewed for stage deployment.
  * Food safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures
  * Grain timing reference: https://wholegrainscouncil.org/recipes/cooking-whole-grains
  */

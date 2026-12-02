@@ -1,6 +1,6 @@
 {
   "source_commit_blob": "08c1cd5cd887e28987673f5ca83eb344e541ec7f",
-  "total": 829,
+  "total": 849,
   "policy": "Numerical checks only; source identity and values not independently verified. Energy differences are review flags, not errors.",
   "records": [
     {
@@ -5861,6 +5861,186 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168933/nutrients",
       "status": "source_review_required",
       "flags": []
+    },
+    {
+      "id": 321611,
+      "name": "Фасоль стручковая консервированная, без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/321611/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 323604,
+      "name": "Яйцо цельное пастеризованное, жидкое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/323604/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 323697,
+      "name": "Яичный белок пастеризованный, жидкий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/323697/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 324653,
+      "name": "Огурцы маринованные с укропом",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/324653/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 325287,
+      "name": "Сок грейпфрутовый без сахара",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/325287/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 326196,
+      "name": "Кейл приготовленный, отваренный без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/326196/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 326698,
+      "name": "Горчица столовая готовая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/326698/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 330415,
+      "name": "Йогурт греческий клубничный обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/330415/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 332282,
+      "name": "Соус томатный для пасты маринара",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/332282/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 332397,
+      "name": "Ветчина нарезанная, нежирная, готовая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/332397/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 332791,
+      "name": "Оливки зелёные фаршированные перцем",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/332791/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 333008,
+      "name": "Овсяное печенье с изюмом, мягкое",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/333008/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 746763,
+      "name": "Говядина, стейк T-bone, приготовленный на гриле",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746763/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 746777,
+      "name": "Сальса готовая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746777/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 746783,
+      "name": "Колбаски из индейки для завтрака, сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746783/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 789890,
+      "name": "Мука пшеничная высшего сорта обогащённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/789890/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 790214,
+      "name": "Мука рисовая белая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/790214/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 1104812,
+      "name": "Мука рисовая из коричневого риса",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1104812/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 1104867,
+      "name": "Мука рисовая клейкая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1104867/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
+    },
+    {
+      "id": 1104705,
+      "name": "Мука соевая обезжиренная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1104705/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+      ]
     }
   ]
 }

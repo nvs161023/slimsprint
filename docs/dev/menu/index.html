@@ -4,9 +4,21 @@
 function eligible(type,blocked=[],pref=[]){return DATA.recipes.filter(r=>r.type===type&&!r.ingredients.some(([id])=>blocked.includes(id))).sort((a,b)=>Number(b.ingredients.some(([id])=>pref.includes(id)))-Number(a.ingredients.some(([id])=>pref.includes(id))));}function target(k){return {k,p:k*.25/4,f:k*.30/9,c:k*.45/4}}
 function score(n,t){return ['p','f','c'].reduce((v,key)=>v+((n[key]-t[key])/Math.max(1,t[key]))**2,0)}
 function budgetIndex(recipe,scale){const premium=new Set([175167,173717,175179,171767,170567,169910,171711,167755]);const moderate=new Set([171098,171077,171955,173725,170886,172217,171287,169251,167762]);return recipe.ingredients.reduce((a,[id,g])=>a+g*scale*(premium.has(id)?3:moderate.has(id)?1.5:0.6),0)/500}function candidates(type,k,blocked,pref,maxCook=999){return eligible(type,blocked,pref).filter(r=>r.min<=maxCook).map(recipe=>{const scale=k/nutrition(recipe).k;return {recipe,scale,n:nutrition(recipe,scale),fav:recipe.ingredients.some(([id])=>pref.includes(id))}}).filter(x=>x.scale>=.4&&x.scale<=2&&x.recipe.ingredients.reduce((a,[id,g])=>a+g*x.scale,0)<=850)}
+function replacementProfile(recipe){
+ const ids=new Set(recipe.ingredients.map(([id])=>id)),name=String(recipe.n||'').toLowerCase();
+ // Do not offer cosmetic variants when the defining ingredient or dish format is what the user is avoiding.
+ if(ids.has(171287)||/омлет|яичн/.test(name))return {family:'egg-based',avoid:[171287]};
+ if(ids.has(170567)||/миндаль/.test(name))return {family:'almond-led',avoid:[170567]};
+ if(/фруктов(ая|ый) (тарелка|салат)/.test(name))return {family:'fruit-only',avoid:[]};
+ if(ids.has(170886)||/йогурт/.test(name))return {family:'yogurt-based',avoid:[]};
+ if(/каша|овсян/.test(name)||[173904,169756,170685,169702].some(id=>ids.has(id)))return {family:'porridge',avoid:[]};
+ if(ids.has(173756)||/нутов/.test(name))return {family:'chickpea-based',avoid:[]};
+ if(recipe.course==='soup')return {family:'soup',avoid:[]};
+ return {family:recipe.course||recipe.type,avoid:[]};
+}
 function replacementChoices(days,group,settings,ratings={}){
- const j=group.slot,indices=Array.from({length:group.count},(_,z)=>group.start+z),original=days[group.start][j],n=nutrition(original.recipe,original.scale),prefs=String(settings.pref||'').split(',').filter(Boolean).map(Number);
- const pool=candidates(original.recipe.type,n.k,settings.blocked||[],prefs,+settings.maxCook||999).filter(x=>x.recipe.id!==original.recipe.id&&batchLimit(x.recipe)>=group.count&&(!original.recipe.course||x.recipe.course===original.recipe.course)&&[group.start-1,group.end+1].every(z=>{const a=days[z]?.[j];return a?.recipe?.id!==x.recipe.id||Math.abs(a.scale-x.scale)>=1e-8}));
+ const j=group.slot,indices=Array.from({length:group.count},(_,z)=>group.start+z),original=days[group.start][j],n=nutrition(original.recipe,original.scale),prefs=String(settings.pref||'').split(',').filter(Boolean).map(Number),profile=replacementProfile(original.recipe),blocked=[...(settings.blocked||[]),...profile.avoid];
+ const pool=candidates(original.recipe.type,n.k,blocked,prefs,+settings.maxCook||999).filter(x=>x.recipe.id!==original.recipe.id&&replacementProfile(x.recipe).family!==profile.family&&batchLimit(x.recipe)>=group.count&&(!original.recipe.course||x.recipe.course===original.recipe.course)&&[group.start-1,group.end+1].every(z=>{const a=days[z]?.[j];return a?.recipe?.id!==x.recipe.id||Math.abs(a.scale-x.scale)>=1e-8}));
  const daily=indices.map(z=>sumMeals(days[z])),goals=daily.map(a=>target(a.k)),ranked=[];
  for(const x of pool){
   const next=indices.map(z=>sumMeals(days[z].map((y,slot)=>slot===j?x:y)));
@@ -19,7 +31,7 @@ function replacementChoices(days,group,settings,ratings={}){
   ranked.push({x,c,strict,repeated,tier:(strict?0:2)+(repeated?1:0)});
  }
  ranked.sort((a,b)=>a.tier-b.tier||a.c-b.c);
- return {ranked,poolCount:pool.length};
+ return {ranked,poolCount:pool.length,excludedFamily:profile.family};
 }
 function mergeRanges(ranges){const out=[];for(const [lo,hi] of ranges.sort((a,b)=>a[0]-b[0])){if(hi<lo)continue;const prev=out[out.length-1];if(prev&&lo<=prev[1])prev[1]=Math.max(prev[1],hi);else out.push([lo,hi]);}return out;}
 function allocateMealTargets(k,types,weights,courses,blocked,pref,maxCook,freeSlot){

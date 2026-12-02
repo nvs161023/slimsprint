@@ -11,7 +11,7 @@ function replacementProfile(recipe){
  if(ids.has(170567)||/миндаль/.test(name))return {family:'almond-led',avoid:[170567]};
  if(/фруктов(ая|ый) (тарелка|салат)/.test(name))return {family:'fruit-only',avoid:[]};
  if(ids.has(170886)||/йогурт/.test(name))return {family:'yogurt-based',avoid:[]};
- if(/каша|овсян/.test(name)||[173904,169756,170685,169702].some(id=>ids.has(id))){
+ if(/каша|овсян/.test(name)||(recipe.type==='breakfast'&&[173904,169756,170685,169702].some(id=>ids.has(id)))){
   const grain=/греч/.test(name)?'buckwheat':/рисов/.test(name)?'rice':/пш[её]н/.test(name)?'millet':/овсян/.test(name)?'oat':'porridge';
   return {family:'porridge-'+grain,avoid:[]};
  }

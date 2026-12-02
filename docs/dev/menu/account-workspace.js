@@ -15,19 +15,59 @@
   for(const key of Object.keys(labels)){const b=nav.querySelector('[data-tab='+key+']'),icon=document.createElement('span');icon.className='nav-icon';icon.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',paths[key]);svg.append(path);icon.append(svg);b.replaceChildren(icon,document.createTextNode(labels[key]));nav.insertBefore(b,nav.querySelector('small'));}
   const sync=document.getElementById('syncControls');document.querySelector('main').insertBefore(sync,document.querySelector('[data-panel=home]'));
   document.getElementById('syncPull').textContent='Загрузить из облака';
-  document.getElementById('syncStatus').textContent='Нет несохранённых облачных изменений.';
+  document.getElementById('syncStatus').textContent='Данные сохраняются автоматически.';
+  document.getElementById('syncPush').textContent='Сохранить сейчас';
   document.querySelector('[data-panel=home]>p small').textContent='Дата начала сохраняется вместе с облачными записями.';
-  document.querySelector('[data-panel=diary]>small').textContent='Отметки сохраняются в облаке по кнопке сохранения. Они не оценивают качество питания.';
+  document.querySelector('[data-panel=diary]>small').textContent='Отметки автоматически сохраняются в облаке. Они не оценивают качество питания.';
 
   const memory=new Map(),keys={diary:'slimsprint-dev-diary-v1',profile:'slimsprint-profile-v1',startDate:'slimsprint-start-v1'};
   if(initial.workspace){memory.set(keys.diary,JSON.stringify(initial.workspace.diary));if(initial.workspace.profile)memory.set(keys.profile,JSON.stringify(initial.workspace.profile));memory.set(keys.startDate,initial.workspace.startDate);}
-  let revision=initial.revision,mutations=0,savedMutations=0,writes=Promise.resolve();
-  const syncStatus=document.getElementById('syncStatus');
-  const dirty=()=>mutations!==savedMutations;
-  const noteDirty=()=>{syncStatus.textContent='Есть несохранённые изменения. Нажмите «Сохранить в облаке».';};
-  const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(Object.values(keys).includes(key)){mutations++;noteDirty();}}});
-  function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)||'{}'),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate)};}
-  root.SlimSprintWorkspace=Object.freeze({storage,dirty,async push(state){const version=mutations,workspace=snapshot();workspace.diary=structuredClone(state);const save=writes.then(async()=>{const result=await bridge.save(workspace,revision);revision=result.revision;savedMutations=version;return mutations===version;});writes=save.catch(()=>{});return save;},async pull(){const version=mutations;await writes;const result=await bridge.pull();if(mutations!==version)throw Error('После начала загрузки данные изменились. Повторите операцию.');if(result.workspace===null)return false;bridge.replace(result);return true;}});
+  let revision=initial.revision,mutations=0,savedMutations=0,started=false,timer=null,inFlight=null,pulling=false,blockedError=null,retries=0;
+  const syncStatus=document.getElementById('syncStatus'),dirty=()=>mutations!==savedMutations;
+  const note=text=>{syncStatus.textContent=text;};
+  const clearTimer=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
+  const retryable=e=>!e.code||e.code==='unavailable'||e.code==='rate';
+  function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
+  const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
+  function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate)};}
+  function saveOnce(){
+    if(inFlight)return inFlight;
+    if(pulling)return Promise.reject(Error('Дождитесь загрузки облачных данных.'));
+    if(blockedError)return Promise.reject(blockedError);
+    if(!dirty())return Promise.resolve(true);
+    clearTimer();const version=mutations,workspace=snapshot();let failed=false;
+    note('Сохраняем в облаке…');
+    inFlight=(async()=>{
+      try{const result=await bridge.save(workspace,revision);revision=result.revision;savedMutations=version;retries=0;note(dirty()?'Есть новые изменения, сохраняем…':'Облачные данные сохранены.');return !dirty();}
+      catch(e){failed=true;if(retryable(e)){retries++;note('Не удалось сохранить. Изменения пока в этом окне. '+(retries<=3?'Повторяем автоматически…':'Нажмите «Сохранить сейчас».'));}else{blockedError=e;note(e.code==='conflict'?'Данные изменились на другом устройстве. Ваши изменения не перезаписаны. Загрузите облачную версию, если готовы отказаться от изменений в этом окне.':e.message+' Изменения пока не сохранены.');}throw e;}
+      finally{inFlight=null;if(failed){if(!blockedError&&retries<=3)schedule(2000*2**(retries-1));}else if(dirty())schedule();}
+    })();return inFlight;
+  }
+  async function flush(state){
+    if(state!==undefined)storage.setItem(keys.diary,JSON.stringify(state));
+    if(blockedError?.code==='conflict')throw blockedError;
+    if(blockedError?.code==='schema')blockedError=null;
+    retries=0;clearTimer();
+    while(dirty()||inFlight){await saveOnce();clearTimer();}
+    return true;
+  }
+  root.SlimSprintWorkspace=Object.freeze({
+    storage,dirty,
+    start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;},
+    push:flush,
+    async pull(){clearTimer();pulling=true;const version=mutations;try{
+      // Do not discard writes already in flight; even an error may mean a server commit.
+      if(inFlight)await inFlight.catch(()=>{});
+      const result=await bridge.pull();
+      if(mutations!==version)throw Error('После начала загрузки данные изменились. Повторите операцию.');
+      if(result.workspace===null)return false;
+      bridge.replace(result);started=false;return true;
+    }finally{pulling=false;if(dirty()&&!blockedError)schedule();}},
+    stop(){clearTimer();started=false;}
+  });
+  root.addEventListener('online',()=>{if(dirty()&&!blockedError){retries=0;schedule(0);}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty()&&!blockedError&&!pulling)void saveOnce().catch(()=>{});});
+
  }catch{
   // The account URL cannot be used directly, and never falls back to anonymous data.
   root.SlimSprintWorkspace=false;

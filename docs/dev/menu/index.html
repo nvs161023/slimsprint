@@ -8,7 +8,7 @@ function replacementProfile(recipe){
  const ids=new Set(recipe.ingredients.map(([id])=>id)),name=String(recipe.n||'').toLowerCase();
  // Exclude the defining dish family, not every recipe in the same broad meal course.
  if(ids.has(171287)||/омлет|яичн/.test(name))return {family:'egg-based',avoid:[171287]};
- if(ids.has(170567)||/миндаль/.test(name))return {family:'almond-led',avoid:[170567]};
+ if(/миндаль/.test(name))return {family:'almond-led',avoid:[170567]};
  if(/фруктов(ая|ый) (тарелка|салат)/.test(name))return {family:'fruit-only',avoid:[]};
  if(ids.has(170886)||/йогурт/.test(name))return {family:'yogurt-based',avoid:[]};
  if(/каша|овсян/.test(name)||(recipe.type==='breakfast'&&[173904,169756,170685,169702].some(id=>ids.has(id)))){

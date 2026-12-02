@@ -1,0 +1,96 @@
+name: Publish SlimSprint stage account
+
+on:
+  push:
+    branches: [account-authentication]
+    paths:
+      - 'docs/account/**'
+      - 'docs/dev/menu/**'
+      - 'backend/**'
+      - 'scripts/**'
+      - '.github/workflows/stage-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slimsprint-stage-account
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js
+      - run: node scripts/build-account-catalog.cjs --check
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/smart-cooking-browser.test.cjs
+      - run: node scripts/account-browser.test.cjs
+  deploy:
+    needs: test
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication' && vars.YC_STAGE_DEPLOY_SA_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish only account and menu assets to stage
+        env:
+          SA_ID: ${{ vars.YC_STAGE_DEPLOY_SA_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SA_ID" =~ ^[a-z0-9]+$ ]]
+          jwt=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
+          echo "::add-mask::$jwt"
+          token=$(curl --fail --silent --show-error https://auth.yandex.cloud/oauth/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "audience=$SA_ID" \
+            --data-urlencode "subject_token=$jwt" \
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token' | jq -er '.access_token')
+          echo "::add-mask::$token"
+          unset jwt
+          base=https://storage.yandexcloud.net/stage.slimsprint.ru
+          files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/smart-cooking.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/recipe-images.json docs/dev/menu/index.html docs/account/index.html)
+          verify=$(mktemp)
+          trap 'rm -f "$verify"' EXIT
+          for file in "${files[@]}"; do
+            test -f "$file" && test ! -L "$file"
+            case "$file" in
+              *.html) type='text/html; charset=utf-8' ;;
+              *.css) type='text/css; charset=utf-8' ;;
+              *.js) type='application/javascript; charset=utf-8' ;;
+              *.json) type='application/json; charset=utf-8' ;;
+              *) exit 1 ;;
+            esac
+            url="$base/${file#docs/}"
+            # Skip identical objects to minimize writes and bucket storage use.
+            if curl --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
+              echo "Unchanged: ${file#docs/}"
+              continue
+            fi
+            curl --fail --silent --show-error -H "Authorization: Bearer $token" \
+              -H "Content-Type: $type" -H 'Cache-Control: no-cache' --upload-file "$file" "$url" -o /dev/null
+            curl --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
+            cmp "$file" "$verify"
+            echo "Published and verified: ${file#docs/}"
+          done
+          # Deliberately never overwrite account/config.js or delete objects.
+          echo 'Stage account publication verified against bucket contents.' >> "$GITHUB_STEP_SUMMARY"

@@ -27,8 +27,15 @@ function profileFloor(profile){
  return minimum;
 }
 function validDate(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;}
+function validReminders(value){
+ const time=x=>typeof x==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(x);
+ return obj(value)&&Object.keys(value).length===5&&Object.keys(value).every(k=>['enabled','times','weekly','weeklyTime','system'].includes(k))
+ &&typeof value.enabled==='boolean'&&typeof value.weekly==='boolean'&&typeof value.system==='boolean'
+ &&Array.isArray(value.times)&&value.times.length===6&&value.times.every(time)&&time(value.weeklyTime);
+}
 function validWorkspace(value,validDiary){
- if(!obj(value)||Object.keys(value).some(k=>!['diary','profile','startDate'].includes(k))||!validDiary(value.diary)||!validDate(value.startDate))return false;
+ if(!obj(value)||Object.keys(value).some(k=>!['diary','profile','startDate','reminders'].includes(k))||!validDiary(value.diary)||!validDate(value.startDate))return false;
+ if('reminders' in value&&!validReminders(value.reminders))return false;
  const floor=profileFloor(value.profile);if(floor===null)return false;
  return Object.entries(value.diary.plans).every(([week,p])=>{
   if(p.k<floor||!Array.isArray(p.blocked)||p.blocked.length>200||!p.blocked.every(Number.isSafeInteger)||typeof p.pref!=='string'||p.pref.length>1500)return false;
@@ -88,7 +95,10 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
     const key='workspace:'+u.id;
     if(method==='GET'){const row=await repo.get(key);return reply(200,{account:u.id,revision:row?.version||0,workspace:row?.value||null});}
     if(b.account!==u.id||!Number.isSafeInteger(b.revision)||b.revision<0||b.revision>=Number.MAX_SAFE_INTEGER||!validWorkspace(b.workspace,validDiary))return reply(400,{error:'schema'});
-    if(!await repo.cas(key,b.revision,b.workspace,null))return reply(409,{error:'conflict'});return reply(200,{account:u.id,revision:b.revision+1});
+    let next=b.workspace;
+    // Older clients omit reminder preferences. Preserve them on a matching revision.
+    if(!('reminders' in next)&&b.revision>0){const previous=await repo.get(key);if(previous?.version!==b.revision)return reply(409,{error:'conflict'});if(previous.value.reminders)next={...next,reminders:previous.value.reminders};}
+    if(!await repo.cas(key,b.revision,next,null))return reply(409,{error:'conflict'});return reply(200,{account:u.id,revision:b.revision+1});
    }
    return reply(404,{error:'route'});
   }catch{return reply(503,{error:'unavailable'});}

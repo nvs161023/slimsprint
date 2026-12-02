@@ -34,3 +34,20 @@ test('email scanners cannot consume verification or reset links via safe methods
   assert.equal((await f.call('POST','/login',{email,password})).statusCode,200);
  }
 });
+
+test('optional reminder preferences validate strictly, persist per account and survive older clients',async()=>{
+ const schedule={enabled:true,times:['08:00','13:00','19:00','11:00','16:00','21:00'],weekly:true,weeklyTime:'09:00',system:false};
+ assert.ok(validWorkspace({...workspace(),reminders:schedule},validState));
+ for(const reminders of [null,{...schedule,enabled:'true'},{...schedule,times:['08:00']},{...schedule,weeklyTime:'24:00'},{...schedule,system:1},{...schedule,sent:{}}]){
+  assert.equal(validWorkspace({...workspace(),reminders},validState),false);
+ }
+ const f=fixture(),a=await f.register('reminders@example.test'),b=await f.register('other@example.test'),id=a.data.account.id,idB=b.data.account.id;
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:{...workspace(),reminders:schedule}},a.cookie,id)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,schedule);
+ assert.equal((await f.call('GET','/workspace',null,b.cookie,idB)).data.workspace,null);
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:1,workspace:workspace()},a.cookie,id)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,schedule);
+ const off={...schedule,enabled:false,weekly:false,system:false};
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:2,workspace:{...workspace(),reminders:off}},a.cookie,id)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,off);
+});

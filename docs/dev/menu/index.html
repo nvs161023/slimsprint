@@ -120,7 +120,7 @@ if(window.SlimSprintWorkspace){
   $('syncPush').onclick=async()=>{if(!confirm('Сохранить текущие локальные записи в вашем облачном аккаунте?'))return;try{await sync.push(state);label.textContent='Облачные данные сохранены.'}catch(e){label.textContent=e.message}};
  }catch{$('syncControls').hidden=true}
 }
-const revealWorkspace=()=>{document.querySelector('.ss-nav').hidden=false;document.querySelector('main').hidden=false;loadPlan();renderRem();showTab(profile||Object.keys(state.plans).length?'home':'profile');};
+const revealWorkspace=()=>{document.querySelector('.ss-nav').hidden=false;document.querySelector('main').hidden=false;updateHealthChecks();loadPlan();renderRem();showTab(profile||Object.keys(state.plans).length?'home':'profile');};
 if(window.SlimSprintWorkspace){revealWorkspace();}else{
  $('demoHealthAck').checked=false;$('demoHealthContinue').disabled=true;$('demoHealthGate').hidden=false;
  $('demoHealthAck').onchange=()=>{$('demoHealthContinue').disabled=!$('demoHealthAck').checked};

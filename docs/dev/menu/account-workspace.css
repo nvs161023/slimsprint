@@ -1,0 +1,53 @@
+/* Account-only layout: the unauthenticated development page remains unchanged. */
+.account-mode{--ss-ink:#1d382b;--ss-green:#246344;--ss-soft:#eaf1e7;--ss-border:#dce5d8}
+.account-mode body{background:#f5f7f1;color:var(--ss-ink)}
+.account-mode main{padding-top:16px;max-width:1320px}
+.account-mode main>.ss-hero,.account-mode main>.ss-stats{display:none}
+.account-mode .ss-nav{background:#fff;border-right:1px solid var(--ss-border);box-shadow:none;padding-top:20px}
+.account-mode .ss-nav button{color:#486253;display:flex;align-items:center;gap:12px}
+.account-mode .ss-nav button[aria-current=true]{background:var(--ss-soft);color:#194b32;font-weight:750}
+.account-mode .ss-nav button:hover{background:#edf3e9}
+.account-mode .ss-nav small{color:#687d70}
+.account-mode .ss-brand{font-size:15px;letter-spacing:1.3px;font-weight:700;color:#547461;margin:0 12px 12px;text-transform:uppercase}
+.account-mode .ss-nav .nav-icon{font-size:18px;line-height:1;display:grid;place-items:center;flex:none;width:22px;height:22px}
+.account-mode .ss-nav .nav-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account-mode #syncControls{position:sticky;top:0;z-index:9;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#fff;border:1px solid var(--ss-border);border-radius:14px;box-shadow:0 3px 14px #163e3009}
+.account-mode #syncControls button{font-size:12px;min-height:40px;padding:7px 12px}
+.account-mode #syncPush{order:-2;background:var(--ss-green)}
+.account-mode #syncPull{order:-1;background:var(--ss-soft);color:#295d40}
+.account-mode #syncStatus{flex-basis:100%;margin:0;color:#526b59;font-size:12px;line-height:1.35}
+.account-mode main>section{margin-top:12px;border-radius:20px}
+.account-mode main>section>h2{font-size:25px;line-height:1.2}
+.account-mode #profileForm button{width:100%;margin-top:5px}
+.account-mode #profileForm .profile-grid{margin-bottom:14px}
+.account-mode #profileForm label{font-size:14px;gap:4px;font-weight:600;min-width:0}
+.account-mode #profileForm input,.account-mode #profileForm select{font-size:16px;width:100%;min-width:0;box-sizing:border-box}
+.account-mode #profileForm input[type=checkbox]{width:18px}
+.account-mode #profileForm>label{font-weight:400;line-height:1.5}
+.account-mode #profileError:not(:empty),.account-mode #error:not(:empty){padding:9px 12px;border-radius:10px;background:#f1f5ee}
+.account-mode .meal-card{min-width:0}
+.account-mode .meal-head{flex-wrap:wrap}
+.account-mode .program-calendar button{font-size:12px}
+.account-mode .menu-settings select,.account-mode .menu-settings input{width:100%;font-size:16px}
+.account-mode #remToast{bottom:112px!important}
+@media(min-width:761px){.account-mode .ss-nav{width:218px}.account-mode main{padding-left:242px}}
+@media(max-width:760px){
+ .account-mode main{padding:10px 12px calc(118px + env(safe-area-inset-bottom))}
+ .account-mode .ss-nav{position:fixed;inset:auto 0 0;width:100%;border:0;border-top:1px solid var(--ss-border);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px 5px max(5px,env(safe-area-inset-bottom));box-shadow:0 -4px 20px #163e3012;overflow:visible}
+ .account-mode .ss-nav button{flex-direction:column;justify-content:center;gap:2px;padding:4px 1px;min-height:48px;font-size:11px;line-height:1.15;white-space:normal;text-align:center;border-radius:10px;overflow-wrap:normal}
+ .account-mode .ss-nav .nav-icon{width:20px;height:20px}
+ .account-mode .ss-nav small,.account-mode .ss-brand{display:none}
+ .account-mode main>section{padding:16px;border-radius:18px}
+ .account-mode main>section>h2{font-size:23px}
+ .account-mode #syncControls{padding:6px;gap:5px;justify-content:space-between}
+ .account-mode #syncControls button{flex:1;min-width:0;min-height:44px;font-size:12px;white-space:normal;padding:5px 8px}
+ .account-mode .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .account-mode .profile-grid label:nth-child(n+5){grid-column:1/-1}
+ .account-mode #homeLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .account-mode #homeLinks button{white-space:normal}
+ .account-mode .meal-card{padding:13px!important}
+ .account-mode .meal-metric{padding:6px}
+ .account-mode .meal-metric strong{font-size:15px}
+ .account-mode .ss-stat{padding:9px}
+}
+@media(max-width:350px){.account-mode main{padding-inline:8px}.account-mode main>section{padding:12px}.account-mode .ss-nav button{font-size:10px}.account-mode .meal-metric strong{font-size:13px}}

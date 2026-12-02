@@ -37,7 +37,10 @@ function replacementChoices(days,group,settings,ratings={}){
   ranked.push({x,c,strict,repeated,macroTier:tier,macroTolerance:macro.tolerance,macroExtra:macro.extra,tier:tier*2+(repeated?1:0)});
  }
  ranked.sort((a,b)=>a.tier-b.tier||a.c-b.c);
- return {ranked,poolCount:pool.length,excludedFamily:profile.family};
+ // Show distinct dish families, not three flavour variants of the same alternative.
+ const diverse=[],seenFamilies=new Set();
+ for(const item of ranked){const family=replacementProfile(item.x.recipe).family;if(seenFamilies.has(family))continue;seenFamilies.add(family);diverse.push(item);}
+ return {ranked:diverse,poolCount:pool.length,excludedFamily:profile.family};
 }
 function mergeRanges(ranges){const out=[];for(const [lo,hi] of ranges.sort((a,b)=>a[0]-b[0])){if(hi<lo)continue;const prev=out[out.length-1];if(prev&&lo<=prev[1])prev[1]=Math.max(prev[1],hi);else out.push([lo,hi]);}return out;}
 function allocateMealTargets(k,types,weights,courses,blocked,pref,maxCook,freeSlot){

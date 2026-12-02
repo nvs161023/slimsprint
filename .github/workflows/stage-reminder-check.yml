@@ -1,0 +1,52 @@
+name: Check stage reminder timer
+on:
+  push:
+    branches: [account-authentication]
+    paths: ['.github/workflows/stage-reminder-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check public stage heartbeat and visible trigger metadata (read-only)
+        shell: bash
+        env:
+          SA_ID: ajehdpsemtcgt3f4kukq
+        run: |
+          set -euo pipefail
+          out=$(mktemp)
+          trap 'rm -f "$out"' EXIT
+          status=$(curl --silent --show-error --max-time 25 -o "$out" -w '%{http_code}' \
+            -H 'Origin: https://stage.slimsprint.ru' -H 'X-SS-Request: 1' -H 'X-SS-Diagnostics: reminder-heartbeat' \
+            https://api-stage.slimsprint.ru/session)
+          echo "Stage session HTTP $status"
+          if [[ "$status" == 401 ]]; then
+            jq -c '{diagnosticsPresent:has("scheduler"),active:(.scheduler.active==true),healthy:(.scheduler.healthy==true),lastTick:(.scheduler.lastTick // null)}' "$out"
+          fi
+          jwt=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
+          echo "::add-mask::$jwt"
+          status=$(curl --silent --show-error --output "$out" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "audience=$SA_ID" --data-urlencode "subject_token=$jwt" \
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token')
+          unset jwt
+          [[ "$status" == 200 ]] || { echo "IAM exchange HTTP $status"; exit 1; }
+          token=$(jq -er '.access_token' "$out")
+          echo "::add-mask::$token"
+          status=$(curl --silent --show-error --max-time 25 -o "$out" -w '%{http_code}' \
+            -H "Authorization: Bearer $token" 'https://serverless-triggers.api.cloud.yandex.net/triggers/v1/triggers?folderId=b1gg0r73rbon92200col')
+          unset token
+          echo "Trigger list HTTP $status"
+          if [[ "$status" == 200 ]]; then
+            jq -c '[.triggers[]? | select(.name=="slimsprint-reminders-stage") | {name,status,cron:.rule.timer.cronExpression,payloadMatches:(.rule.timer.payload=="slimsprint-stage-reminders-v1"),targetMatches:((.rule.timer.invokeFunctionWithRetry.functionId // .rule.timer.invokeFunction.functionId)=="d4evifqbkvc5cv77qm98"),serviceAccountMatches:((.rule.timer.invokeFunctionWithRetry.serviceAccountId // .rule.timer.invokeFunction.serviceAccountId)=="ajes9rkb7dp11ov2r71r"),tag:(.rule.timer.invokeFunctionWithRetry.functionTag // .rule.timer.invokeFunction.functionTag)}]' "$out"
+          fi

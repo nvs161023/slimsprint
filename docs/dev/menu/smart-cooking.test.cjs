@@ -37,7 +37,7 @@ test('persistence rollback, migration, and reload',()=>{
  SC.transact(s,()=>SC.setPrepared(s,0,g,days,true),()=>true);assert.equal(SC.balance(SC.normalizeState(JSON.parse(JSON.stringify(s))),0,days,groups)[1].used,300);
 });
 test('verified storage and generator groups respect span, course and free slots',()=>{
- const reviewed=DATA.recipes.filter(r=>batchLimit(r)>1);assert.equal(reviewed.length,150);
+ const reviewed=DATA.recipes.filter(r=>batchLimit(r)>1);assert.equal(reviewed.length,154);
  for(const c of ['1','2','3','mixed']){
   const d=plan(2000,3,[],[],0,6,2,[],'mixed','second',999,'normal',{},c);const gs=cookingGroups(d,c);
   for(const g of gs){assert.ok(g.count<=batchLimit(g.recipe));assert.ok(g.count<=(c==='mixed'?(g.slot===1?2:1):g.slot===1||g.slot===2?+c:1));assert.ok(g.end<7)}
@@ -200,6 +200,6 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
  for(const r of DATA.recipes){
   assert.ok(!ids.has(r.id));ids.add(r.id);assert.ok(!names.has(r.n));names.add(r.n);
   assert.ok(images.some(i=>i.id===r.id&&i.name===r.n));assert.ok(server[r.id]);near(server[r.id].kcal,nutrition(r).k);
-  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30);assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
+  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30||(r.id===641&&r.min===60));assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
  }
 });

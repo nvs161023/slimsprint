@@ -25,7 +25,7 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   await page.reload();await confirmHealth();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal((await read()).plans[0].days[0][0].id,replacement.id);
   await tab('Моё меню');await page.locator('#week').selectOption('1');await page.locator('#generate').click();assert.equal((await read()).pantry[JSON.stringify([1,foodId])],undefined);
   await page.locator('#week').selectOption('0');await page.locator('#generate').click();assert.match(await page.locator('#error').textContent(),/уже содержит/);
-  const meal=page.locator('#days section').nth(parts[1]).locator('article').nth(parts[3]);await meal.getByRole('button',{name:/Заменить/}).click();assert.match(await page.locator('#error').textContent(),/Нельзя заменить/);
+  const meal=page.locator('#days section').nth(parts[1]).locator('article[data-slot="'+parts[3]+'"]');await meal.getByRole('button',{name:/Заменить/}).click();assert.match(await page.locator('#error').textContent(),/Нельзя заменить/);
   // The shopping state is unchanged after failing to persist.
   await tab('Покупки');await page.locator('#stockCookingTab').click();const loc=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();if(!await loc.evaluate(el=>el.open))await loc.locator(':scope > summary').click();await page.evaluate(()=>{Storage.prototype.setItem=function(){throw Error('quota')}});
   await loc.getByRole('button',{name:'Списать одну порцию',exact:true}).click();assert.equal((await read()).prepared[group].discarded,0);assert.match(await page.locator('#stockStatus').textContent(),/Не удалось/);

@@ -18,7 +18,7 @@
   document.getElementById('syncPull').textContent='Загрузить из облака';
   document.getElementById('syncStatus').textContent='Данные сохраняются автоматически.';
   document.getElementById('syncPush').textContent='Сохранить сейчас';
-  document.querySelector('[data-panel=home]>p small').textContent='Дата начала сохраняется вместе с облачными записями.';
+  document.querySelector('.day-settings small').textContent='Дата начала сохраняется вместе с облачными записями.';
   document.querySelector('[data-panel=diary]>small').textContent='Отметки автоматически сохраняются в облаке. Они не оценивают качество питания.';
 
   const memory=new Map(),keys={diary:'slimsprint-dev-diary-v1',profile:'slimsprint-profile-v1',startDate:'slimsprint-start-v1',reminders:'slimsprint-reminders-v1'};
@@ -56,6 +56,7 @@
     storage,dirty,
     notificationInfo:initial.notifications?structuredClone(initial.notifications):null,
     saveNotifications:preferences=>bridge.saveNotifications(preferences),
+    healthChanged:changed=>bridge.healthChanged?.(changed),
     start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;},
     push:flush,
     async pull(){clearTimer();pulling=true;const version=mutations;try{

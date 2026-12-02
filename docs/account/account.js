@@ -38,10 +38,11 @@
  function workspaceDirty(){try{return !!frame?.contentWindow?.SlimSprintWorkspace?.dirty?.()}catch{return false}}
  async function allowClose(){if(!workspaceDirty())return true;const current=frame;try{await current.contentWindow.SlimSprintWorkspace.push();return current===frame&&!workspaceDirty();}catch(e){return current===frame&&confirm('Не удалось сохранить изменения. Закрыть без сохранения?');}}
  window.addEventListener('beforeunload',e=>{if(workspaceDirty()){e.preventDefault();e.returnValue='';}});
- function updateHealthGate(){$('openWorkspace').disabled=!account?.workspaceAllowed||!$('workspaceHealthAck').checked;}
- function resetHealthGate(){$('workspaceHealthAck').checked=false;$('paymentHealthAck').checked=false;updateHealthGate();}
- $('workspaceHealthAck').addEventListener('change',updateHealthGate);resetHealthGate();
- function closeFrame(reset=true){try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset)resetHealthGate();}
+ let healthChanged=false;
+ function updateHealthGate(){const ok=$('workspaceHealthAck').checked;$('openWorkspace').disabled=!account?.workspaceAllowed||!ok;$('workspaceHealthWarning').hidden=ok;$('healthConfirmed').hidden=!ok;}
+ function resetHealthGate(){healthChanged=false;$('workspaceHealthAck').checked=false;$('paymentHealthAck').checked=false;updateHealthGate();}
+ $('workspaceHealthAck').addEventListener('change',updateHealthGate);$('recheckHealth').onclick=resetHealthGate;resetHealthGate();
+ function closeFrame(reset=true){try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset||healthChanged)resetHealthGate();}
  function invalidate(){epoch++;closeFrame();account=null;document.body.classList.remove('authenticated');$('signed').hidden=true;$('openWorkspace').hidden=true;$('features').hidden=false;$('accessStatus').textContent='Войдите, чтобы проверить доступ.'; $('signedEmail').textContent='';$('profileForm').reset();}
  if(sessionChannel)sessionChannel.onmessage=()=>{if(account){invalidate();showForm('login');status(messages.account_changed);}};
  function showForm(name){$('entry').hidden=false;$('forgotTab').hidden=name!=='login';document.querySelector('.tabs').hidden=name==='link';for(const f of ['login','register','forgot','link']){$(f+'Form').hidden=f!==name;if(f!=='link')$(f+'Tab').setAttribute('aria-current',String(f===name));}if(name!=='link')link=null;}
@@ -56,7 +57,8 @@
     async pull(){bound(id,generation,f);try{const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);bound(id,generation,f);return r;}catch(e){return snapshotError(e)}},
     async save(workspace,revision){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,workspace,revision},id);bound(id,generation,f);if(r.account!==id||r.revision!==revision+1)throw error(messages.account_changed,'account_changed');return r;}catch(e){return snapshotError(e)}},
     async saveNotifications(notifications){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,notifications},id);bound(id,generation,f);if(r.account!==id||r.preferences?.revision!==notifications.revision+1)throw error(messages.account_changed,'account_changed');return r.preferences;}catch(e){return snapshotError(e)}},
-    replace(result){bound(id,generation,f);initial=structuredClone(checkWorkspace(result,id));frame.contentWindow.location.reload();}
+    healthChanged(changed){bound(id,generation,f);healthChanged=changed===true;},
+    replace(result){bound(id,generation,f);if(healthChanged)throw Error('Для указанных условий автоматическая программа не предусмотрена. Закройте кабинет и обратитесь к специалисту.');initial=structuredClone(checkWorkspace(result,id));frame.contentWindow.location.reload();}
    });
   }
  })});
@@ -77,7 +79,7 @@
  $('logout').onclick=()=>action(async()=>{if(!account||!await allowClose())return;const id=account.id;closeFrame();await request('/logout','POST',{},id);invalidate();announceSessionChange();showForm('login');status('Вы вышли из аккаунта.');});
  $('profileForm').onsubmit=e=>{e.preventDefault();const name=e.currentTarget.elements.name.value;action(async()=>{const id=account.id,g=epoch,r=await request('/profile','PUT',{name},id);if(g!==epoch||r.account.id!==id)throw error(messages.account_changed,'account_changed');setAccount(r.account);status('Профиль сохранён.');});};
  $('openWorkspace').onclick=()=>action(async()=>{if(!account?.workspaceAllowed||!$('workspaceHealthAck').checked||!await allowClose())return;const id=account.id,g=epoch;closeFrame(false);const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);if(g!==epoch||account?.id!==id)throw error(messages.account_changed,'account_changed');if(!$('workspaceHealthAck').checked)return;initial=r;frame=document.createElement('iframe');frame.title='Персональное меню и дневник';frame.src='../dev/menu/?account=1';$('frameHost').append(frame);$('workspacePanel').hidden=false;document.body.classList.add('workspace-open');$('closeWorkspace').focus();status('Личное меню открыто.');});
- $('closeWorkspace').onclick=()=>action(async()=>{if(await allowClose())closeFrame();});
+ $('closeWorkspace').onclick=()=>action(async()=>{if(await allowClose())closeFrame(false);});
  function openChallenge(){const fragment=new URLSearchParams(location.hash.slice(1));if(!fragment.has('token'))return;history.replaceState(null,'',location.pathname+location.search);if(!endpoint||!['verify','reset'].includes(fragment.get('action'))||!fragment.get('email')||!/^[A-Za-z0-9_-]{43}$/.test(fragment.get('token')||''))return;invalidate();link={action:fragment.get('action'),email:fragment.get('email'),token:fragment.get('token')};$('linkTitle').textContent=link.action==='verify'?'Подтвердите почту и задайте пароль':'Задайте новый пароль';showForm('link');status('Проверьте ссылку и задайте новый пароль.');}
  openChallenge();window.addEventListener('hashchange',openChallenge);
  if(endpoint){refreshSession(true);setInterval(()=>refreshSession(),15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSession();});window.addEventListener('pagehide',()=>{invalidate();});window.addEventListener('pageshow',e=>{if(e.persisted)refreshSession(true);});}

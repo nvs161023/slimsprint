@@ -135,3 +135,31 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 .stock-section #shopping>.stock-day{padding:0;border:0}
 .stock-section #shopping>.stock-empty{border:0;padding:15px 10px}
 .account-mode #syncControls.sync-pending .sync-summary:before{content:'…';color:#617365}
+
+/* One daily agenda: only this view owns editable meal checkboxes. */
+.health-update,.day-settings{border:1px solid #dfe7dc;background:#f8faf6;border-radius:12px;padding:12px;margin:12px 0}
+.health-update>summary,.day-settings>summary{cursor:pointer;font-size:14px;color:#315d45;font-weight:650;min-height:32px;display:flex;align-items:center}
+.health-update>summary:after,.day-settings>summary:after{content:'＋';margin-left:auto}
+.health-update[open]>summary:after,.day-settings[open]>summary:after{content:'−'}
+.health-update .health-checks{margin:8px 0 0;padding:10px}
+.agenda-help,.agenda-note{font-size:13px;color:#617365;line-height:1.45;margin:8px 0 12px}
+.agenda-links{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}
+.agenda-links .agenda-secondary{background:#e8f0e5;color:#24563c;padding:9px 13px;font-size:13px;min-height:44px}
+#homeStats{display:block;margin:10px 0}
+.agenda-count{font-size:13px;color:#536d5b;margin:0;font-weight:650}
+#homeMeals .agenda-card{display:grid;grid-template-columns:1fr;gap:8px;border:1px solid #dce5d8;border-radius:14px;background:white;padding:13px;margin:0 0 9px;min-width:0}
+#homeMeals .agenda-card.is-recorded{border-color:#b9d1b6;background:#f7faf5}
+.agenda-top{display:flex;align-items:center;gap:10px}
+.agenda-time{font-size:16px;font-weight:750;color:#286344;font-variant-numeric:tabular-nums}
+.agenda-label{font-size:12px;color:#657b68;font-weight:650}
+.agenda-title{font-size:16px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.agenda-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agenda-controls .agenda-check{display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 10px;background:#edf3e9;border-radius:10px;font-size:14px;font-weight:650;flex:1}
+.agenda-check input{width:20px;height:20px;margin:0;flex:none}
+#homeMeals .agenda-controls .agenda-recipe{width:auto;min-height:44px;background:white;color:#286344;border:1px solid #dce5d8;padding:8px 12px;font-size:13px;border-radius:10px}
+.agenda-rating{display:flex;gap:8px;align-items:center;font-size:13px;color:#617365}
+.agenda-rating select{min-width:100px;margin:0}
+.diary-history-row{width:100%;text-align:left;background:#edf3e9;color:#24563c;margin:5px 0;min-height:44px}
+.program-calendar button:disabled{opacity:.42;cursor:default}
+#days .meal-card{scroll-margin-top:12px}
+.rem-settings h3{margin:10px 0 0;font-size:16px}

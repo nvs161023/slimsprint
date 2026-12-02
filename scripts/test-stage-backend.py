@@ -68,6 +68,14 @@ class StageTests(unittest.TestCase):
             self.assertNotIn("tags", body)
             self.assertNotIn("id", body)
 
+    def test_tag_count_diagnostic_read_only(self):
+        pages = [{"versions": [{"tags": ["$latest", "ci-a"]}, {"tags": ["ci-b"]}], "nextPageToken": "p"},
+                 {"versions": [{"tags": ["ci-b", "ci-c"]}]}]
+        with patch.object(d, "query", side_effect=pages) as query:
+            self.assertEqual(d.report_tag_count("stage-id", "token"), 4)
+            self.assertEqual(query.call_count, 2)
+            self.assertEqual(query.call_args.kwargs["pageToken"], "p")
+
     def test_detect_changed_config(self):
         new = {**self.version, "id": "new-version", "secrets": []}
         with patch.object(d, "request", return_value={"done": True, "response": new}), \

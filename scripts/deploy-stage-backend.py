@@ -61,6 +61,25 @@ def latest(fid, token):
     return query("/versions:byTag", token, functionId=fid, tag="$latest")
 
 
+def report_tag_count(fid, token):
+    """Read-only diagnostic: count tags without logging version configuration."""
+    tags = set()
+    page = ""
+    seen = set()
+    while True:
+        result = query("/versions", token, functionId=fid, pageSize=100, pageToken=page)
+        for version in result.get("versions", []):
+            tags.update(str(tag) for tag in version.get("tags", []))
+        page = result.get("nextPageToken", "")
+        if not page:
+            break
+        require(page not in seen, "Repeated versions page token")
+        seen.add(page)
+    print(f"Stage function tag count: {len(tags)} (including $latest). "
+          "If at quota, request a quota increase; no tags were removed.", flush=True)
+    return len(tags)
+
+
 def config(version):
     require(not (set(version) - set(CONFIG) - READ_ONLY),
             "Unknown version fields: review API schema before deploying")
@@ -211,8 +230,16 @@ def main():
         require(latest(f["id"], token)["id"] == old["id"], "Concurrent manual change detected")
         # Keep previous version available for explicit rollback by copying its code.
         tag = "ci-previous-" + old["id"]
-        wait(request(BASE + "/versions/" + old["id"] + ":setTag", token,
-                     {"tag": tag}, "Preserve previous version"), token)
+        try:
+            wait(request(BASE + "/versions/" + old["id"] + ":setTag", token,
+                         {"tag": tag}, "Preserve previous version"), token)
+        except DeployError as exc:
+            if str(exc) == "Preserve previous version: HTTP 429":
+                try:
+                    report_tag_count(f["id"], token)
+                except DeployError:
+                    print("Stage tag count unavailable; check cloud quotas.", flush=True)
+            raise
         print(f"Rollback source for {f['name']}: {old['id']}", flush=True)
         create_version(old, {"content": base64.b64encode(archive).decode()},
                        description, token)

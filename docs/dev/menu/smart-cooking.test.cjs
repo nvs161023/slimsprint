@@ -7,8 +7,8 @@ const SC=require('./smart-cooking');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
 const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
-vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,target}',env);
-const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,target}=env.api;
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target}=env.api;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
 const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
@@ -45,6 +45,22 @@ test('verified storage and generator groups respect span, course and free slots'
   for(let i=0;i<d.length;i++){const day=d[i];near(sumMeals(day).k+day.reduce((a,m)=>a+(m.free?m.k:0),0),2000);for(let j of [1,2])if(!day[j].free)assert.equal(day[j].recipe.course,courseFor(j,'mixed',i,'second',c))}
  }
  assert.equal(cookingGroups(plan(2000,3,[],[],4,6,2,[],'mixed','second',999,'normal',{},'3'),'3').every(g=>g.end<=1),true);
+});
+test('replacement filters dish families and defining ingredients instead of offering flavour variants',()=>{
+ const recipe=id=>DATA.recipes.find(r=>r.id===id);
+ const omelet=recipe(28),almondSnack=recipe(143),fruitPlate=recipe(162);
+ assert.equal(replacementProfile(omelet).family,'egg-based');
+ assert.equal(replacementProfile(almondSnack).family,'almond-led');
+ assert.equal(replacementProfile(fruitPlate).family,'fruit-only');
+ const eggAlternatives=DATA.recipes.filter(r=>r.type===omelet.type&&replacementProfile(r).family!==replacementProfile(omelet).family&&!r.ingredients.some(([id])=>id===171287));
+ assert.ok(eggAlternatives.some(r=>/каша|тарелка/.test(r.n.toLowerCase())));
+ assert.ok(eggAlternatives.every(r=>!r.ingredients.some(([id])=>id===171287)));
+ const nutAlternatives=DATA.recipes.filter(r=>r.type===almondSnack.type&&replacementProfile(r).family!==replacementProfile(almondSnack).family&&!r.ingredients.some(([id])=>id===170567));
+ assert.ok(nutAlternatives.some(r=>/йогурт|фруктов/.test(r.n.toLowerCase())));
+ assert.ok(nutAlternatives.every(r=>!r.ingredients.some(([id])=>id===170567)));
+ const fruitAlternatives=DATA.recipes.filter(r=>r.type===fruitPlate.type&&replacementProfile(r).family!==replacementProfile(fruitPlate).family);
+ assert.ok(fruitAlternatives.some(r=>/йогурт|овсян/.test(r.n.toLowerCase())));
+ assert.ok(fruitAlternatives.every(r=>replacementProfile(r).family!=='fruit-only'));
 });
 test('blocked ingredients respected',()=>{
  const d=plan(2000,3,[171077],[],0,6,2,[],'mixed','second',999,'normal',{},'3');assert.ok(d.flat().every(m=>m.free||m.recipe.ingredients.every(([id])=>id!==171077)));

@@ -13,7 +13,8 @@
   const paths={home:'M3 11l9-8 9 8v9h-6v-6H9v6H3z',menu:'M5 4v7m4-7v7M5 8h4M7 11v9M17 4c-3 3-3 7 0 8h2V4zM19 12v8',shopping:'M3 8h18l-2 12H5zM8 8l2-5m6 5-2-5',progress:'M4 20V4m0 16h16M8 15l4-5 4 2 4-6',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2',diary:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',reminders:'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4',tools:'M5 3h14v18H5zM8 7h8M8 12h1m3 0h1m3 0h1M8 16h1m3 0h1m3 0h1'};
   const labels={home:'Сегодня',menu:'Меню',shopping:'Покупки',progress:'Прогресс',profile:'Профиль',diary:'Дневник',reminders:'Напоминания',tools:'Инструменты'};
   for(const key of Object.keys(labels)){const b=nav.querySelector('[data-tab='+key+']'),icon=document.createElement('span');icon.className='nav-icon';icon.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',paths[key]);svg.append(path);icon.append(svg);b.replaceChildren(icon,document.createTextNode(labels[key]));nav.insertBefore(b,nav.querySelector('small'));}
-  const sync=document.getElementById('syncControls');document.querySelector('main').insertBefore(sync,document.querySelector('[data-panel=home]'));
+  const oldSync=document.getElementById('syncControls'),sync=document.createElement('details'),summary=document.createElement('summary'),status=document.getElementById('syncStatus'),actions=document.createElement('div');sync.id='syncControls';sync.hidden=true;summary.className='sync-summary';actions.className='sync-actions';summary.append(status);actions.append(document.getElementById('syncPush'),document.getElementById('syncPull'));sync.append(summary,actions);oldSync.remove();document.querySelector('main').insertBefore(sync,document.querySelector('[data-panel=home]'));
+  document.getElementById('homeLinks')?.remove();
   document.getElementById('syncPull').textContent='Загрузить из облака';
   document.getElementById('syncStatus').textContent='Данные сохраняются автоматически.';
   document.getElementById('syncPush').textContent='Сохранить сейчас';
@@ -24,7 +25,7 @@
   if(initial.workspace){memory.set(keys.diary,JSON.stringify(initial.workspace.diary));if(initial.workspace.profile)memory.set(keys.profile,JSON.stringify(initial.workspace.profile));memory.set(keys.startDate,initial.workspace.startDate);if(initial.workspace.reminders)memory.set(keys.reminders,JSON.stringify(initial.workspace.reminders));}
   let revision=initial.revision,mutations=0,savedMutations=0,started=false,timer=null,inFlight=null,pulling=false,blockedError=null,retries=0;
   const syncStatus=document.getElementById('syncStatus'),dirty=()=>mutations!==savedMutations;
-  const note=text=>{syncStatus.textContent=text;};
+  const note=text=>{syncStatus.textContent=text;sync.classList.toggle('sync-warning',/Не удалось|не сохранены|другом устройстве/.test(text));sync.classList.toggle('sync-pending',/ожидают|Сохраняем|сохраняем|Повторяем/.test(text));if(sync.classList.contains('sync-warning'))sync.open=true;};
   const clearTimer=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
   const retryable=e=>!e.code||e.code==='unavailable'||e.code==='rate';
   function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
@@ -76,3 +77,4 @@
   document.body.replaceChildren(Object.assign(document.createElement('p'),{textContent:'Войдите в личный кабинет, чтобы открыть персональное меню.'}));
  }
 })(window);
+

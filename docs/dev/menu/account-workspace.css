@@ -131,7 +131,7 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 @media(min-width:761px){.stock-facts{grid-template-columns:repeat(4,minmax(0,1fr))}.stock-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-field{grid-template-columns:minmax(0,1fr) 120px}.stock-name{font-size:16px}}
 @media(max-width:350px){.stock-pill{font-size:10px;padding:4px 5px}.stock-card-summary{gap:5px;padding:9px}.stock-quick{width:34px}.stock-field{grid-template-columns:1fr 78px}.stock-name{font-size:13px}}
 .stock-section #shopping{columns:1;column-count:1}
-.stock-section #shopping>.stock-item{padding:0;border:1px solid var(--stock-border)}
+.stock-section #shopping .stock-category-items>.stock-item{padding:0;border:1px solid var(--stock-border)}
 .stock-section #shopping>.stock-day{padding:0;border:0}
 .stock-section #shopping>.stock-empty{border:0;padding:15px 10px}
 .account-mode #syncControls.sync-pending .sync-summary:before{content:'…';color:#617365}
@@ -195,9 +195,20 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 @media(max-width:350px){.week-day-picker{gap:3px}.week-day-picker button{border-radius:8px}.week-day-name{font-size:10px}.week-menu-heading h2{font-size:20px}}
 
 /* Shopping categories are independent of exact recipe and inventory grams. */
-.stock-section #shopping>.stock-category{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;padding:10px 0 7px;margin:14px 0 4px;border:0;border-bottom:1px solid #dce5d8;color:#315d45;background:transparent}
-.stock-category strong{font-size:15px;line-height:1.35}
-.stock-category small{font-size:11px;white-space:nowrap;color:#617365}
+.stock-section #shopping>.stock-category{list-style:none;padding:0;margin:0 0 8px;border:0;background:transparent}
+.stock-category-group{border:1px solid #dce5d8;border-radius:13px;background:#fff;overflow:hidden}
+.stock-category-summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 14px;cursor:pointer;list-style:none;color:#315d45;background:#f5f8f2}
+.stock-category-summary::-webkit-details-marker{display:none}
+.stock-category-summary::marker{content:''}
+.stock-category-summary strong{font-size:15px;line-height:1.35;min-width:0;flex:1;overflow-wrap:anywhere}
+.stock-category-summary small{font-size:12px;flex:none;white-space:nowrap;color:#526b59;font-weight:650}
+.stock-category-summary::after{content:'';flex:none;width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 1px;color:#627969}
+.stock-category-group[open]>.stock-category-summary::after{transform:rotate(225deg);margin-bottom:0}
+.stock-category-group[open]>.stock-category-summary{border-bottom:1px solid #dce5d8}
+.stock-category-summary:focus-visible{outline-offset:-3px}
+.stock-category-items{list-style:none;padding:8px;margin:0}
+.stock-category-items>.stock-item:last-child{margin-bottom:0}
+@media(max-width:350px){.stock-category-summary{gap:7px;padding:10px}.stock-category-summary strong{font-size:14px}.stock-category-summary small{font-size:11px}}
 .stock-buy-amount{font-weight:750;color:#246344;font-size:15px;line-height:1.3}
 .stock-accounted .stock-name{color:#607365}
 .stock-accounted .stock-card-summary{background:#f8faf6}

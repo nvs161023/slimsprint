@@ -64,7 +64,16 @@ function stockSelect(view){$('stockShopPane').hidden=view!=='shopping';$('stockC
 $('stockShoppingTab').onclick=()=>stockSelect('shopping');$('stockCookingTab').onclick=()=>stockSelect('cooking');
 $('stockWeek').onchange=()=>{if(settingsDirty()&&!confirm('Перейти на другую неделю без сохранения изменённых настроек меню?')){$('stockWeek').value=activeWeek;return}$('week').value=$('stockWeek').value;loadPlan();renderRem()};
 $('shoppingSearch').oninput=()=>filterShopping();
-function filterShopping(){const q=$('shoppingSearch').value.trim().toLocaleLowerCase('ru');let visible=0;for(const row of $('shopping').querySelectorAll('[data-food]')){row.hidden=!row.dataset.name.includes(q);if(!row.hidden)visible++}for(const h of $('shopping').querySelectorAll('[data-stock-heading]'))h.hidden=![...$('shopping').querySelectorAll('[data-stock-group="'+h.dataset.stockHeading+'"]')].some(x=>!x.hidden);const empty=$('shopping').querySelector('[data-search-empty]');if(empty)empty.hidden=!(q&&!visible)}
+function filterShopping(){
+ const root=$('shopping'),q=$('shoppingSearch').value.trim().toLocaleLowerCase('ru');let visible=0;
+ for(const group of root.querySelectorAll('details[data-stock-heading]')){
+  let matches=0;for(const row of group.querySelectorAll('[data-food]')){row.hidden=!row.dataset.name.includes(q);if(!row.hidden)matches++}
+  visible+=matches;group.parentElement.hidden=matches===0;
+  if(q){if(group.dataset.beforeSearch===undefined)group.dataset.beforeSearch=String(group.open);group.open=matches>0}
+  else if(group.dataset.beforeSearch!==undefined){group.open=group.dataset.beforeSearch==='true';delete group.dataset.beforeSearch}
+ }
+ const empty=root.querySelector('[data-search-empty]');if(empty)empty.hidden=!(q&&!visible);
+}
 function renderCookingPlan(){
  const root=$('cookingPlan'),open=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.group));root.replaceChildren();$('stockWeek').value=activeWeek;
  const times=scheduleTimes(),groups=cookingGroups(days,groupingMode(activeWeek)).sort((a,b)=>a.start-b.start||times[a.slot].localeCompare(times[b.slot])||a.slot-b.slot),week=activeWeek;
@@ -87,12 +96,13 @@ function renderCookingPlan(){
  }
 }
 function renderShopping(){
- const root=$('shopping'),open=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.foodDetails));root.replaceChildren();$('shoppingSummary').replaceChildren();$('stockWeek').value=activeWeek;
+ const root=$('shopping'),open=new Set([...root.querySelectorAll('details.stock-product[open]')].map(d=>d.dataset.foodDetails)),openCategories=new Set([...root.querySelectorAll('details[data-stock-heading]')].filter(d=>d.dataset.beforeSearch===undefined?d.open:d.dataset.beforeSearch==='true').map(d=>d.dataset.stockHeading));root.replaceChildren();$('shoppingSummary').replaceChildren();$('stockWeek').value=activeWeek;
  if(!days.length){stockEmpty(root,'Составьте меню для этой недели, чтобы получить список покупок.');return}
  const week=activeWeek,rows=Object.entries(SC.balance(state,week,days,cookingGroups(days,groupingMode(week)))).filter(([id])=>DATA.foods[id]).sort((a,b)=>DATA.foods[a[0]].n.localeCompare(DATA.foods[b[0]].n,'ru'));
  const needed=rows.filter(([,r])=>r.toBuy>0).length;$('shoppingSummary').append(stockEl('strong','',needed?needed+' продуктов нужно купить':'Всё учтено'),stockEl('small','',rows.length+' продуктов · округление вверх: до 500 г шаг 50 г, от 500 г шаг 100 г (яйца — поштучно). Фактический вес можно изменить.'));const categories=new Map();for(const [id,r] of rows){const info=SC.shoppingInfo(id,DATA.foods[id].n);if(!categories.has(info.category))categories.set(info.category,{...info,items:[]});categories.get(info.category).items.push([id,r,info])}
  for(const {category,title:groupTitle,items} of [...categories.values()].sort((a,b)=>a.order-b.order)){
-  const remaining=items.filter(([,r])=>r.toBuy>0).length,heading=stockEl('li','stock-category');heading.append(stockEl('strong','',groupTitle),stockEl('small','',remaining?remaining+' к покупке':'Всё учтено'));heading.dataset.stockHeading=category;root.append(heading);
+  const remaining=items.filter(([,r])=>r.toBuy>0).length,wrapper=stockEl('li','stock-category'),group=stockEl('details','stock-category-group'),heading=stockEl('summary','stock-category-summary'),list=stockEl('ul','stock-category-items');
+  group.dataset.stockHeading=category;group.open=openCategories.has(category);heading.append(stockEl('strong','',groupTitle),stockEl('small','',remaining?remaining+' к покупке':'Всё учтено'));group.append(heading,list);wrapper.append(group);root.append(wrapper);
   items.sort((a,b)=>Number(!a[1].toBuy)-Number(!b[1].toBuy)||a[2].name.localeCompare(b[2].name,'ru'));
   for(const [id,r,info] of items){const suggestion=SC.purchaseSuggestion(id,r.toBuy),li=stockEl('li','stock-item');li.dataset.food=id;li.dataset.name=(info.name+' '+DATA.foods[id].n).toLocaleLowerCase('ru');li.dataset.stockGroup=category;li.classList.toggle('stock-accounted',!r.toBuy);
    const top=stockEl('div','stock-item-top'),label=stockEl('label','stock-quick'),check=stockEl('input');check.type='checkbox';check.checked=r.toBuy===0;check.disabled=r.toBuy===0;check.setAttribute('aria-label','Куплено недостающее количество ('+suggestion.label+') — '+info.name);label.append(check);check.onchange=()=>{if(check.checked)stockTransaction(()=>{const need=SC.balance(state,week,days,cookingGroups(days,groupingMode(week)))[id]?.toBuy;if(need)SC.registerPurchase(state,week,id,SC.purchaseSuggestion(id,need).grams)});renderShopping()};
@@ -101,7 +111,7 @@ function renderShopping(){
    const stockLabel=stockEl('label','stock-field','Начальный запас, г'),stockInput=stockEl('input');stockInput.type='number';stockInput.min='0';stockInput.max='100000';stockInput.step='1';stockInput.value=r.opening;stockLabel.append(stockInput);stockInput.onchange=()=>{const v=Number(stockInput.value);if(!Number.isFinite(v)||v<0||v>100000){stockInput.value=r.opening;return}stockTransaction(()=>{state.pantry[SC.foodKey(week,id)]=v});renderShopping()};body.append(stockLabel);
    const amountLabel=stockEl('label','stock-field','Куплено фактически, г'),amount=stockEl('input');amount.type='number';amount.min='1';amount.max='100000';amount.step='1';amount.value=suggestion.grams||'';amount.setAttribute('aria-label','Фактический приход, г');amountLabel.append(amount);body.append(amountLabel);
    const actions=stockEl('div','stock-actions');actions.append(stockButton('Записать покупку',()=>{if(stockTransaction(()=>SC.registerPurchase(state,week,id,Number(amount.value))))renderShopping()}),stockButton('Отменить последнюю покупку',()=>{stockTransaction(()=>SC.undoPurchase(state,week,id));renderShopping()},r.purchased===0));body.append(actions);detail.append(body);
-   top.append(label,detail);li.append(top);root.append(li)
+   top.append(label,detail);li.append(top);list.append(li)
   }
  }
  const empty=stockEl('li','stock-empty','Ничего не найдено. Попробуйте другое название.');empty.dataset.searchEmpty='1';empty.hidden=true;root.append(empty);filterShopping()

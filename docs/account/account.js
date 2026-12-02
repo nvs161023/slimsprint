@@ -16,6 +16,25 @@
   if(!response.ok)throw error(messages[data.error]||messages.unavailable,data.error);
   return data;
  }
+ // A reminder link opens a minimal, session-independent view. No request on load.
+ const quickFragment=new URLSearchParams(location.hash.slice(1));
+ if(quickFragment.get('action')==='meal-reminder'){
+  const token=quickFragment.get('token')||'';
+  history.replaceState(null,'',location.pathname+location.search);
+  for(const id of ['entry','signed','lockedAccess','features','workspacePanel','status'])$(id).hidden=true;
+  document.querySelector('.intro').hidden=true;
+  $('quickMeal').hidden=false;
+  const button=$('quickConfirm'),title=$('quickTitle'),message=$('quickText');
+  if(!endpoint||!/^[A-Za-z0-9_-]{43}$/.test(token)){title.textContent='Ссылка недействительна';message.textContent='Откройте личный кабинет, чтобы добавить отметку.';button.hidden=true;return;}
+  button.onclick=async()=>{
+   if(button.disabled)return;button.disabled=true;message.textContent='Сохраняем отметку…';
+   try{const r=await request('/verify','POST',{action:'meal-reminder',token});if(r.ok!==true)throw error(messages.unavailable,'unavailable');
+    title.textContent='✓ Отметка сохранена';message.textContent=r.already?'Этот приём уже был отмечен.':'Отметка добавлена в дневник. Можно закрыть страницу.';button.hidden=true;
+   }catch(e){title.textContent='Не удалось сохранить отметку';message.textContent=e.code==='portion_unavailable'?'Порции уже отмечены или списаны. Проверьте дневник.':e.code==='invalid_link'?'Ссылка истекла, уже использована или меню изменилось. Откройте личный кабинет.':'Проверьте отметку в личном кабинете или попробуйте ещё раз.';if(['invalid_link','portion_unavailable'].includes(e.code))button.hidden=true;
+   }finally{button.disabled=false;}
+  };
+  return;
+ }
  function workspaceDirty(){try{return !!frame?.contentWindow?.SlimSprintWorkspace?.dirty?.()}catch{return false}}
  async function allowClose(){if(!workspaceDirty())return true;const current=frame;try{await current.contentWindow.SlimSprintWorkspace.push();return current===frame&&!workspaceDirty();}catch(e){return current===frame&&confirm('Не удалось сохранить изменения. Закрыть без сохранения?');}}
  window.addEventListener('beforeunload',e=>{if(workspaceDirty()){e.preventDefault();e.returnValue='';}});
@@ -63,3 +82,4 @@
  openChallenge();window.addEventListener('hashchange',openChallenge);
  if(endpoint){refreshSession(true);setInterval(()=>refreshSession(),15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSession();});window.addEventListener('pagehide',()=>{invalidate();});window.addEventListener('pageshow',e=>{if(e.persisted)refreshSession(true);});}
 })();
+

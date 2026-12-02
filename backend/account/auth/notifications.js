@@ -1,4 +1,5 @@
 'use strict';
+const crypto=require('node:crypto');
 const REG='notifications:subscriptions:v1', HEART='notifications:heartbeat:v1', OBS='notifications:timer-observation:v1', DAY=86400000;
 const TRIGGER_ID='a1smq5stf5472u0fntr5';
 const idOk=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
@@ -21,6 +22,49 @@ function dateDay(start,date){return Math.floor((Date.parse(date+'T00:00:00Z')-Da
 function within(t,minute){const [h,m]=t.split(':').map(Number),delta=minute-h*60-m;return delta>=0&&delta<10}
 function due(p,workspace,date,minute){const n=dateDay(workspace.startDate,date),d=workspace.diary,slots=[];if(p.meal&&n>=1&&n<=30){const w=Math.floor((n-1)/7),day=(n-1)%7,row=d.plans?.[w]?.days?.[day]||[];row.slice(0,6).forEach((x,i)=>{const key=[w,day,i,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');if(!d.checks?.[key]&&within(p.times[i],minute))slots.push('meal'+i)})}const w=[8,15,22,29,31].indexOf(n);if(p.weekly&&w>=0&&d.plans?.[w]&&within(p.weeklyTime,minute))slots.push('weekly'+w);return slots}
 async function claim(repo,id,date,slots,now){const key='notifications:claim:'+id+':'+date;for(let i=0;i<6;i++){const row=await repo.get(key),old=row?.value?.slots||[],fresh=slots.filter(s=>!old.includes(s));if(!fresh.length)return [];if(await repo.cas(key,row?.version||0,{slots:[...old,...fresh]},now+3*DAY))return fresh}return []}
+const actionKey=t=>'notifications:action:'+crypto.createHash('sha256').update(t).digest('hex');
+const mealKey=(w,d,i,x)=>[w,d,i,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');
+async function issueAction(repo,id,p,user,workspace,date,fresh,now){
+ if(fresh.length!==1||!/^meal[0-5]$/.test(fresh[0]))return null;
+ const n=dateDay(workspace.startDate,date),w=Math.floor((n-1)/7),d=(n-1)%7,i=Number(fresh[0].slice(4)),x=workspace.diary.plans?.[w]?.days?.[d]?.[i];
+ if(!x||workspace.diary.checks?.[mealKey(w,d,i,x)])return null;
+ const token=crypto.randomBytes(32).toString('base64url'),expiresAt=now+DAY;
+ const value={id,userKey:p.userKey,generation:user.generation||null,startDate:workspace.startDate,w,d,i,meal:mealKey(w,d,i,x),expiresAt,state:'ready'};
+ return await repo.cas(actionKey(token),0,value,expiresAt)?token:null;
+}
+async function completeAction(repo,token,now,validate){
+ const key=actionKey(token),action=await repo.get(key),a=action?.value;
+ if(!a||a.expiresAt<=now)return {error:'invalid_link'};
+ if(a.state==='done')return {ok:true,already:true};
+ if(a.state!=='ready')return {error:'invalid_link'};
+ const [user,reg]=await Promise.all([repo.get(a.userKey),repo.get(REG)]);
+ if(!user?.value?.verified||!user.value.password||user.value.id!==a.id||(user.value.generation||null)!==a.generation||!reg?.value[a.id]?.enabled||!reg.value[a.id].meal)return {error:'invalid_link'};
+ const workspaceKey='workspace:'+a.id;
+ // Reserve the one-time action first. A failed/interrupted write fails closed rather than
+ // allowing a replay to re-mark a meal the user subsequently unchecked.
+ if(!await repo.cas(key,action.version,{...a,state:'pending'},a.expiresAt))return {error:'conflict'};
+ for(let attempt=0;attempt<6;attempt++){
+  const row=await repo.get(workspaceKey),v=row?.value,diary=v?.diary,days=diary?.plans?.[a.w]?.days,x=days?.[a.d]?.[a.i];
+  if(!v||v.startDate!==a.startDate||!x||mealKey(a.w,a.d,a.i,x)!==a.meal||!validate(v))return {error:'invalid_link'};
+  const already=!!diary.checks[a.meal];
+  if(!already){
+   // Match the same prepared batch in the diary and preserve discarded portions.
+   for(const [k,record] of Object.entries(diary.prepared||{})){
+    const [w,start,end,slot,id,scale,count]=JSON.parse(k);
+    if(w!==a.w||slot!==a.i||a.d<start||a.d>end||x.free||x.id!==id||x.scale!==scale)continue;
+    let consumed=0;
+    for(let d=start;d<=end;d++){const m=days[d]?.[slot];if(m&&diary.checks[mealKey(w,d,slot,m)])consumed++;}
+    if(consumed+(record.discarded||0)>=count)return {error:'portion_unavailable'};
+   }
+   const next={...v,diary:{...diary,checks:{...diary.checks,[a.meal]:true}}};
+   if(!validate(next))return {error:'invalid_link'};
+   if(!await repo.cas(workspaceKey,row.version,next,null))continue;
+  }
+  await repo.cas(key,action.version+1,{...a,state:'done'},a.expiresAt);
+  return {ok:true,already};
+ }
+ return {error:'conflict'};
+}
 async function tick({repo,mailer,now=Date.now(),demo=false,emailOf}){if(!demo)throw Error('Stage only');const row=await repo.get(REG),entries=Object.entries(row?.value||{}).filter(([id,p])=>idOk(id)&&p.enabled&&validPrefs(publicPrefs(p))).slice(0,20);let queued=0,failed=0;
  for(const [id,p] of entries){try{const {date,minute}=local(now,p.zone);if(!(p.meal&&p.times.some(t=>within(t,minute))||p.weekly&&within(p.weeklyTime,minute)))continue;
   const [user,workspace,current]=await Promise.all([repo.get(p.userKey),repo.get('workspace:'+id),repo.get(REG)]);
@@ -28,7 +72,8 @@ async function tick({repo,mailer,now=Date.now(),demo=false,emailOf}){if(!demo)th
   const slots=due(p,workspace.value,date,minute);if(!slots.length)continue;
   const fresh=await claim(repo,id,date,slots,now);if(!fresh.length)continue;
   // Claim before enqueue: do not automatically retry an ambiguous enqueue (avoid duplicate mail).
-  await mailer.send({kind:'reminder',email:user.value.email,expiresAt:now+10*60000,messageId:id+'-'+date+'-'+fresh.join('-')});queued++;
+  const actionToken=await issueAction(repo,id,p,user.value,workspace.value,date,fresh,now);
+  await mailer.send({kind:'reminder',email:user.value.email,expiresAt:now+10*60000,messageId:id+'-'+date+'-'+fresh.join('-'),...(actionToken?{actionToken}:{})});queued++;
  }catch{failed++}}
  for(let i=0;i<3;i++){const h=await repo.get(HEART);if(h?.value?.at>now||await repo.cas(HEART,h?.version||0,{at:now,queued,failed},null))break}
  return {queued,failed}
@@ -56,4 +101,5 @@ async function runTimer({repo,event,tick}){
  try{const result=await tick();await observe(repo,summary,'completed');return result}
  catch(error){await observe(repo,summary,'failed');console.error('Stage reminder scheduler failed');throw error}
 }
-module.exports={REG,HEART,OBS,TRIGGER_ID,health,empty,validPrefs,read,save,local,due,tick,isTimer,isHttp,inspectTimer,runTimer};
+module.exports={completeAction,REG,HEART,OBS,TRIGGER_ID,health,empty,validPrefs,read,save,local,due,tick,isTimer,isHttp,inspectTimer,runTimer};
+

@@ -5,6 +5,7 @@
 <div class="account-shell">
 <div class="intro"><span class="eyebrow"><span class="dot"></span> ЛИЧНЫЙ КАБИНЕТ</span><h1>Мой SlimSprint</h1><p class="intro-copy">Ваш план питания, покупки и прогресс — в одном месте.</p></div>
 <p id="status" role="status" aria-live="polite">Проверяем подключение…</p>
+<section id="quickMeal" class="panel auth-card" hidden><span class="eyebrow">ОТМЕТКА О ПРИЁМЕ ПИЩИ</span><h2 id="quickTitle">Уже поели?</h2><p id="quickText" role="status" aria-live="polite">Подтвердите отметку, и она сохранится в вашем дневнике. Вход в аккаунт не нужен.</p><button id="quickConfirm" type="button" class="primary">Подтвердить отметку</button><p><a href="/account/">Открыть личный кабинет</a></p></section>
 <section id="entry" class="panel auth-card" hidden>
  <nav class="tabs" aria-label="Доступ к аккаунту"><button id="loginTab" type="button">Вход</button><button id="registerTab" type="button">Регистрация</button></nav>
  <form id="loginForm"><h2>С возвращением!</h2><p class="form-caption">Войдите, чтобы продолжить.</p><label>Электронная почта<input type="email" name="email" placeholder="name@example.ru" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required></label><label>Пароль<span class="password-field"><input type="password" name="password" placeholder="Ваш пароль" autocomplete="current-password" maxlength="128" minlength="12" required><button type="button" class="password-toggle" aria-label="Показать пароль" aria-pressed="false">Показать</button></span></label><button class="primary" type="submit">Войти в кабинет <span aria-hidden="true">→</span></button></form>
@@ -20,3 +21,4 @@
 </div>
 <section id="workspacePanel" hidden><div class="workspace-header"><span class="brand workspace-brand"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M7 27C8 16 15 7 28 4c0 12-7 21-18 20M8 24C1 20 1 11 3 6c9 2 12 7 11 12M6 29l17-19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> SlimSprint</span><button id="closeWorkspace" class="secondary" type="button" aria-label="Вернуться к настройкам аккаунта">Аккаунт <span aria-hidden="true">↗</span></button></div><div id="frameHost"></div></section>
 </main></body></html>
+

@@ -71,6 +71,12 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
   const ip=event.requestContext?.identity?.sourceIp||event.requestContext?.http?.sourceIp||'unknown';
   try{
    let b={};if(method!=='GET'){if(!/^application\/json(?:;|$)/i.test(String(h['content-type']||'')))return reply(415,{error:'content_type'});const raw=event.isBase64Encoded?Buffer.from(event.body||'','base64').toString('utf8'):event.body||'';if(typeof raw!=='string'||Buffer.byteLength(raw)>160*1024)return reply(413,{error:'size'});try{b=JSON.parse(raw)}catch{return reply(400,{error:'json'})}if(!obj(b))return reply(400,{error:'schema'});}
+   if(method==='POST'&&path==='/verify'&&b.action==='meal-reminder'){
+    if(!demo||!notificationsEnabled||origin!=='https://stage.slimsprint.ru'||Object.keys(b).length!==2||!tokenOk(b.token))return reply(400,{error:'invalid_link'});
+    if(!await rate('ip:meal-reminder:'+ip,30,15*60000))return reply(429,{error:'rate'});
+    const result=await notifications.completeAction(repo,b.token,now(),v=>validWorkspace(v,validDiary));
+    return reply(result.error?(result.error==='conflict'||result.error==='portion_unavailable'?409:400):200,result);
+   }
    if(method==='POST'&&['/register','/forgot','/login','/verify','/reset'].includes(path)){
     const email=emailOf(b.email);if(!email)return reply(400,{error:'email'});
     if(!await rate('ip:'+path+':'+ip, path==='/login'?30:20,15*60*1000))return reply(429,{error:'rate'});
@@ -115,3 +121,4 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
  };
 }
 module.exports={createHandler,hashPassword,verifyPassword,profileFloor,validWorkspace,emailOf};
+

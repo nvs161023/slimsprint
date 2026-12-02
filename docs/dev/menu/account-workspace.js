@@ -15,16 +15,19 @@
   for(const key of Object.keys(labels)){const b=nav.querySelector('[data-tab='+key+']'),icon=document.createElement('span');icon.className='nav-icon';icon.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',paths[key]);svg.append(path);icon.append(svg);b.replaceChildren(icon,document.createTextNode(labels[key]));nav.insertBefore(b,nav.querySelector('small'));}
   const sync=document.getElementById('syncControls');document.querySelector('main').insertBefore(sync,document.querySelector('[data-panel=home]'));
   document.getElementById('syncPull').textContent='Загрузить из облака';
-  document.getElementById('syncStatus').textContent='После изменений сохраните записи в облаке.';
+  document.getElementById('syncStatus').textContent='Нет несохранённых облачных изменений.';
   document.querySelector('[data-panel=home]>p small').textContent='Дата начала сохраняется вместе с облачными записями.';
   document.querySelector('[data-panel=diary]>small').textContent='Отметки сохраняются в облаке по кнопке сохранения. Они не оценивают качество питания.';
 
   const memory=new Map(),keys={diary:'slimsprint-dev-diary-v1',profile:'slimsprint-profile-v1',startDate:'slimsprint-start-v1'};
   if(initial.workspace){memory.set(keys.diary,JSON.stringify(initial.workspace.diary));if(initial.workspace.profile)memory.set(keys.profile,JSON.stringify(initial.workspace.profile));memory.set(keys.startDate,initial.workspace.startDate);}
-  let revision=initial.revision,mutations=0,writes=Promise.resolve();
-  const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){memory.set(key,String(value));mutations++;}});
+  let revision=initial.revision,mutations=0,savedMutations=0,writes=Promise.resolve();
+  const syncStatus=document.getElementById('syncStatus');
+  const dirty=()=>mutations!==savedMutations;
+  const noteDirty=()=>{syncStatus.textContent='Есть несохранённые изменения. Нажмите «Сохранить в облаке».';};
+  const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(Object.values(keys).includes(key)){mutations++;noteDirty();}}});
   function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)||'{}'),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate)};}
-  root.SlimSprintWorkspace=Object.freeze({storage,async push(state){const version=mutations,workspace=snapshot();workspace.diary=structuredClone(state);const save=writes.then(async()=>{const result=await bridge.save(workspace,revision);revision=result.revision;return mutations===version;});writes=save.catch(()=>{});return save;},async pull(){const version=mutations;await writes;const result=await bridge.pull();if(mutations!==version)throw Error('После начала загрузки данные изменились. Повторите операцию.');if(result.workspace===null)return false;bridge.replace(result);return true;}});
+  root.SlimSprintWorkspace=Object.freeze({storage,dirty,async push(state){const version=mutations,workspace=snapshot();workspace.diary=structuredClone(state);const save=writes.then(async()=>{const result=await bridge.save(workspace,revision);revision=result.revision;savedMutations=version;return mutations===version;});writes=save.catch(()=>{});return save;},async pull(){const version=mutations;await writes;const result=await bridge.pull();if(mutations!==version)throw Error('После начала загрузки данные изменились. Повторите операцию.');if(result.workspace===null)return false;bridge.replace(result);return true;}});
  }catch{
   // The account URL cannot be used directly, and never falls back to anonymous data.
   root.SlimSprintWorkspace=false;

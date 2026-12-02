@@ -38,7 +38,7 @@ jobs:
       - run: node scripts/account-browser.test.cjs
   deploy:
     needs: test
-    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication' && vars.YC_STAGE_DEPLOY_SA_ID != ''
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
       - name: Publish only account and menu assets to stage
         env:
-          SA_ID: ${{ vars.YC_STAGE_DEPLOY_SA_ID }}
+          SA_ID: ajeltj04ofqvqs26l571
         shell: bash
         run: |
           set -euo pipefail

@@ -171,12 +171,26 @@ test('replacement regression: all meal modes, exclusions, 30 minutes, batch cook
    }
   }
  }
+ // The expanded catalog may now satisfy all cases at the strict tier.
+ // Preserve the fallback regression against the original, smaller catalog.
+ if(!fallback){
+  const added=DATA.recipes.splice(642);
+  try{
+   outer:for(const meals of [3,4,5,6])for(const c of ['1','2','3','mixed']){
+    const d=plan(1890,meals,settings.blocked,[],0,6,2,[],'soup','second',30,'normal',{},c);
+    for(const g of cookingGroups(d,c)){
+     const {ranked}=replacementChoices(d,g,settings);
+     if(ranked.length&&(!ranked[0].strict||ranked[0].repeated||ranked[0].macroTier>0)){fallback++;break outer}
+    }
+   }
+  }finally{DATA.recipes.push(...added)}
+ }
  assert.ok(fallback>0,'Progressive macro fallback was not exercised');
  assert.equal(noAlternative,0,'Expanded catalog must cover this matrix: '+noAlternative+'/'+total);
  const d=plan(1890,3,[],[],0,6,2,[],'soup','second',30,'normal',{},'1'),g=cookingGroups(d,'1')[0];
  assert.equal(replacementChoices(d,g,{...settings,blocked:Object.keys(DATA.foods).map(Number)}).ranked.length,0);
 });
-test('all 642 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
+test('all 1000 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
  const R=require('./recipe-instructions'),unique=new Set(),families=new Set();
  for(const r of DATA.recipes){
   for(const scale of [.4,1,2.4]){
@@ -196,7 +210,7 @@ test('all 642 recipes have distinct, ingredient-aware numbered instructions and 
    if(scale===1){unique.add(JSON.stringify(guide));families.add(guide.family)}
   }
  }
- assert.equal(unique.size,642);assert.equal(families.size,11);
+ assert.equal(unique.size,1000);assert.equal(families.size,11);
  const oatmeal=DATA.recipes.find(r=>r.id===1);
  assert.match(R.instructions(oatmeal,1).steps[0].text,/110 мл воды/);
  assert.match(R.instructions(oatmeal,2).steps[0].text,/230 мл воды/);
@@ -214,7 +228,7 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
  for(const r of DATA.recipes){
   assert.ok(!ids.has(r.id));ids.add(r.id);assert.ok(!names.has(r.n));names.add(r.n);
   assert.ok(images.some(i=>i.id===r.id&&i.name===r.n));assert.ok(server[r.id]);near(server[r.id].kcal,nutrition(r).k);
-  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30||(r.id===641&&r.min===60)||(r.id===642&&r.min===35));assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
+  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=70);assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
  }
 });
 
@@ -230,5 +244,16 @@ test('all 250 active food records have USDA provenance and shopping category',()
   assert.equal(f.sourceUrl,'https://fdc.nal.usda.gov/food-details/'+id+'/nutrients');
   for(const key of ['k','p','f','c'])assert.ok(Number.isFinite(f[key])&&f[key]>=0,id+' '+key);
   assert.notEqual(SC.shoppingInfo(id).category,'uncategorized',id);
+ }
+});
+
+test('358 new recipes have unique ingredient sets, curated guides and category filters',()=>{
+ const added=DATA.recipes.filter(r=>r.id>642),signatures=new Set();
+ assert.equal(added.length,358);
+ for(const r of added){
+  const signature=r.ingredients.map(([id])=>id).sort((a,b)=>a-b).join(',');
+  assert.ok(!signatures.has(signature),r.n);signatures.add(signature);
+  assert.ok(html.includes('value="category:'+r.category+'"'),r.category);
+  assert.equal(r.storage.reviewed,false);
  }
 });

@@ -1,5 +1,5 @@
 {
-  "source_commit_blob": "b5d942c94a191ed6d0b96c23a4071973f4eed83a",
+  "source_commit_blob": "26917beec7c73b7d706e32f3fe59c6bec51c6432",
   "total": 920,
   "policy": "Active catalog entries checked against supplied USDA food.csv and food_nutrient.csv for exact FDC ID and four nutrient values. Other records remain source_review_required unless individually verified.",
   "records": [

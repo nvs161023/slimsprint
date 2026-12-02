@@ -138,19 +138,24 @@ test('shopping categories cover the actual catalog and rounded purchase is separ
  assert.equal(SC.balance(state,0,week,gs)[168448].purchased,150);SC.setPrepared(state,0,gs[0],week,true);
  const after=SC.balance(state,0,week,gs)[168448];assert.equal(after.used,112);assert.equal(after.remaining,38);assert.equal(after.toBuy,0);assert.equal(after.planned,112);
 });
-test('replacement regression: six meals, dairy excluded, 30 minutes and batch cooking',()=>{
+test('replacement regression: all meal modes, exclusions, 30 minutes, batch cooking and safe fallback',()=>{
  const settings={blocked:[170886,172217],pref:'',maxCook:30,budget:'normal'};
- let fallback=0;for(const c of ['1','3']){const d=plan(1890,6,settings.blocked,[],0,6,2,[],'soup','second',30,'normal',{},c);for(const g of cookingGroups(d,c)){
-  const {ranked}=replacementChoices(d,g,settings);assert.ok(ranked.length,'No suitable alternative for '+g.recipe.n);
-  if(!ranked[0].strict||ranked[0].repeated)fallback++;
-  for(const {x,strict,macroTier,macroTolerance,macroExtra} of ranked.slice(0,3)){
-   assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);assert.ok(macroTier>=0&&macroTier<=4);assert.equal(strict,macroTier===0);
-   for(let z=g.start;z<=g.end;z++){const before=sumMeals(d[z]),after=sumMeals(d[z].map((y,j)=>j===g.slot?x:y)),t=target(before.k);near(before.k,after.k);for(const key of ['p','f','c'])assert.ok(Math.abs(after[key]-t[key])<=Math.max(t[key]*macroTolerance,Math.abs(before[key]-t[key])+t[key]*macroExtra)+1e-8)}
+ let fallback=0,noAlternative=0;
+ for(const meals of [3,4,5,6])for(const c of ['1','2','3','mixed']){
+  const d=plan(1890,meals,settings.blocked,[],0,6,2,[],'soup','second',30,'normal',{},c);
+  for(const g of cookingGroups(d,c)){
+   const {ranked,poolCount}=replacementChoices(d,g,settings);
+   if(!ranked.length){noAlternative++;assert.match(html,/Нет другого блюда с этой порцией, временем готовки, категорией и исключениями/);continue}
+   if(!ranked[0].strict||ranked[0].repeated||ranked[0].macroTier>0)fallback++;
+   for(const {x,strict,macroTier,macroTolerance,macroExtra} of ranked.slice(0,3)){
+    assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);assert.ok(macroTier>=0&&macroTier<=4);assert.equal(strict,macroTier===0);
+    for(let z=g.start;z<=g.end;z++){const before=sumMeals(d[z]),after=sumMeals(d[z].map((y,j)=>j===g.slot?x:y)),t=target(before.k);near(before.k,after.k);for(const key of ['p','f','c'])assert.ok(Math.abs(after[key]-t[key])<=Math.max(t[key]*macroTolerance,Math.abs(before[key]-t[key])+t[key]*macroExtra)+1e-8)}
+   }
   }
- }}
- assert.ok(fallback>0,'Reproduced original empty-list conditions');
+ }
+ assert.ok(fallback>0,'Progressive macro fallback was not exercised');
+ assert.ok(noAlternative>0,'No-alternative state was not exercised');
 });
-
 test('all 596 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
  const R=require('./recipe-instructions'),unique=new Set(),families=new Set();
  for(const r of DATA.recipes){

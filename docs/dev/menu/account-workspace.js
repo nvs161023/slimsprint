@@ -20,8 +20,8 @@
   document.querySelector('[data-panel=home]>p small').textContent='Дата начала сохраняется вместе с облачными записями.';
   document.querySelector('[data-panel=diary]>small').textContent='Отметки автоматически сохраняются в облаке. Они не оценивают качество питания.';
 
-  const memory=new Map(),keys={diary:'slimsprint-dev-diary-v1',profile:'slimsprint-profile-v1',startDate:'slimsprint-start-v1'};
-  if(initial.workspace){memory.set(keys.diary,JSON.stringify(initial.workspace.diary));if(initial.workspace.profile)memory.set(keys.profile,JSON.stringify(initial.workspace.profile));memory.set(keys.startDate,initial.workspace.startDate);}
+  const memory=new Map(),keys={diary:'slimsprint-dev-diary-v1',profile:'slimsprint-profile-v1',startDate:'slimsprint-start-v1',reminders:'slimsprint-reminders-v1'};
+  if(initial.workspace){memory.set(keys.diary,JSON.stringify(initial.workspace.diary));if(initial.workspace.profile)memory.set(keys.profile,JSON.stringify(initial.workspace.profile));memory.set(keys.startDate,initial.workspace.startDate);if(initial.workspace.reminders)memory.set(keys.reminders,JSON.stringify(initial.workspace.reminders));}
   let revision=initial.revision,mutations=0,savedMutations=0,started=false,timer=null,inFlight=null,pulling=false,blockedError=null,retries=0;
   const syncStatus=document.getElementById('syncStatus'),dirty=()=>mutations!==savedMutations;
   const note=text=>{syncStatus.textContent=text;};
@@ -29,7 +29,7 @@
   const retryable=e=>!e.code||e.code==='unavailable'||e.code==='rate';
   function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
   const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
-  function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate)};}
+  function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate),...(storage.getItem(keys.reminders)?{reminders:JSON.parse(storage.getItem(keys.reminders))}:{})};}
   function saveOnce(){
     if(inFlight)return inFlight;
     if(pulling)return Promise.reject(Error('Дождитесь загрузки облачных данных.'));

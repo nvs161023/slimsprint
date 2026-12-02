@@ -74,7 +74,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js
+      - run: node --test docs/dev/menu/reminders.test.cjs docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js
       - run: node scripts/build-account-catalog.cjs --check
       - run: npm install --no-save playwright@1.58.2
       - run: npx playwright install --with-deps chromium
@@ -126,7 +126,7 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
-          files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/smart-cooking.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/recipe-images.json docs/dev/menu/index.html docs/account/index.html)
+          files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/recipe-images.json docs/dev/menu/index.html docs/account/index.html)
           verify=$(mktemp)
           trap 'rm -f "$verify"' EXIT
           for file in "${files[@]}"; do

@@ -19,6 +19,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  authorize:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check GitHub federation and bucket access
+        env:
+          SA_ID: ajeltj04ofqvqs26l571
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SA_ID" =~ ^[a-z0-9]+$ ]]
+          echo 'Requesting GitHub OIDC assertion'
+          jwt=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
+          echo "::add-mask::$jwt"
+          # Log only non-secret claims needed to check the federation binding.
+          JWT="$jwt" python3 -c 'import os,json,base64; p=os.environ["JWT"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub")}))'
+          echo 'Exchanging assertion for Yandex IAM token'
+          response=$(mktemp)
+          status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "audience=$SA_ID" \
+            --data-urlencode "subject_token=$jwt" \
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token')
+          unset jwt
+          if [[ "$status" != 200 ]]; then
+            echo "Yandex IAM exchange HTTP $status"
+            jq -r '.error // .code // "unknown_error"' "$response" | head -c 100
+            rm -f "$response"
+            exit 1
+          fi
+          token=$(jq -er '.access_token' "$response")
+          echo "::add-mask::$token"
+          rm -f "$response"
+          echo 'Yandex IAM exchange succeeded'
+          echo 'Checking read access to stage bucket'
+          curl --fail --silent --show-error -H "Authorization: Bearer $token" -o /dev/null https://storage.yandexcloud.net/stage.slimsprint.ru/account/index.html
+          echo 'Stage bucket read access confirmed'
   test:
     if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
     runs-on: ubuntu-24.04
@@ -37,7 +81,7 @@ jobs:
       - run: node scripts/smart-cooking-browser.test.cjs
       - run: node scripts/account-browser.test.cjs
   deploy:
-    needs: test
+    needs: [test, authorize]
     if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -55,18 +99,32 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$SA_ID" =~ ^[a-z0-9]+$ ]]
+          echo 'Requesting GitHub OIDC assertion'
           jwt=$(curl --fail --silent --show-error \
             -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
           echo "::add-mask::$jwt"
-          token=$(curl --fail --silent --show-error https://auth.yandex.cloud/oauth/token \
+          # Log only non-secret claims needed to check the federation binding.
+          JWT="$jwt" python3 -c 'import os,json,base64; p=os.environ["JWT"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub")}))'
+          echo 'Exchanging assertion for Yandex IAM token'
+          response=$(mktemp)
+          status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
             --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
             --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
             --data-urlencode "audience=$SA_ID" \
             --data-urlencode "subject_token=$jwt" \
-            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token' | jq -er '.access_token')
-          echo "::add-mask::$token"
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token')
           unset jwt
+          if [[ "$status" != 200 ]]; then
+            echo "Yandex IAM exchange HTTP $status"
+            jq -r '.error // .code // "unknown_error"' "$response" | head -c 100
+            rm -f "$response"
+            exit 1
+          fi
+          token=$(jq -er '.access_token' "$response")
+          echo "::add-mask::$token"
+          rm -f "$response"
+          echo 'Yandex IAM exchange succeeded'
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
           files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/smart-cooking.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/recipe-images.json docs/dev/menu/index.html docs/account/index.html)
           verify=$(mktemp)

@@ -29,7 +29,7 @@
   button.onclick=async()=>{
    if(button.disabled)return;button.disabled=true;message.textContent='Сохраняем отметку…';
    try{const r=await request('/verify','POST',{action:'meal-reminder',token});if(r.ok!==true)throw error(messages.unavailable,'unavailable');
-    title.textContent='✓ Отметка сохранена';message.textContent=r.already?'Этот приём уже был отмечен.':'Отметка добавлена в дневник. Можно закрыть страницу.';button.hidden=true;
+    title.textContent=r.already?'Ссылка уже использована':'✓ Отметка сохранена';message.textContent=r.already?'Этот приём уже был отмечен. Повторно данные не изменены.':'Отметка добавлена в дневник. Можно закрыть страницу.';button.hidden=true;
    }catch(e){title.textContent='Не удалось сохранить отметку';message.textContent=e.code==='portion_unavailable'?'Порции уже отмечены или списаны. Проверьте дневник.':e.code==='invalid_link'?'Ссылка истекла, уже использована или меню изменилось. Откройте личный кабинет.':'Проверьте отметку в личном кабинете или попробуйте ещё раз.';if(['invalid_link','portion_unavailable'].includes(e.code))button.hidden=true;
    }finally{button.disabled=false;}
   };

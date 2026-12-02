@@ -152,14 +152,27 @@ def create_version(old, source, description, token):
     return version
 
 
-def smoke():
-    req = urllib.request.Request(API, headers={"Origin": ORIGIN, "X-SS-Request": "1"})
+def smoke(diagnostics=False):
+    headers = {"Origin": ORIGIN, "X-SS-Request": "1"}
+    if diagnostics:
+        headers["X-SS-Diagnostics"] = "reminder-heartbeat"
+    req = urllib.request.Request(API, headers=headers)
     try:
         urllib.request.urlopen(req, timeout=30).close()
     except urllib.error.HTTPError as exc:
+        data = json.load(exc)
         require(exc.code == 401 and exc.headers.get("Access-Control-Allow-Origin") == ORIGIN
-                and json.load(exc).get("error") == "auth", "Stage API smoke check failed")
+                and data.get("error") == "auth", "Stage API smoke check failed")
         print("Stage API smoke: expected 401 auth + stage CORS", flush=True)
+        if diagnostics:
+            scheduler = data.get("scheduler") or {}
+            active = scheduler.get("active") is True
+            healthy = scheduler.get("healthy") is True
+            at = scheduler.get("lastTick")
+            # Whitelist the diagnostic fields, never log response bodies.
+            timestamp = at if isinstance(at, str) and len(at) == 24 and at.endswith("Z") and all(c in "0123456789-T:.Z" for c in at) else "none"
+            print(f"Stage reminder timer: active={active}, healthy={healthy}, latest_tick_utc={timestamp}", flush=True)
+            return active and healthy
         return
     raise DeployError("Stage API unexpectedly accepted unauthenticated request")
 
@@ -203,7 +216,15 @@ def main():
         print(f"Rollback source for {f['name']}: {old['id']}", flush=True)
         create_version(old, {"content": base64.b64encode(archive).decode()},
                        description, token)
-    smoke()
+    # Read-only verification of the actual scheduled invocation; never invoke the timer manually.
+    # Up to six minutes covers one full five-minute timer interval plus propagation.
+    for attempt in range(13):
+        if smoke(diagnostics=True):
+            break
+        if attempt < 12:
+            time.sleep(30)
+    else:
+        print("Stage reminder timer is not yet verified; inspect trigger and function logs.", flush=True)
 
 
 if __name__ == "__main__":

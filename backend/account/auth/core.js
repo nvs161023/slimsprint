@@ -84,7 +84,14 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
     if(!await repo.cas(sessKey(t),0,{userKey:key,generation:u.generation,expiresAt},expiresAt))throw Error('session collision');
     return reply(200,{account:publicAccount(u)},{'Set-Cookie':cookie(t,8*3600)});
    }
-   const context=await authenticate(h);if(!context)return reply(401,{error:'auth'});
+   const context=await authenticate(h);if(!context){
+    // Stage-only operational heartbeat. No identifiers, settings, counts or diary data.
+    if(demo&&notificationsEnabled&&origin==='https://stage.slimsprint.ru'&&method==='GET'&&path==='/session'&&h.origin===origin&&h['x-ss-diagnostics']==='reminder-heartbeat'){
+     let scheduler={active:false,lastTick:null,healthy:false};try{scheduler=await notifications.health(repo,now());}catch{}
+     return reply(401,{error:'auth',scheduler});
+    }
+    return reply(401,{error:'auth'});
+   }
    const u=context.user.value;
    if(path==='/session'&&method==='GET')return reply(200,{account:publicAccount(u)});
    // Every account-specific operation binds to the account that opened the page, including GET.

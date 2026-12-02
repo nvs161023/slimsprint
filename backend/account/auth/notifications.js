@@ -6,6 +6,7 @@ const empty=()=>({revision:0,enabled:false,zone:'Europe/Moscow',meal:false,times
 function zoneOk(zone){if(typeof zone!=='string'||zone.length>80||!(/^(?:[A-Za-z0-9_+-]+\/)+[A-Za-z0-9_+-]+$|^UTC$/).test(zone))return false;try{new Intl.DateTimeFormat('en',{timeZone:zone});return true}catch{return false}}
 function validPrefs(p){return p&&typeof p==='object'&&Object.keys(p).length===7&&Number.isSafeInteger(p.revision)&&p.revision>=0&&p.revision<Number.MAX_SAFE_INTEGER&&typeof p.enabled==='boolean'&&typeof p.meal==='boolean'&&typeof p.weekly==='boolean'&&zoneOk(p.zone)&&Array.isArray(p.times)&&p.times.length===6&&p.times.every(timeOk)&&timeOk(p.weeklyTime)&&(!p.enabled||p.meal||p.weekly)}
 function publicPrefs(entry){return entry?Object.fromEntries(Object.keys(empty()).map(k=>[k,entry[k]])):empty()}
+async function health(repo,now){const h=await repo.get(HEART),at=h?.value?.at;const valid=Number.isSafeInteger(at)&&at>=0&&at<=now,active=valid&&now-at<15*60000;return {active,lastTick:valid?new Date(at).toISOString():null,healthy:active&&h.value.failed===0}}
 async function read(repo,id,now){const [registry,heartbeat]=await Promise.all([repo.get(REG),repo.get(HEART)]);return {preferences:publicPrefs(registry?.value[id]),available:Number.isFinite(heartbeat?.value?.at)&&heartbeat.value.at<=now&&now-heartbeat.value.at<15*60000}}
 async function save(repo,id,userKey,p,now){if(!idOk(id)||!/^user:[0-9a-f]{64}$/.test(userKey)||!validPrefs(p))return {error:'schema'};
  for(let i=0;i<6;i++){const row=await repo.get(REG),entries=row?.value||{},old=entries[id];if((old?.revision||0)!==p.revision)return {error:'conflict'};
@@ -32,4 +33,4 @@ async function tick({repo,mailer,now=Date.now(),demo=false,emailOf}){if(!demo)th
  return {queued,failed}
 }
 function isTimer(e){return e&&Object.keys(e).length===1&&Array.isArray(e.messages)&&e.messages.length===1&&e.messages[0]?.event_metadata?.event_type==='yandex.cloud.events.serverless.triggers.TimerMessage'&&e.messages[0].event_metadata.folder_id==='b1gg0r73rbon92200col'&&e.messages[0]?.details?.payload==='slimsprint-stage-reminders-v1'}
-module.exports={REG,HEART,empty,validPrefs,read,save,local,due,tick,isTimer};
+module.exports={REG,HEART,health,empty,validPrefs,read,save,local,due,tick,isTimer};

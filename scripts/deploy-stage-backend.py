@@ -98,7 +98,7 @@ def discover(manifest, token):
     if any(not t["id"] for t in manifest["functions"]):
         next_page = ""
         while True:
-            result = query("", token, folderId=FOLDER, pageSize=100,
+            result = query("/functions", token, folderId=FOLDER, pageSize=100,
                            pageToken=next_page)
             candidates.extend(f for f in result.get("functions", [])
                               if f.get("name", "").startswith("slimsprint-")
@@ -108,7 +108,7 @@ def discover(manifest, token):
                 break
     pairs = []
     for target in manifest["functions"]:
-        options = [request(BASE + "/" + target["id"], token,
+        options = [request(BASE + "/functions/" + target["id"], token,
                            label="Get target function")] if target["id"] else candidates
         matches = []
         for f in options:

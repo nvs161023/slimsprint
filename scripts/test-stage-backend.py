@@ -26,6 +26,17 @@ class StageTests(unittest.TestCase):
             "logOptions": {"minLevel": "ERROR"}, "concurrency": "1",
         }
 
+    def test_discovery_endpoints(self):
+        target = {**self.target, "id": None}
+        worker_target = {"entrypoint": "mail-worker.handler", "serviceAccountId": d.TARGETS["mail-worker.handler"], "id": None}
+        worker = {**self.function, "id": "worker", "name": "slimsprint-worker-stage"}
+        worker_version = {**self.version, "id": "worker-version", "functionId": "worker",
+                          "entrypoint": "mail-worker.handler", "serviceAccountId": worker_target["serviceAccountId"]}
+        with patch.object(d, "query", return_value={"functions": [self.function, worker]}) as query, \
+                patch.object(d, "latest", side_effect=lambda fid, _: self.version if fid == self.function["id"] else worker_version):
+            self.assertEqual(len(d.discover({"functions": [target, worker_target]}, "token")), 2)
+            self.assertEqual(query.call_args.args[0], "/functions")
+
     def test_valid(self):
         d.guard(self.function, self.version, self.target)
 

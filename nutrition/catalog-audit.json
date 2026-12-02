@@ -1,14 +1,16 @@
 {
-  "source_commit_blob": "08c1cd5cd887e28987673f5ca83eb344e541ec7f",
-  "total": 849,
-  "policy": "Numerical checks only; source identity and values not independently verified. Energy differences are review flags, not errors.",
+  "source_commit_blob": "b5d942c94a191ed6d0b96c23a4071973f4eed83a",
+  "total": 920,
+  "policy": "Active catalog entries checked against supplied USDA food.csv and food_nutrient.csv for exact FDC ID and four nutrient values. Other records remain source_review_required unless individually verified.",
   "records": [
     {
       "id": 169451,
       "name": "Печень говяжья сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169451/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168626,
@@ -28,8 +30,10 @@
       "id": 167862,
       "name": "Печень свиная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/167862/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 167863,
@@ -42,8 +46,10 @@
       "id": 171060,
       "name": "Печень куриная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171060/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171061,
@@ -63,8 +69,10 @@
       "id": 168625,
       "name": "Сердце говяжье сырое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168625/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169448,
@@ -175,8 +183,10 @@
       "id": 171456,
       "name": "Желудки куриные сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171456/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171457,
@@ -189,8 +199,10 @@
       "id": 171458,
       "name": "Сердце куриное сырое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171458/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171059,
@@ -203,8 +215,10 @@
       "id": 171767,
       "name": "Говядина, вырезка постная, сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171767/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173988,
@@ -245,8 +259,10 @@
       "id": 171688,
       "name": "Яблоко сырое с кожурой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171688/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171689,
@@ -259,78 +275,100 @@
       "id": 173944,
       "name": "Банан сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173944/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 167762,
       "name": "Клубника сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/167762/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169097,
       "name": "Апельсин сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169097/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169118,
       "name": "Груша сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169118/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171705,
       "name": "Авокадо сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171705/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168409,
       "name": "Огурец сырой с кожурой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168409/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170457,
       "name": "Помидор красный сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170457/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170393,
       "name": "Морковь сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170393/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170026,
       "name": "Картофель сырой с кожурой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170026/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169975,
       "name": "Капуста белокочанная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169975/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170000,
       "name": "Лук репчатый сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170000/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169230,
@@ -343,15 +381,19 @@
       "id": 170379,
       "name": "Брокколи сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170379/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169291,
       "name": "Кабачок цукини сырой с кожурой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169291/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169292,
@@ -364,29 +406,37 @@
       "id": 168462,
       "name": "Шпинат сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168462/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169251,
       "name": "Шампиньоны белые сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169251/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170108,
       "name": "Перец сладкий красный сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170108/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169756,
       "name": "Рис белый длиннозёрный сухой необогащённый",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169756/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169757,
@@ -406,8 +456,10 @@
       "id": 170685,
       "name": "Гречневая крупа обжаренная сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170685/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170686,
@@ -420,8 +472,10 @@
       "id": 173904,
       "name": "Овсяные хлопья обычные или быстрого приготовления сухие необогащённые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173904/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173905,
@@ -434,8 +488,10 @@
       "id": 168927,
       "name": "Макароны сухие необогащённые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168927/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168928,
@@ -448,8 +504,10 @@
       "id": 171077,
       "name": "Куриная грудка сырая без кожи и костей",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171077/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171477,
@@ -476,8 +534,10 @@
       "id": 171287,
       "name": "Яйцо куриное сырое целое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171287/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173424,
@@ -490,8 +550,10 @@
       "id": 175167,
       "name": "Лосось атлантический фермерский сырой — SR Legacy",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175167/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175168,
@@ -511,29 +573,37 @@
       "id": 172217,
       "name": "Молоко цельное 3,25% без добавленных витаминов A и D",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172217/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171284,
-      "name": "Йогурт натуральный из цельного молока — SR Legacy",
+      "name": "Йогурт натуральный из цельного молока",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171284/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170886,
       "name": "Йогурт натуральный маложирный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170886/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173430,
       "name": "Масло сливочное несолёное",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173430/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173410,
@@ -546,22 +616,28 @@
       "id": 171413,
       "name": "Масло оливковое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171413/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171025,
-      "name": "Масло подсолнечное около 65% линолевой кислоты",
+      "name": "Масло подсолнечное",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171025/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172420,
       "name": "Чечевица сухая — SR Legacy",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172420/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172421,
@@ -574,8 +650,10 @@
       "id": 173756,
       "name": "Нут сухой — SR Legacy",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173756/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173757,
@@ -588,15 +666,19 @@
       "id": 170567,
       "name": "Миндаль",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170567/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169640,
       "name": "Мёд",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169640/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169655,
@@ -609,29 +691,37 @@
       "id": 167746,
       "name": "Лимон сырой без кожуры",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/167746/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 167755,
       "name": "Малина сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/167755/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 167765,
       "name": "Арбуз сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/167765/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168153,
       "name": "Киви зелёный сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168153/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168155,
@@ -663,38 +753,48 @@
     },
     {
       "id": 169105,
-      "name": "Мандарин сырой",
+      "name": "Мандарины сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169105/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169134,
       "name": "Гранат сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169134/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169910,
       "name": "Манго сырое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169910/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169928,
       "name": "Персик жёлтый сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169928/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169941,
-      "name": "Хурма японская сырая",
+      "name": "Хурма сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169941/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169942,
@@ -707,92 +807,118 @@
       "id": 169949,
       "name": "Слива сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169949/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171697,
       "name": "Абрикос сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171697/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171711,
       "name": "Голубика сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171711/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171719,
       "name": "Черешня сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171719/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171722,
       "name": "Клюква сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171722/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173021,
-      "name": "Инжир сырой",
+      "name": "Инжир свежий",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173021/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173030,
       "name": "Крыжовник сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173030/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173033,
-      "name": "Грейпфрут сырой, разные сорта",
+      "name": "Грейпфрут сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173033/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173946,
       "name": "Ежевика сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173946/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173954,
-      "name": "Вишня кислая красная сырая",
+      "name": "Вишня кислая сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173954/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173963,
       "name": "Смородина чёрная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173963/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173964,
       "name": "Смородина красная и белая сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173964/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174683,
-      "name": "Виноград красный или зелёный европейский сырой",
+      "name": "Виноград сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174683/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 2263890,
@@ -812,8 +938,10 @@
       "id": 168389,
       "name": "Спаржа сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168389/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168421,
@@ -826,8 +954,10 @@
       "id": 168422,
       "name": "Лисички сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168422/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168423,
@@ -868,8 +998,10 @@
       "id": 168448,
       "name": "Тыква сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168448/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168449,
@@ -880,10 +1012,12 @@
     },
     {
       "id": 168451,
-      "name": "Редька восточная сырая",
+      "name": "Дайкон сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168451/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168463,
@@ -896,8 +1030,10 @@
       "id": 168482,
       "name": "Батат сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168482/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168538,
@@ -922,17 +1058,21 @@
     },
     {
       "id": 168580,
-      "name": "Вешенки сырые",
+      "name": "Вёшенки сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168580/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169145,
       "name": "Свёкла сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169145/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169225,
@@ -945,8 +1085,10 @@
       "id": 169228,
       "name": "Баклажан сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169228/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169229,
@@ -966,15 +1108,19 @@
       "id": 169242,
       "name": "Шиитаке сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169242/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169246,
-      "name": "Лук-порей сырой (луковица и нижняя часть листьев)",
+      "name": "Лук-порей сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169246/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169247,
@@ -987,8 +1133,10 @@
       "id": 169248,
       "name": "Салат айсберг сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169248/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169249,
@@ -1015,8 +1163,10 @@
       "id": 169276,
       "name": "Редис сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169276/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169289,
@@ -1057,8 +1207,10 @@
       "id": 169387,
       "name": "Руккола сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169387/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169967,
@@ -1085,8 +1237,10 @@
       "id": 169977,
       "name": "Капуста краснокочанная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169977/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169978,
@@ -1113,15 +1267,19 @@
       "id": 169986,
       "name": "Капуста цветная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169986/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169988,
       "name": "Сельдерей стеблевой сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169988/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169989,
@@ -1134,8 +1292,10 @@
       "id": 169998,
       "name": "Кукуруза сладкая жёлтая сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169998/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169999,
@@ -1260,8 +1420,10 @@
       "id": 170419,
       "name": "Горошек зелёный сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170419/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170420,
@@ -1295,8 +1457,10 @@
       "id": 170465,
       "name": "Репа сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170465/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170497,
@@ -1316,22 +1480,28 @@
       "id": 790577,
       "name": "Лук красный сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/790577/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 790646,
       "name": "Лук жёлтый сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/790646/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 1104962,
       "name": "Лук белый сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/1104962/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 2258591,
@@ -1454,10 +1624,12 @@
     },
     {
       "id": 168249,
-      "name": "Свиная вырезка, только постное мясо, сырая",
+      "name": "Свиная вырезка постная сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168249/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168250,
@@ -1652,8 +1824,10 @@
       "id": 171098,
       "name": "Индейка, грудка, без кожи, сырое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171098/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171447,
@@ -1797,10 +1971,12 @@
     },
     {
       "id": 171796,
-      "name": "Говяжий фарш, 15% жира, сырой",
+      "name": "Фарш говяжий 15% жирности сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171796/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171797,
@@ -1895,10 +2071,12 @@
     },
     {
       "id": 172410,
-      "name": "Утка, мясо, без кожи, сырое",
+      "name": "Утка без кожи сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172410/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172411,
@@ -2000,10 +2178,12 @@
     },
     {
       "id": 174030,
-      "name": "Говяжий фарш, 10% жира, сырой — SR Legacy",
+      "name": "Фарш говяжий 10% жирности сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174030/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174031,
@@ -2086,8 +2266,10 @@
       "id": 171955,
       "name": "Треска атлантическая, сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171955/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171956,
@@ -2142,8 +2324,10 @@
       "id": 173725,
       "name": "Минтай, сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173725/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173726,
@@ -2182,10 +2366,12 @@
     },
     {
       "id": 175138,
-      "name": "Горбуша, сырая",
+      "name": "Горбуша сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175138/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172001,
@@ -2289,8 +2475,10 @@
       "id": 173717,
       "name": "Форель радужная, фермерская сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173717/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173718,
@@ -2315,10 +2503,12 @@
     },
     {
       "id": 175119,
-      "name": "Скумбрия атлантическая, сырая",
+      "name": "Скумбрия атлантическая сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175119/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175120,
@@ -2329,10 +2519,12 @@
     },
     {
       "id": 175116,
-      "name": "Сельдь атлантическая, сырая",
+      "name": "Сельдь атлантическая сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175116/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175117,
@@ -2434,10 +2626,12 @@
     },
     {
       "id": 171952,
-      "name": "Карп, сырой",
+      "name": "Карп сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171952/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174185,
@@ -2476,10 +2670,12 @@
     },
     {
       "id": 174200,
-      "name": "Палтус атлантический и тихоокеанский, сырой",
+      "name": "Палтус сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174200/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174201,
@@ -2490,10 +2686,12 @@
     },
     {
       "id": 175176,
-      "name": "Тиляпия, сырая",
+      "name": "Тилапия сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175176/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175177,
@@ -2555,8 +2753,10 @@
       "id": 175179,
       "name": "Креветки, сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175179/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175180,
@@ -2574,10 +2774,12 @@
     },
     {
       "id": 174223,
-      "name": "Кальмары (смесь видов), сырые",
+      "name": "Кальмар сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174223/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171982,
@@ -2588,10 +2790,12 @@
     },
     {
       "id": 174216,
-      "name": "Мидии голубые, сырые",
+      "name": "Мидии сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174216/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174217,
@@ -2602,10 +2806,12 @@
     },
     {
       "id": 174218,
-      "name": "Осьминог обыкновенный, сырой",
+      "name": "Осьминог сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174218/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174249,
@@ -2630,10 +2836,12 @@
     },
     {
       "id": 174220,
-      "name": "Морские гребешки (смесь видов), сырые",
+      "name": "Морской гребешок сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174220/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 174221,
@@ -2812,10 +3020,12 @@
     },
     {
       "id": 170859,
-      "name": "Сливки для взбивания высокой жирности",
+      "name": "Сливки жирные для взбивания",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170859/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170872,
@@ -2926,8 +3136,10 @@
       "id": 171241,
       "name": "Сыр гауда",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171241/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171242,
@@ -2994,10 +3206,12 @@
     },
     {
       "id": 171251,
-      "name": "Сыр швейцарского типа",
+      "name": "Сыр швейцарский",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171251/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171255,
@@ -3015,10 +3229,12 @@
     },
     {
       "id": 171257,
-      "name": "Сметана кисломолочная",
+      "name": "Сметана",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171257/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171265,
@@ -3038,8 +3254,10 @@
       "id": 171267,
       "name": "Молоко 2% с витаминами A и D",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171267/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171269,
@@ -3185,8 +3403,10 @@
       "id": 173414,
       "name": "Сыр чеддер",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173414/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173417,
@@ -3197,10 +3417,12 @@
     },
     {
       "id": 173418,
-      "name": "Сливочный сыр",
+      "name": "Сыр сливочный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173418/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173419,
@@ -3213,8 +3435,10 @@
       "id": 173420,
       "name": "Сыр фета",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173420/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173433,
@@ -3225,10 +3449,12 @@
     },
     {
       "id": 173435,
-      "name": "Козий сыр мягкий",
+      "name": "Сыр козий мягкий",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173435/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173441,
@@ -3330,11 +3556,11 @@
     },
     {
       "id": 168872,
-      "name": "Овсяные отруби сухие",
+      "name": "Отруби овсяные",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168872/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -3350,8 +3576,10 @@
       "id": 168874,
       "name": "Киноа сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168874/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168917,
@@ -3560,8 +3788,10 @@
       "id": 169699,
       "name": "Кускус сухой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169699/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169700,
@@ -3574,15 +3804,19 @@
       "id": 169702,
       "name": "Пшено сухое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169702/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169703,
       "name": "Рис бурый длиннозёрный сухой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169703/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169704,
@@ -3779,8 +4013,10 @@
       "id": 170284,
       "name": "Перловая крупа сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170284/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170285,
@@ -3819,10 +4055,12 @@
     },
     {
       "id": 170688,
-      "name": "Булгур сухой — SR Legacy",
+      "name": "Булгур сухой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170688/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172429,
@@ -3835,8 +4073,10 @@
       "id": 173734,
       "name": "Фасоль чёрная сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173734/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173735,
@@ -3861,10 +4101,12 @@
     },
     {
       "id": 173744,
-      "name": "Фасоль красная почковидная сухая",
+      "name": "Фасоль красная сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173744/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173745,
@@ -3898,8 +4140,10 @@
       "id": 173800,
       "name": "Нут консервированный без жидкости",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173800/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173801,
@@ -3919,8 +4163,10 @@
       "id": 174285,
       "name": "Фасоль красная консервированная без жидкости",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/174285/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175194,
@@ -3933,8 +4179,10 @@
       "id": 175199,
       "name": "Фасоль пинто сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175199/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175200,
@@ -3947,8 +4195,10 @@
       "id": 175202,
       "name": "Фасоль белая сухая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175202/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175203,
@@ -3961,8 +4211,10 @@
       "id": 175204,
       "name": "Фасоль белая консервированная",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/175204/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 175206,
@@ -4099,10 +4351,12 @@
     },
     {
       "id": 168160,
-      "name": "Чернослив обезвоженный, неприготовленный",
+      "name": "Чернослив сушёный с низкой влажностью",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168160/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168162,
@@ -4122,8 +4376,10 @@
       "id": 168165,
       "name": "Изюм тёмный без косточек",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168165/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168166,
@@ -4134,10 +4390,12 @@
     },
     {
       "id": 168191,
-      "name": "Финики Меджул",
+      "name": "Финики меджул",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168191/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168588,
@@ -4269,8 +4527,10 @@
       "id": 169414,
       "name": "Семена льна",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169414/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 169415,
@@ -4351,10 +4611,12 @@
     },
     {
       "id": 170150,
-      "name": "Кунжут цельный сушёный",
+      "name": "Кунжут сушёный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170150/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170151,
@@ -4400,10 +4662,12 @@
     },
     {
       "id": 170162,
-      "name": "Кешью сырой — SR Legacy",
+      "name": "Кешью сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170162/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170163,
@@ -4414,10 +4678,12 @@
     },
     {
       "id": 170169,
-      "name": "Мякоть кокоса сырая",
+      "name": "Кокосовая мякоть сырая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170169/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170170,
@@ -4442,10 +4708,12 @@
     },
     {
       "id": 170182,
-      "name": "Орех пекан",
+      "name": "Орехи пекан",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170182/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170183,
@@ -4456,10 +4724,12 @@
     },
     {
       "id": 170184,
-      "name": "Фисташки сырые — SR Legacy",
+      "name": "Фисташки сырые",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170184/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170185,
@@ -4470,10 +4740,12 @@
     },
     {
       "id": 170187,
-      "name": "Грецкий орех",
+      "name": "Грецкие орехи",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170187/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170188,
@@ -4486,8 +4758,10 @@
       "id": 170189,
       "name": "Тахини из обжаренного кунжута",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170189/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170190,
@@ -4498,17 +4772,21 @@
     },
     {
       "id": 170554,
-      "name": "Семена чиа сушёные",
+      "name": "Семена чиа",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170554/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170556,
       "name": "Тыквенные семечки очищенные сушёные",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170556/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170557,
@@ -4521,8 +4799,10 @@
       "id": 170562,
       "name": "Семечки подсолнечника очищенные сушёные",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170562/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170563,
@@ -4584,8 +4864,10 @@
       "id": 170581,
       "name": "Фундук",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170581/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170582,
@@ -4610,10 +4892,12 @@
     },
     {
       "id": 170591,
-      "name": "Кедровые орехи сушёные",
+      "name": "Кедровые орехи",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170591/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170594,
@@ -4829,8 +5113,10 @@
       "id": 172684,
       "name": "Хлеб ржаной",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172684/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172685,
@@ -4848,10 +5134,12 @@
     },
     {
       "id": 172688,
-      "name": "Хлеб цельнозерновой пшеничный покупной",
+      "name": "Хлеб цельнозерновой пшеничный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172688/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172690,
@@ -4983,8 +5271,10 @@
       "id": 168893,
       "name": "Мука пшеничная цельнозерновая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/168893/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168894,
@@ -5172,8 +5462,10 @@
       "id": 171016,
       "name": "Масло кунжутное",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171016/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171017,
@@ -5247,10 +5539,12 @@
     },
     {
       "id": 172336,
-      "name": "Масло рапсовое канола",
+      "name": "Масло рапсовое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172336/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 172337,
@@ -5320,17 +5614,19 @@
       "id": 170922,
       "name": "Кориандр семена",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170922/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 170923,
       "name": "Зира семена",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170923/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 170924,
@@ -5393,9 +5689,9 @@
       "id": 170931,
       "name": "Перец чёрный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170931/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5452,9 +5748,9 @@
       "id": 170938,
       "name": "Тимьян сушёный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/170938/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5497,9 +5793,9 @@
       "id": 171320,
       "name": "Корица молотая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171320/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5559,18 +5855,18 @@
       "id": 171328,
       "name": "Орегано сушёный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171328/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 171329,
-      "name": "Паприка",
+      "name": "Паприка молотая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/171329/nutrients",
-      "status": "source_review_required",
+      "status": "source_verified",
       "flags": [
-        "energy_macro_review"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5586,8 +5882,10 @@
       "id": 172231,
       "name": "Куркума молотая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172231/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173468,
@@ -5635,15 +5933,19 @@
       "id": 172241,
       "name": "Уксус бальзамический",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/172241/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 173469,
       "name": "Уксус яблочный",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/173469/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 171009,
@@ -5850,10 +6152,12 @@
     },
     {
       "id": 169997,
-      "name": "Кинза свежая (листья кориандра)",
+      "name": "Кинза свежая",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/169997/nutrients",
-      "status": "source_review_required",
-      "flags": []
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
     },
     {
       "id": 168933,
@@ -5868,25 +6172,25 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/321611/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 323604,
-      "name": "Яйцо цельное пастеризованное, жидкое",
+      "name": "Яйцо цельное пастеризованное замороженное сырое",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/323604/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 323697,
-      "name": "Яичный белок пастеризованный, жидкий",
+      "name": "Яичный белок пастеризованный замороженный сырой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/323697/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5895,7 +6199,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/324653/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5904,16 +6208,16 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/325287/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 326196,
-      "name": "Кейл приготовленный, отваренный без соли",
+      "name": "Кейл замороженный, отваренный без соли",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/326196/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5922,7 +6226,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/326698/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5931,7 +6235,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/330415/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5940,16 +6244,16 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/332282/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 332397,
-      "name": "Ветчина нарезанная, нежирная, готовая",
+      "name": "Ветчина нарезанная 96% без жира, с добавленной водой",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/332397/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5958,7 +6262,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/332791/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5967,16 +6271,16 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/333008/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 746763,
-      "name": "Говядина, стейк T-bone, приготовленный на гриле",
+      "name": "Стейк T-bone, постная часть, приготовленная на гриле",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/746763/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5985,7 +6289,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/746777/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -5994,16 +6298,16 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/746783/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
       "id": 789890,
-      "name": "Мука пшеничная высшего сорта обогащённая",
+      "name": "Мука пшеничная общего назначения обогащённая отбеленная",
       "source_candidate": "https://fdc.nal.usda.gov/food-details/789890/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -6012,7 +6316,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/790214/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -6021,7 +6325,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/1104812/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -6030,7 +6334,7 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/1104867/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     },
     {
@@ -6039,8 +6343,652 @@
       "source_candidate": "https://fdc.nal.usda.gov/food-details/1104705/nutrients",
       "status": "source_verified",
       "flags": [
-        "USDA Foundation Foods 2026-10-29; values per 100 g; translation and product-state labels reviewed"
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 321358,
+      "name": "Хумус готовый (коммерческий)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/321358/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 321360,
+      "name": "Томаты виноградные сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/321360/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 323294,
+      "name": "Миндаль обжаренный с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/323294/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 323505,
+      "name": "Кейл (кудрявая капуста) сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/323505/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 325036,
+      "name": "Пармезан тёртый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/325036/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 325430,
+      "name": "Персик жёлтый сырой (USDA Foundation)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/325430/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 325524,
+      "name": "Семечки подсолнечника обжаренные с солью",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/325524/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 327046,
+      "name": "Киви зелёный сырой (USDA Foundation)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/327046/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 327357,
+      "name": "Нектарин сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/327357/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 328841,
+      "name": "Творог (cottage cheese) 2% жирности",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/328841/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 329370,
+      "name": "Моцарелла с пониженной влажностью, частично обезжиренная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/329370/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 330137,
+      "name": "Греческий йогурт натуральный обезжиренный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/330137/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 331897,
+      "name": "Куриная голень без кожи, приготовленная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/331897/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 331960,
+      "name": "Куриная грудка без кожи, приготовленная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/331960/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 333281,
+      "name": "Томаты консервированные кубиками",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/333281/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 333374,
+      "name": "Пикша сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/333374/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 333476,
+      "name": "Минтай сырой (USDA Foundation)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/333476/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 334194,
+      "name": "Тунец светлый консервированный в воде, без жидкости",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/334194/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746758,
+      "name": "Говяжья вырезка, запечённая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746758/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746759,
+      "name": "Стейк стриплойн говяжий, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746759/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746760,
+      "name": "Говядина, глазной мускул, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746760/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746761,
+      "name": "Говядина, верхняя часть бедра, сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746761/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746762,
+      "name": "Говяжий стейк портерхаус, сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746762/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746764,
+      "name": "Морковь замороженная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746764/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746766,
+      "name": "Рикотта из цельного молока",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746766/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746768,
+      "name": "Инжир сушёный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746768/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746769,
+      "name": "Салат ромэн сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746769/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746770,
+      "name": "Дыня канталупа сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746770/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746771,
+      "name": "Апельсин сорта навел сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746771/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746773,
+      "name": "Груша сорта Бартлетт сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746773/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 746785,
+      "name": "Фарш из индейки 93/7, приготовленный",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/746785/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 747447,
+      "name": "Брокколи сырая (USDA Foundation)",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/747447/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 1104647,
+      "name": "Чеснок сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1104647/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 1105073,
+      "name": "Банан переспелый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1105073/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 1105314,
+      "name": "Банан спелый сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/1105314/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 170400,
+      "name": "Сельдерей корневой сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170400/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 170383,
+      "name": "Капуста брюссельская сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170383/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 170417,
+      "name": "Пастернак сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170417/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169385,
+      "name": "Фенхель сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169385/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169961,
+      "name": "Фасоль стручковая сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169991,
+      "name": "Мангольд сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169991/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 170416,
+      "name": "Петрушка свежая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170416/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169231,
+      "name": "Имбирь свежий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169231/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172232,
+      "name": "Базилик свежий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172232/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172233,
+      "name": "Укроп свежий",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172233/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 168193,
+      "name": "Ананас сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168193/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169926,
+      "name": "Папайя сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169926/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169697,
+      "name": "Мука кукурузная цельнозерновая жёлтая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169697/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169726,
+      "name": "Рис дикий сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169726/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169722,
+      "name": "Отруби пшеничные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169722/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 173241,
+      "name": "Тортилья кукурузная без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173241/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 174081,
+      "name": "Тортилья цельнозерновая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174081/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172739,
+      "name": "Хлебцы ржаные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172739/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 169741,
+      "name": "Мука овсяная",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/169741/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172475,
+      "name": "Тофу плотный сырой с сульфатом кальция",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172475/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 168410,
+      "name": "Эдамаме замороженные",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168410/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172428,
+      "name": "Горох колотый сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172428/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 174256,
+      "name": "Маш сухой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174256/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 174270,
+      "name": "Соевые бобы сухие",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174270/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 174277,
+      "name": "Соус соевый",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/174277/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 170459,
+      "name": "Томатная паста без добавленной соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/170459/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172430,
+      "name": "Арахис сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172430/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172470,
+      "name": "Арахисовая паста без соли",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172470/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 173432,
+      "name": "Молоко обезжиренное без добавленных витаминов A и D",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/173432/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172191,
+      "name": "Яйца перепелиные сырые",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172191/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 171116,
+      "name": "Фарш куриный сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171116/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 171505,
+      "name": "Фарш индейки сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/171505/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 168372,
+      "name": "Фарш свиной 16% жирности сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/168372/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 172521,
+      "name": "Крольчатина сырая",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/172521/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 175139,
+      "name": "Сардины в масле консервированные без жидкости с костями",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175139/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
+      ]
+    },
+    {
+      "id": 175142,
+      "name": "Морской окунь сырой",
+      "source_candidate": "https://fdc.nal.usda.gov/food-details/175142/nutrients",
+      "status": "source_verified",
+      "flags": [
+        "ID and numerical values per 100 g matched supplied USDA archive; English source description retained"
       ]
     }
-  ]
+  ],
+  "active_catalog_count": 250,
+  "source_archive_sha256": {
+    "FoodData_Central_sr_legacy_food_csv_2018-04.zip": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+    "FoodData_Central_foundation_food_csv_2026-10-29.zip": "c3158a5d1b758f56ef20ec76d93603d2bf872e739d51f5f3079e3ef46181351a"
+  }
 }

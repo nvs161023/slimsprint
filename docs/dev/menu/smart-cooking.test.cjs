@@ -48,7 +48,7 @@ test('verified storage and generator groups respect span, course and free slots'
 });
 test('USDA Foundation Foods import contains source traceability and complete per-100g macros',()=>{
  const imported=Object.values(DATA.foods).filter(f=>f.source==='USDA FoodData Central — Foundation Foods, 2026-10-29');
- assert.equal(imported.length,38);
+ assert.equal(imported.length,58);
  for(const f of imported){
   assert.ok(Number.isInteger(f.fdc_id));
   assert.equal(f.basis,'per_100g');
@@ -220,6 +220,15 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
 
 test('USDA Foundation Foods ingredient expansion contains 20 source-linked complete nutrient records',()=>{
  const ids=[321611,323604,323697,324653,325287,326196,326698,330415,332282,332397,332791,333008,746763,746777,746783,789890,790214,1104812,1104867,1104705];
- assert.equal(Object.keys(DATA.foods).length,112);
+ assert.equal(Object.keys(DATA.foods).length,250);
  for(const id of ids){const f=DATA.foods[id];assert.ok(f,'missing '+id);assert.ok(f.sourceUrl&&f.sourceUrl.includes(String(id)),'missing USDA source '+id);for(const key of ['k','p','f','c'])assert.ok(Number.isFinite(f[key])&&f[key]>=0,id+' '+key);assert.notEqual(SC.shoppingInfo(id).category,'uncategorized',id);}
+});
+
+test('all 250 active food records have USDA provenance and shopping category',()=>{
+ for(const [id,f] of Object.entries(DATA.foods)){
+  assert.equal(f.fdc_id,Number(id));assert.equal(f.basis,'per_100g');assert.ok(f.sourceDescription);assert.match(f.source,/USDA FoodData Central/);
+  assert.equal(f.sourceUrl,'https://fdc.nal.usda.gov/food-details/'+id+'/nutrients');
+  for(const key of ['k','p','f','c'])assert.ok(Number.isFinite(f[key])&&f[key]>=0,id+' '+key);
+  assert.notEqual(SC.shoppingInfo(id).category,'uncategorized',id);
+ }
 });

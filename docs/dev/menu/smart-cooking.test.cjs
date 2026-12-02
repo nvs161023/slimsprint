@@ -217,3 +217,9 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
   if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30||(r.id===641&&r.min===60)||(r.id===642&&r.min===35));assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
  }
 });
+
+test('USDA Foundation Foods ingredient expansion contains 20 source-linked complete nutrient records',()=>{
+ const ids=[321611,323604,323697,324653,325287,326196,326698,330415,332282,332397,332791,333008,746763,746777,746783,789890,790214,1104812,1104867,1104705];
+ assert.equal(Object.keys(DATA.foods).length,112);
+ for(const id of ids){const f=DATA.foods[id];assert.ok(f,'missing '+id);assert.ok(f.sourceUrl&&f.sourceUrl.includes(String(id)),'missing USDA source '+id);for(const key of ['k','p','f','c'])assert.ok(Number.isFinite(f[key])&&f[key]>=0,id+' '+key);assert.notEqual(SC.shoppingInfo(id).category,'uncategorized',id);}
+});

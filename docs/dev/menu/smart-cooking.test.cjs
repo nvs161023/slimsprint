@@ -76,3 +76,21 @@ test('30-minute menu spans all 30 days and all four meal modes without relaxing 
  }
  assert.throws(()=>plan(2200,4,Object.keys(DATA.foods).map(Number),[],0,6,2,[],'mixed','second',30),/Не хватает подходящих блюд/);
 });
+test('dairy-free 30-minute soup lunches cover a full program across meal and cooking modes',()=>{
+ const excluded=[170886,172217];
+ for(const k of [1800,2200,2600,3000,3500])for(const m of [3,4,5,6])for(const c of ['1','2','3','mixed'])for(const dinner of ['second','mixed','soup']){
+  const history=[];
+  for(let w=0;w<5;w++){
+   const d=plan(k,m,excluded,[],w,6,2,history,'soup',dinner,30,'normal',{},c);
+   assert.equal(d.length,w===4?2:7);
+   for(const [i,row] of d.entries()){
+    assert.equal(row.length,m);assert.equal(row.filter(x=>x.free).length,w!==4&&i===6?1:0);
+    near(sumMeals(row).k+row.reduce((a,x)=>a+(x.free?x.k:0),0),k);
+    assert.equal(row[1].recipe.course,'soup');
+    for(const [j,x] of row.entries())if(!x.free){assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!excluded.includes(id)));assert.ok(x.scale>=.4-1e-8&&x.scale<=2+1e-8);assert.ok(x.recipe.ingredients.reduce((a,[,g])=>a+g*x.scale,0)<=850+1e-6);if(j===2)assert.equal(x.recipe.course,courseFor(j,'soup',w*7+i,dinner,c));}
+    else assert.ok(x.k>=k*.1&&x.k<=k*.45+1e-6);
+   }
+   history.push(...d.flat().filter(x=>!x.free).map(x=>x.recipe.id));
+  }
+ }
+});

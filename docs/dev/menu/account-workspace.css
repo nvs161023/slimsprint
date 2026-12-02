@@ -163,3 +163,33 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 .program-calendar button:disabled{opacity:.42;cursor:default}
 #days .meal-card{scroll-margin-top:12px}
 .rem-settings h3{margin:10px 0 0;font-size:16px}
+
+/* Weekly menu: one visible day, compact calendar and optional settings. */
+.week-menu-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.week-menu-heading h2{margin:0;font-size:23px;letter-spacing:-.5px;line-height:1.2}
+.week-select{margin:0!important;display:flex;align-items:center}
+.week-select select{background:#edf3e9;color:#24563c;font-weight:650;font-size:14px;min-height:44px;margin:0;padding:7px 9px;border-color:#dce5d8}
+.week-menu .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.week-dates{font-size:13px;color:#617365;margin:6px 0 12px}
+.week-day-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week-day-picker button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:58px;padding:7px 2px;background:#edf3e9;color:#305d44;border:1px solid transparent;border-radius:10px;font-size:14px}
+.week-day-picker button[aria-current=date]{border-color:#528263}
+.week-day-picker button[aria-pressed=true]{background:#246344;color:#fff;border-color:#246344}
+.week-day-name{font-size:11px;text-transform:capitalize;font-weight:550;line-height:1}
+.week-day-number{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1}
+.week-day-status{font-size:14px;font-weight:650;margin:12px 0;color:#315d45;line-height:1.4}
+.week-menu-settings{border:1px solid #dfe7dc;background:#f8faf6;border-radius:12px;padding:0 12px;margin:0}
+.week-menu-settings>summary{display:flex;align-items:center;min-height:46px;font-size:14px;color:#315d45;font-weight:650;list-style:none;cursor:pointer}
+.week-menu-settings>summary::-webkit-details-marker{display:none}
+.week-menu-settings>summary::after{content:'＋';margin-left:auto}
+.week-menu-settings[open]>summary::after{content:'−'}
+.week-menu-settings[open]{padding-bottom:12px}
+.week-menu-settings #generate{width:100%;margin:8px 0 0;min-height:44px}
+.week-advanced{margin:12px 0 0;font-size:13px;color:#617365}
+.week-advanced>summary{min-height:36px;display:flex;align-items:center}
+.week-advanced button{background:#e8f0e5;color:#24563c;min-height:44px}
+.week-menu #menuDraft:not([hidden]){margin-top:12px}
+.week-menu #error:empty{display:none}
+#days section[data-day]{margin-top:10px}
+#days section[data-day]>h2{font-size:20px;line-height:1.2;margin:0 0 12px}
+@media(max-width:350px){.week-day-picker{gap:3px}.week-day-picker button{border-radius:8px}.week-day-name{font-size:10px}.week-menu-heading h2{font-size:20px}}

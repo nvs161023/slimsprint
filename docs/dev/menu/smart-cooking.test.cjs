@@ -146,7 +146,10 @@ test('replacement regression: all meal modes, exclusions, 30 minutes, batch cook
   for(const g of cookingGroups(d,c)){
    const {ranked,poolCount}=replacementChoices(d,g,settings);
    if(!ranked.length){noAlternative++;assert.match(html,/Нет другого блюда с этой порцией, временем готовки, категорией и исключениями/);continue}
-   const shownFamilies=ranked.slice(0,3).map(item=>replacementProfile(item.x.recipe).family);assert.equal(new Set(shownFamilies).size,shownFamilies.length,'Top alternatives must be different dish families');
+   const sourceFamily=replacementProfile(g.recipe).family,shown=ranked.slice(0,3),shownFamilies=shown.map(item=>replacementProfile(item.x.recipe).family);assert.equal(new Set(shownFamilies).size,shownFamilies.length,'Top alternatives must be different dish families');
+   assert.ok(shown.every(item=>replacementProfile(item.x.recipe).family!==sourceFamily),'Do not offer a variant of the original dish family');
+   if(sourceFamily==='egg-based')assert.ok(shown.every(item=>item.x.recipe.ingredients.every(([id])=>id!==171287)),'Egg-free alternatives required');
+   if(sourceFamily==='almond-led')assert.ok(shown.every(item=>item.x.recipe.ingredients.every(([id])=>id!==170567)),'Almond-free alternatives required');
    if(!ranked[0].strict||ranked[0].repeated||ranked[0].macroTier>0)fallback++;
    for(const {x,strict,macroTier,macroTolerance,macroExtra} of ranked.slice(0,3)){
     assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);assert.ok(macroTier>=0&&macroTier<=4);assert.equal(strict,macroTier===0);

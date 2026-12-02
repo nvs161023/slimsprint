@@ -98,13 +98,19 @@ test('dairy-free 30-minute soup lunches cover a full program across meal and coo
 test('shopping categories cover the actual catalog and rounded purchase is separate from exact recipe balance',()=>{
  const groups=new Set();for(const id of Object.keys(DATA.foods)){const info=SC.shoppingInfo(id);assert.notEqual(info.category,'uncategorized',id);groups.add(info.category)}
  assert.equal(groups.size,7);assert.equal(SC.shoppingInfo(170393).category,'vegetables');assert.equal(SC.shoppingInfo(170685).category,'pantry');assert.equal(SC.shoppingInfo(169756).category,'pantry');
- assert.deepEqual(SC.purchaseSuggestion(168448,112),{grams:500,label:'500 г'});assert.equal(SC.purchaseSuggestion(169756,510).grams,1000);assert.equal(SC.purchaseSuggestion(171287,112).grams,150);assert.equal(SC.purchaseSuggestion(171287,112).label,'≈ 3 шт.');
+ assert.deepEqual(SC.purchaseSuggestion(168448,112),{grams:150,label:'150 г'});assert.equal(SC.purchaseSuggestion(169756,510).grams,600);assert.equal(SC.purchaseSuggestion(171287,112).grams,150);assert.equal(SC.purchaseSuggestion(171287,112).label,'≈ 3 шт.');
  assert.equal(SC.purchaseSuggestion(168448,0).grams,0);
+ for(const id of [...Object.keys(DATA.foods),'999999'])for(const [need,grams] of [[0,0],[1,50],[50,50],[51,100],[100,100],[112,150],[243,250],[328,350],[450,450],[451,500],[499,500],[500,500],[501,600],[600,600],[601,700],[950,1000],[1001,1100]]) {
+  const expected=String(id)==='171287'?Math.ceil(need/50)*50:grams;
+  assert.equal(SC.purchaseSuggestion(id,need).grams,expected,id+' / '+need);
+ }
+ assert.equal(SC.purchaseSuggestion(171287,510).label,'≈ 11 шт.');
+ assert.equal(SC.purchaseSuggestion(168448,1001).label,'1,1 кг');
  const state=SC.normalizeState({}),pumpkin={recipe:{id:123,ingredients:[[168448,112]]},scale:1},week=[[pumpkin]],gs=cookingGroups(week,'1');
  const before=SC.balance(state,0,week,gs)[168448];assert.equal(before.planned,112);assert.equal(before.toBuy,112);
  SC.registerPurchase(state,0,168448,SC.purchaseSuggestion(168448,before.toBuy).grams);
- assert.equal(SC.balance(state,0,week,gs)[168448].purchased,500);SC.setPrepared(state,0,gs[0],week,true);
- const after=SC.balance(state,0,week,gs)[168448];assert.equal(after.used,112);assert.equal(after.remaining,388);assert.equal(after.toBuy,0);assert.equal(after.planned,112);
+ assert.equal(SC.balance(state,0,week,gs)[168448].purchased,150);SC.setPrepared(state,0,gs[0],week,true);
+ const after=SC.balance(state,0,week,gs)[168448];assert.equal(after.used,112);assert.equal(after.remaining,38);assert.equal(after.toBuy,0);assert.equal(after.planned,112);
 });
 test('replacement regression: six meals, dairy excluded, 30 minutes and batch cooking',()=>{
  const settings={blocked:[170886,172217],pref:'',maxCook:30,budget:'normal'};

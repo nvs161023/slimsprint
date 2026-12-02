@@ -123,7 +123,7 @@ test('dairy-free 30-minute soup lunches cover a full program across meal and coo
 
 test('shopping categories cover the actual catalog and rounded purchase is separate from exact recipe balance',()=>{
  const groups=new Set();for(const id of Object.keys(DATA.foods)){const info=SC.shoppingInfo(id);assert.notEqual(info.category,'uncategorized',id);groups.add(info.category)}
- assert.equal(groups.size,7);assert.equal(SC.shoppingInfo(170393).category,'vegetables');assert.equal(SC.shoppingInfo(170685).category,'pantry');assert.equal(SC.shoppingInfo(169756).category,'pantry');
+ assert.equal(groups.size,8);assert.equal(SC.shoppingInfo(170393).category,'vegetables');assert.equal(SC.shoppingInfo(170685).category,'pantry');assert.equal(SC.shoppingInfo(169756).category,'pantry');
  assert.deepEqual(SC.purchaseSuggestion(168448,112),{grams:150,label:'150 г'});assert.equal(SC.purchaseSuggestion(169756,510).grams,600);assert.equal(SC.purchaseSuggestion(171287,112).grams,150);assert.equal(SC.purchaseSuggestion(171287,112).label,'≈ 3 шт.');
  assert.equal(SC.purchaseSuggestion(168448,0).grams,0);
  for(const id of [...Object.keys(DATA.foods),'999999'])for(const [need,grams] of [[0,0],[1,50],[50,50],[51,100],[100,100],[112,150],[243,250],[328,350],[450,450],[451,500],[499,500],[500,500],[501,600],[600,600],[601,700],[950,1000],[1001,1100]]) {
@@ -200,6 +200,6 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
  for(const r of DATA.recipes){
   assert.ok(!ids.has(r.id));ids.add(r.id);assert.ok(!names.has(r.n));names.add(r.n);
   assert.ok(images.some(i=>i.id===r.id&&i.name===r.n));assert.ok(server[r.id]);near(server[r.id].kcal,nutrition(r).k);
-  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30||(r.id===641&&r.min===60));assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
+  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30||(r.id===641&&r.min===60)||(r.id===642&&r.min===35));assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
  }
 });

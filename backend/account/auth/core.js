@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
+const notifications=require('./notifications');
 const catalog=require('./catalog.json');
 const {promisify}=require('node:util');
 const scrypt=promisify(crypto.scrypt);
@@ -44,7 +45,7 @@ function validWorkspace(value,validDiary){
    return energy>=floor-1e-6&&Math.abs(energy-p.k)<=1e-4;});
  });
 }
-function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{}}){
+function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru'}){
  if(!repo||!mailer||!validDiary||typeof secret!=='string'||Buffer.byteLength(secret)<32)throw Error('Missing configuration');
  if(new URL(origin).origin!==origin||demo&&origin==='https://slimsprint.ru')throw Error('Invalid origin or demo configuration');
  const mac=x=>crypto.createHmac('sha256',secret).update(x).digest('hex');
@@ -91,9 +92,11 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
    if(path==='/logout'&&method==='POST'){await revoke(h);return reply(200,{ok:true},{'Set-Cookie':cookie('',0)});}
    if(path==='/profile'&&method==='PUT'){if(typeof b.name!=='string'||b.name.trim().length>80||/[\u0000-\u001f\u007f]/.test(b.name))return reply(400,{error:'name'});const next={...u,name:b.name.trim()};if(!await repo.cas(context.userKey,context.user.version,next,null))return reply(409,{error:'conflict'});return reply(200,{account:publicAccount(next)});}
    if(path==='/workspace'&&['GET','PUT'].includes(method)){
+    const notifyStage=demo&&notificationsEnabled;
+    if(method==='PUT'&&'notifications' in b){if(!notifyStage||b.account!==u.id||Object.keys(b).length!==2)return reply(400,{error:'schema'});if(b.notifications?.enabled&&!publicAccount(u).workspaceAllowed)return reply(403,{error:'access'});const result=await notifications.save(repo,u.id,context.userKey,b.notifications,now());return reply(result.error?(result.error==='conflict'?409:result.error==='schema'?400:503):200,{account:u.id,...result});}
     if(!publicAccount(u).workspaceAllowed)return reply(403,{error:'access'});
     const key='workspace:'+u.id;
-    if(method==='GET'){const row=await repo.get(key);return reply(200,{account:u.id,revision:row?.version||0,workspace:row?.value||null});}
+    if(method==='GET'){const row=await repo.get(key);return reply(200,{account:u.id,revision:row?.version||0,workspace:row?.value||null,...(notifyStage?{notifications:await notifications.read(repo,u.id,now())}:{})});}
     if(b.account!==u.id||!Number.isSafeInteger(b.revision)||b.revision<0||b.revision>=Number.MAX_SAFE_INTEGER||!validWorkspace(b.workspace,validDiary))return reply(400,{error:'schema'});
     let next=b.workspace;
     // Older clients omit reminder preferences. Preserve them on a matching revision.

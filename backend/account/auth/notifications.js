@@ -1,0 +1,35 @@
+'use strict';
+const REG='notifications:subscriptions:v1', HEART='notifications:heartbeat:v1', DAY=86400000;
+const idOk=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
+const timeOk=x=>typeof x==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(x);
+const empty=()=>({revision:0,enabled:false,zone:'Europe/Moscow',meal:false,times:['08:00','13:00','19:00','11:00','16:00','21:00'],weekly:false,weeklyTime:'19:00'});
+function zoneOk(zone){if(typeof zone!=='string'||zone.length>80||!(/^(?:[A-Za-z0-9_+-]+\/)+[A-Za-z0-9_+-]+$|^UTC$/).test(zone))return false;try{new Intl.DateTimeFormat('en',{timeZone:zone});return true}catch{return false}}
+function validPrefs(p){return p&&typeof p==='object'&&Object.keys(p).length===7&&Number.isSafeInteger(p.revision)&&p.revision>=0&&p.revision<Number.MAX_SAFE_INTEGER&&typeof p.enabled==='boolean'&&typeof p.meal==='boolean'&&typeof p.weekly==='boolean'&&zoneOk(p.zone)&&Array.isArray(p.times)&&p.times.length===6&&p.times.every(timeOk)&&timeOk(p.weeklyTime)&&(!p.enabled||p.meal||p.weekly)}
+function publicPrefs(entry){return entry?Object.fromEntries(Object.keys(empty()).map(k=>[k,entry[k]])):empty()}
+async function read(repo,id,now){const [registry,heartbeat]=await Promise.all([repo.get(REG),repo.get(HEART)]);return {preferences:publicPrefs(registry?.value[id]),available:Number.isFinite(heartbeat?.value?.at)&&heartbeat.value.at<=now&&now-heartbeat.value.at<15*60000}}
+async function save(repo,id,userKey,p,now){if(!idOk(id)||!/^user:[0-9a-f]{64}$/.test(userKey)||!validPrefs(p))return {error:'schema'};
+ for(let i=0;i<6;i++){const row=await repo.get(REG),entries=row?.value||{},old=entries[id];if((old?.revision||0)!==p.revision)return {error:'conflict'};
+  if(p.enabled){const heartbeat=await repo.get(HEART);if(!Number.isFinite(heartbeat?.value?.at)||heartbeat.value.at>now||now-heartbeat.value.at>=15*60000)return {error:'notifications_unavailable'};if(!old?.enabled&&Object.values(entries).filter(x=>x.enabled).length>=20)return {error:'notifications_capacity'}}
+  if(!old&&Object.keys(entries).length>=100)return {error:'notifications_capacity'};
+  const next={...p,revision:p.revision+1,userKey};if(await repo.cas(REG,row?.version||0,{...entries,[id]:next},null))return {preferences:publicPrefs(next)};
+ }return {error:'conflict'}
+}
+function local(ms,zone){const a=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return {date:a.year+'-'+a.month+'-'+a.day,minute:Number(a.hour)*60+Number(a.minute)}}
+function dateDay(start,date){return Math.floor((Date.parse(date+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/DAY)+1}
+function within(t,minute){const [h,m]=t.split(':').map(Number),delta=minute-h*60-m;return delta>=0&&delta<10}
+function due(p,workspace,date,minute){const n=dateDay(workspace.startDate,date),d=workspace.diary,slots=[];if(p.meal&&n>=1&&n<=30){const w=Math.floor((n-1)/7),day=(n-1)%7,row=d.plans?.[w]?.days?.[day]||[];row.slice(0,6).forEach((x,i)=>{const key=[w,day,i,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');if(!d.checks?.[key]&&within(p.times[i],minute))slots.push('meal'+i)})}const w=[8,15,22,29,31].indexOf(n);if(p.weekly&&w>=0&&d.plans?.[w]&&within(p.weeklyTime,minute))slots.push('weekly'+w);return slots}
+async function claim(repo,id,date,slots,now){const key='notifications:claim:'+id+':'+date;for(let i=0;i<6;i++){const row=await repo.get(key),old=row?.value?.slots||[],fresh=slots.filter(s=>!old.includes(s));if(!fresh.length)return [];if(await repo.cas(key,row?.version||0,{slots:[...old,...fresh]},now+3*DAY))return fresh}return []}
+async function tick({repo,mailer,now=Date.now(),demo=false,emailOf}){if(!demo)throw Error('Stage only');const row=await repo.get(REG),entries=Object.entries(row?.value||{}).filter(([id,p])=>idOk(id)&&p.enabled&&validPrefs(publicPrefs(p))).slice(0,20);let queued=0,failed=0;
+ for(const [id,p] of entries){try{const {date,minute}=local(now,p.zone);if(!(p.meal&&p.times.some(t=>within(t,minute))||p.weekly&&within(p.weeklyTime,minute)))continue;
+  const [user,workspace,current]=await Promise.all([repo.get(p.userKey),repo.get('workspace:'+id),repo.get(REG)]);
+  if(current?.value[id]?.revision!==p.revision||!current.value[id].enabled||!user?.value?.verified||!user.value.password||user.value.id!==id||emailOf(user.value.email)!==user.value.email||!workspace?.value?.profile||!workspace.value.diary)continue;
+  const slots=due(p,workspace.value,date,minute);if(!slots.length)continue;
+  const fresh=await claim(repo,id,date,slots,now);if(!fresh.length)continue;
+  // Claim before enqueue: do not automatically retry an ambiguous enqueue (avoid duplicate mail).
+  await mailer.send({kind:'reminder',email:user.value.email,expiresAt:now+10*60000,messageId:id+'-'+date+'-'+fresh.join('-')});queued++;
+ }catch{failed++}}
+ for(let i=0;i<3;i++){const h=await repo.get(HEART);if(h?.value?.at>now||await repo.cas(HEART,h?.version||0,{at:now,queued,failed},null))break}
+ return {queued,failed}
+}
+function isTimer(e){return e&&Object.keys(e).length===1&&Array.isArray(e.messages)&&e.messages.length===1&&e.messages[0]?.event_metadata?.event_type==='yandex.cloud.events.serverless.triggers.TimerMessage'&&e.messages[0].event_metadata.folder_id==='b1gg0r73rbon92200col'&&e.messages[0]?.details?.payload==='slimsprint-stage-reminders-v1'}
+module.exports={REG,HEART,empty,validPrefs,read,save,local,due,tick,isTimer};

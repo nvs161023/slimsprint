@@ -3,5 +3,5 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 output=${1:?Specify the output directory outside the repository}
 mkdir -p "$output"
-for f in core.js index.js ydb.js mail-worker.js catalog.json package.json; do cp "$root/backend/account/auth/$f" "$output/"; done
+for f in core.js index.js ydb.js mail-worker.js notifications.js catalog.json package.json; do cp "$root/backend/account/auth/$f" "$output/"; done
 cp "$root/backend/smart-cooking/core.js" "$output/smart-cooking-core.js"

@@ -53,6 +53,8 @@
   }
   root.SlimSprintWorkspace=Object.freeze({
     storage,dirty,
+    notificationInfo:initial.notifications?structuredClone(initial.notifications):null,
+    saveNotifications:preferences=>bridge.saveNotifications(preferences),
     start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;},
     push:flush,
     async pull(){clearTimer();pulling=true;const version=mutations;try{

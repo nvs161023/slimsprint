@@ -51,3 +51,17 @@ test('optional reminder preferences validate strictly, persist per account and s
  assert.equal((await f.call('PUT','/workspace',{account:id,revision:2,workspace:{...workspace(),reminders:off}},a.cookie,id)).statusCode,200);
  assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,off);
 });
+
+test('email preferences are separate and only enabled after active timer; account binding and revision enforced',async()=>{
+ const N=require('./notifications'),f=fixture(),a=await f.register('notify@example.test'),b=await f.register('notify-other@example.test'),id=a.data.account.id,idB=b.data.account.id,prefs={...N.empty(),enabled:true,meal:true};
+ const save=(value,account=id,cookie=a.cookie,header=id)=>f.call('PUT','/workspace',{account,notifications:value},cookie,header);
+ assert.equal((await save(prefs)).statusCode,503);
+ await f.repo.cas(N.HEART,0,{at:1700000000000},null);
+ assert.equal((await save({...prefs,zone:'bad-zone'})).statusCode,400);
+ assert.equal((await save(prefs,idB)).statusCode,400);
+ const saved=await save(prefs);assert.equal(saved.statusCode,200);assert.equal(saved.data.preferences.revision,1);assert.equal(saved.data.preferences.enabled,true);
+ assert.equal((await save(prefs)).statusCode,409);
+ const aStatus=(await f.call('GET','/workspace',null,a.cookie,id)).data.notifications,bStatus=(await f.call('GET','/workspace',null,b.cookie,idB)).data.notifications;
+ assert.equal(aStatus.available,true);assert.equal(aStatus.preferences.enabled,true);assert.equal(bStatus.preferences.enabled,false);assert.equal('userKey' in aStatus.preferences,false);
+ f.advance(16*60000);assert.equal((await save({...prefs,revision:1,enabled:false})).statusCode,200);
+});

@@ -36,6 +36,7 @@
    return Object.freeze({initial:structuredClone(initial),
     async pull(){bound(id,generation,f);try{const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);bound(id,generation,f);return r;}catch(e){return snapshotError(e)}},
     async save(workspace,revision){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,workspace,revision},id);bound(id,generation,f);if(r.account!==id||r.revision!==revision+1)throw error(messages.account_changed,'account_changed');return r;}catch(e){return snapshotError(e)}},
+    async saveNotifications(notifications){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,notifications},id);bound(id,generation,f);if(r.account!==id||r.preferences?.revision!==notifications.revision+1)throw error(messages.account_changed,'account_changed');return r.preferences;}catch(e){return snapshotError(e)}},
     replace(result){bound(id,generation,f);initial=structuredClone(checkWorkspace(result,id));frame.contentWindow.location.reload();}
    });
   }

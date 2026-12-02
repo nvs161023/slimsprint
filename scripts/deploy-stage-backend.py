@@ -18,7 +18,7 @@ API = "https://api-stage.slimsprint.ru/session"
 FOLDER = "b1gg0r73rbon92200col"
 TARGETS = {"index.handler": "ajes9rkb7dp11ov2r71r",
            "mail-worker.handler": "ajev4503vmn76uhpp84s"}
-FILES = {"core.js", "index.js", "ydb.js", "mail-worker.js", "catalog.json",
+FILES = {"core.js", "index.js", "ydb.js", "mail-worker.js", "notifications.js", "catalog.json",
          "package.json", "smart-cooking-core.js"}
 CONFIG = ("runtime", "entrypoint", "resources", "executionTimeout",
           "serviceAccountId", "environment", "namedServiceAccounts",

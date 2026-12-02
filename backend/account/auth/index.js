@@ -1,9 +1,10 @@
 'use strict';
-const {createHandler}=require('./core');
+const {createHandler,emailOf}=require('./core');
+const notifications=require('./notifications');
 const {createRepository}=require('./ydb');
 // The deployment bundle copies the existing validator; development uses its source unchanged.
 function diaryValidator(){try{return require('./smart-cooking-core').validState;}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;return require('../../smart-cooking/core').validState;}}
-let handler;
+let handler, scheduler;
 exports.handler=async event=>{
  try{
   if(!handler){
@@ -15,8 +16,11 @@ exports.handler=async event=>{
    const queue=new SQSClient({region:'ru-central1',endpoint:queueEndpoint.href});
    const mailer={send:message=>queue.send(new SendMessageCommand({QueueUrl:queueUrl.href,MessageBody:JSON.stringify(message)}))};
    const client=new DynamoDBClient({region:'ru-central1',endpoint:endpoint.href});
-   handler=createHandler({repo:createRepository({client,table:YDB_ACCOUNT_TABLE,GetItemCommand,PutItemCommand}),mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',onMailError:()=>console.error('Account mail enqueue failed')});
+   const repo=createRepository({client,table:YDB_ACCOUNT_TABLE,GetItemCommand,PutItemCommand});
+   scheduler=ACCOUNT_DEMO==='1'&&ACCOUNT_ORIGIN==='https://stage.slimsprint.ru'?()=>notifications.tick({repo,mailer,demo:true,emailOf}):null;
+   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',onMailError:()=>console.error('Account mail enqueue failed')});
   }
+  if(notifications.isTimer(event)&&scheduler)return scheduler();
   return handler(event);
  }catch{return {statusCode:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify({error:'not_configured'})};}
 };

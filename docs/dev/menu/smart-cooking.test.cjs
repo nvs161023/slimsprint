@@ -124,3 +124,35 @@ test('replacement regression: six meals, dairy excluded, 30 minutes and batch co
  }}
  assert.ok(fallback>0,'Reproduced original empty-list conditions');
 });
+
+test('all 596 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
+ const R=require('./recipe-instructions'),unique=new Set(),families=new Set();
+ for(const r of DATA.recipes){
+  for(const scale of [.4,1,2.4]){
+   const guide=R.instructions(r,scale),text=guide.steps.map(s=>s.title+' '+s.text).join(' ');
+   assert.ok(guide.steps.length>=3&&guide.steps.length<=9,r.n);
+   assert.ok(guide.steps.every(s=>s.title.length>3&&s.text.length>15),r.n);
+   assert.doesNotMatch(text,/undefined|NaN|\bnull\b|\[object Object\]/);
+   assert.match(text,/\d+(?:[–-]\d+)?\s+минут/,r.n);
+   assert.ok(guide.note.length>30);
+   if(guide.family!=='cold')assert.match(text,/огн|°C|нагрев|кипен/i,r.n);
+   else assert.match(guide.note,/Нагрев не требуется/);
+   const ids=r.ingredients.map(([id])=>id);
+   if(ids.some(id=>[171077,171098].includes(id)))assert.match(text,/74 °C/,r.n);
+   if(ids.some(id=>[171955,173717,173725,175167,175179,171767].includes(id)))assert.match(text,/63 °C/,r.n);
+   if(ids.includes(171287))assert.match(text,/71 °C/,r.n);
+   if(ids.includes(173756)){assert.match(text,/8–12 часов/);assert.match(text,/60–90 минут/);}
+   if(scale===1){unique.add(JSON.stringify(guide));families.add(guide.family)}
+  }
+ }
+ assert.equal(unique.size,596);assert.equal(families.size,10);
+ const oatmeal=DATA.recipes.find(r=>r.id===1);
+ assert.match(R.instructions(oatmeal,1).steps[0].text,/110 мл воды/);
+ assert.match(R.instructions(oatmeal,2).steps[0].text,/230 мл воды/);
+ const broccoli=DATA.recipes.find(r=>r.id===15);
+ assert.match(R.instructions(broccoli).steps.map(s=>s.text).join(' '),/брокколи.*5–7 минут/);
+ const puree=DATA.recipes.find(r=>r.id===595);
+ assert.match(R.instructions(puree).steps.map(s=>s.text).join(' '),/погружным блендером/);
+ assert.match(html,/renderRecipeSteps\(m\.recipe,m\.scale\)/);
+ assert.match(html,/renderRecipeSteps\(g\.recipe,g\.totalScale\)/);
+});

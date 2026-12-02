@@ -11,11 +11,11 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   assert.equal(await page.locator('#days section').count(),1);assert.equal(await page.locator('#menuSettings').evaluate(x=>x.open),false);assert.equal(await page.locator('#menuDayPicker button').count(),7);assert.equal(await page.locator('#k').getAttribute('min'),'1500');
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('slimsprint-dev-diary-v1')));
   // Positive replacement: only the chosen slot changes, and its displayed calories remain constant.
-  const breakfast=page.locator('#days section').first().locator('article').first();const previous=(await read()).plans[0].days[0][0];
+  const breakfast=page.locator('#days section').first().locator('article').first();await breakfast.locator('details > summary').click();assert.ok(await breakfast.locator('.recipe-step:visible').count()>=3);assert.ok(await breakfast.locator('.recipe-guide-note').isVisible());const previous=(await read()).plans[0].days[0][0];
   const calories=await breakfast.locator('.meal-metric strong').first().textContent();await breakfast.getByRole('button',{name:'Заменить блюдо',exact:true}).click();
   const options=breakfast.locator('[data-alternatives] button');assert.ok(await options.count()>=2);await options.first().click();
   const replacement=(await read()).plans[0].days[0][0];assert.notEqual(replacement.id,previous.id);assert.equal(await breakfast.locator('.meal-metric strong').first().textContent(),calories);
-  await tab('Покупки');await page.locator('#stockCookingTab').click();const batch=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();await batch.locator(':scope > summary').click();const group=await batch.getAttribute('data-group');const parts=JSON.parse(group);
+  await tab('Покупки');await page.locator('#stockCookingTab').click();const batch=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();await batch.locator(':scope > summary').click();assert.ok(await batch.locator('.recipe-step:visible').count()>=3);assert.ok(await batch.locator('.recipe-guide-note').isVisible());const group=await batch.getAttribute('data-group');const parts=JSON.parse(group);
   await batch.getByRole('checkbox',{name:/Приготовлено/}).check();assert.ok((await read()).prepared[group]);
   assert.match(await batch.innerText(),/Предел хранения в холодильнике/);
   await batch.getByRole('button',{name:'Списать одну порцию',exact:true}).click();assert.equal((await read()).prepared[group].discarded,1);

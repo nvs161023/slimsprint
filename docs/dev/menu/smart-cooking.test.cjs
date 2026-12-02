@@ -37,7 +37,7 @@ test('persistence rollback, migration, and reload',()=>{
  SC.transact(s,()=>SC.setPrepared(s,0,g,days,true),()=>true);assert.equal(SC.balance(SC.normalizeState(JSON.parse(JSON.stringify(s))),0,days,groups)[1].used,300);
 });
 test('verified storage and generator groups respect span, course and free slots',()=>{
- const reviewed=DATA.recipes.filter(r=>batchLimit(r)>1);assert.equal(reviewed.length,130);
+ const reviewed=DATA.recipes.filter(r=>batchLimit(r)>1);assert.equal(reviewed.length,150);
  for(const c of ['1','2','3','mixed']){
   const d=plan(2000,3,[],[],0,6,2,[],'mixed','second',999,'normal',{},c);const gs=cookingGroups(d,c);
   for(const g of gs){assert.ok(g.count<=batchLimit(g.recipe));assert.ok(g.count<=(c==='mixed'?(g.slot===1?2:1):g.slot===1||g.slot===2?+c:1));assert.ok(g.end<7)}
@@ -140,11 +140,11 @@ test('shopping categories cover the actual catalog and rounded purchase is separ
 });
 test('replacement regression: all meal modes, exclusions, 30 minutes, batch cooking and safe fallback',()=>{
  const settings={blocked:[170886,172217],pref:'',maxCook:30,budget:'normal'};
- let fallback=0,noAlternative=0;
+ let fallback=0,noAlternative=0,total=0;
  for(const meals of [3,4,5,6])for(const c of ['1','2','3','mixed']){
   const d=plan(1890,meals,settings.blocked,[],0,6,2,[],'soup','second',30,'normal',{},c);
   for(const g of cookingGroups(d,c)){
-   const {ranked,poolCount}=replacementChoices(d,g,settings);
+   total++;const {ranked,poolCount}=replacementChoices(d,g,settings);
    if(!ranked.length){noAlternative++;assert.match(html,/Нет другого блюда с этой порцией, временем готовки, категорией и исключениями/);continue}
    const sourceFamily=replacementProfile(g.recipe).family,shown=ranked.slice(0,3),shownFamilies=shown.map(item=>replacementProfile(item.x.recipe).family);assert.equal(new Set(shownFamilies).size,shownFamilies.length,'Top alternatives must be different dish families');
    assert.ok(shown.every(item=>replacementProfile(item.x.recipe).family!==sourceFamily),'Do not offer a variant of the original dish family');
@@ -158,9 +158,11 @@ test('replacement regression: all meal modes, exclusions, 30 minutes, batch cook
   }
  }
  assert.ok(fallback>0,'Progressive macro fallback was not exercised');
- assert.ok(noAlternative>0,'No-alternative state was not exercised');
+ assert.equal(noAlternative,0,'Expanded catalog must cover this matrix: '+noAlternative+'/'+total);
+ const d=plan(1890,3,[],[],0,6,2,[],'soup','second',30,'normal',{},'1'),g=cookingGroups(d,'1')[0];
+ assert.equal(replacementChoices(d,g,{...settings,blocked:Object.keys(DATA.foods).map(Number)}).ranked.length,0);
 });
-test('all 596 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
+test('all 638 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
  const R=require('./recipe-instructions'),unique=new Set(),families=new Set();
  for(const r of DATA.recipes){
   for(const scale of [.4,1,2.4]){
@@ -174,13 +176,13 @@ test('all 596 recipes have distinct, ingredient-aware numbered instructions and 
    else assert.match(guide.note,/Нагрев не требуется/);
    const ids=r.ingredients.map(([id])=>id);
    if(ids.some(id=>[171077,171098].includes(id)))assert.match(text,/74 °C/,r.n);
-   if(ids.some(id=>[171955,173717,173725,175167,175179,171767].includes(id)))assert.match(text,/63 °C/,r.n);
+   if(ids.some(id=>[171955,173717,173725,175167,175179,171767].includes(id)))assert.match(text,r.n.includes('бифштексы')?/71 °C/:/63 °C/,r.n);
    if(ids.includes(171287))assert.match(text,/71 °C/,r.n);
    if(ids.includes(173756)){assert.match(text,/8–12 часов/);assert.match(text,/60–90 минут/);}
    if(scale===1){unique.add(JSON.stringify(guide));families.add(guide.family)}
   }
  }
- assert.equal(unique.size,596);assert.equal(families.size,10);
+ assert.equal(unique.size,638);assert.equal(families.size,11);
  const oatmeal=DATA.recipes.find(r=>r.id===1);
  assert.match(R.instructions(oatmeal,1).steps[0].text,/110 мл воды/);
  assert.match(R.instructions(oatmeal,2).steps[0].text,/230 мл воды/);
@@ -190,4 +192,14 @@ test('all 596 recipes have distinct, ingredient-aware numbered instructions and 
  assert.match(R.instructions(puree).steps.map(s=>s.text).join(' '),/погружным блендером/);
  assert.match(html,/renderRecipeSteps\(m\.recipe,m\.scale\)/);
  assert.match(html,/renderRecipeSteps\(g\.recipe,g\.totalScale\)/);
+});
+test('expanded recipe metadata and server IDs are aligned, and new recipes use known products',()=>{
+ const images=require('./recipe-images.json').recipes,server=require('../../../backend/account/auth/catalog.json');
+ assert.equal(images.length,DATA.recipes.length);assert.equal(Object.keys(server).length,DATA.recipes.length);
+ const ids=new Set(),names=new Set();
+ for(const r of DATA.recipes){
+  assert.ok(!ids.has(r.id));ids.add(r.id);assert.ok(!names.has(r.n));names.add(r.n);
+  assert.ok(images.some(i=>i.id===r.id&&i.name===r.n));assert.ok(server[r.id]);near(server[r.id].kcal,nutrition(r).k);
+  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=30);assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
+ }
 });

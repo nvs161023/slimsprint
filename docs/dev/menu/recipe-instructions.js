@@ -124,6 +124,14 @@
     const oil=has(OIL),quick=recipe.min<=40;
     const cookedNote='Время приблизительное: оно зависит от толщины нарезки, плиты, посуды и объёма порций. Для плиты с 9 уровнями нагрева ориентиры: слабый — 2–3, средний — 4–5, средне-сильный — 6–7, сильный — 8–9. Подстраивайтесь под свою плиту: при слабом нагреве жидкость тихо кипит, при среднем масло не дымит. Если продукт ещё не готов, продолжайте нагрев небольшими интервалами и повторяйте проверку.';
     let family, note=cookedNote;
+    // Hand-written recipes retain their individual preparation method. Ingredient weights
+    // are shown separately in the card; instructions use proportions, not fixed grams.
+    if(recipe.guide){
+      family=recipe.guide.family;
+      note=family==='cold'?'Нагрев не требуется. Используйте свежие продукты и подавайте сразу.':cookedNote;
+      if(family!=='cold')note+=' Для короткого режима готовьте независимые компоненты параллельно; для увеличенной порции используйте широкую посуду или готовьте партиями.';
+      return {family,steps:recipe.guide.steps.map(x=>step(x.title,x.text)),note};
+    }
     if(recipe.course==='soup'){
       family='soup';
       a.push(...(recipe.id>=589&&recipe.id<=596?specialSoup(recipe,m):ordinarySoup(m,p,v)));

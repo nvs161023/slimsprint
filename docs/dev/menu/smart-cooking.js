@@ -87,5 +87,25 @@
     const snapshot=JSON.parse(JSON.stringify(state));
     try {const result=change();if(!save())throw Error('Не удалось сохранить изменение.');return result;} catch(e) {for(const k of Object.keys(state)) delete state[k];Object.assign(state,snapshot);throw e;}
   }
-  return {foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+  // Shopping quantities are estimates for convenient retail purchases, not recipe portions.
+  // Amounts in the ledger remain grams of edible product; exact actual purchases can be entered.
+  const shopCategories=[
+    ['vegetables','Овощи, зелень и грибы',[[168409,'Огурцы',100],[168448,'Тыква',500],[168462,'Шпинат',100],[169228,'Баклажаны',100],[169251,'Шампиньоны',250],[169291,'Кабачки',100],[169975,'Капуста белокочанная',500],[170000,'Лук репчатый',100],[170026,'Картофель',500],[170108,'Перец сладкий',100],[170379,'Брокколи',250],[170393,'Морковь',100],[170457,'Помидоры',100]]],
+    ['fruit','Фрукты и ягоды',[[167746,'Лимоны',100],[167755,'Малина',125],[167762,'Клубника',250],[168153,'Киви',100],[169097,'Апельсины',100],[169118,'Груши',100],[169910,'Манго',250],[169928,'Персики',100],[169949,'Сливы',100],[171688,'Яблоки',100],[171697,'Абрикосы',100],[171711,'Голубика',125],[173944,'Бананы',100]]],
+    ['meat','Мясо и птица',[[171077,'Куриная грудка',100],[171098,'Грудка индейки',100],[171767,'Говядина',100]]],
+    ['fish','Рыба и морепродукты',[[171955,'Треска',100],[173717,'Форель',100],[173725,'Минтай',100],[175167,'Лосось',100],[175179,'Креветки',100]]],
+    ['dairy','Молочные продукты и яйца',[[170886,'Йогурт натуральный',150],[171287,'Яйца куриные',50],[172217,'Молоко 3,25%',500]]],
+    ['pantry','Бакалея',[[168927,'Макароны',500],[169702,'Пшено',500],[169756,'Рис',500],[170284,'Перловая крупа',500],[170685,'Гречка',500],[172420,'Чечевица',500],[173756,'Нут',500],[173904,'Овсяные хлопья',500]]],
+    ['other','Масла, орехи и прочее',[[169640,'Мёд',250],[170567,'Миндаль',100],[171413,'Масло оливковое',250]]]
+  ];
+  const shopProducts=new Map(shopCategories.flatMap(([category,title,items],order)=>items.map(([id,name,step])=>[String(id),{category,title,order,name,step}])));
+  function shoppingInfo(id,fallback='Продукт') {return shopProducts.get(String(id))||{category:'uncategorized',title:'Другие продукты',order:shopCategories.length,name:fallback,step:100};}
+  function purchaseSuggestion(id,need) {
+    const exact=num(need),step=shoppingInfo(id).step;
+    if(!exact)return {grams:0,label:'0 г'};
+    const grams=Math.ceil(exact/step)*step;
+    const label=String(id)==='171287'?'≈ '+Math.ceil(grams/50)+' шт.':grams>=1000?(grams/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' кг':grams+' г';
+    return {grams,label};
+  }
+  return {shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
 });

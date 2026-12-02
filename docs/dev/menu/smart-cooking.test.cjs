@@ -7,8 +7,8 @@ const SC=require('./smart-cooking');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
 const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
-vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor}',env);
-const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor}=env.api;
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,target}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,target}=env.api;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
 const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
@@ -93,4 +93,28 @@ test('dairy-free 30-minute soup lunches cover a full program across meal and coo
    history.push(...d.flat().filter(x=>!x.free).map(x=>x.recipe.id));
   }
  }
+});
+
+test('shopping categories cover the actual catalog and rounded purchase is separate from exact recipe balance',()=>{
+ const groups=new Set();for(const id of Object.keys(DATA.foods)){const info=SC.shoppingInfo(id);assert.notEqual(info.category,'uncategorized',id);groups.add(info.category)}
+ assert.equal(groups.size,7);assert.equal(SC.shoppingInfo(170393).category,'vegetables');assert.equal(SC.shoppingInfo(170685).category,'pantry');assert.equal(SC.shoppingInfo(169756).category,'pantry');
+ assert.deepEqual(SC.purchaseSuggestion(168448,112),{grams:500,label:'500 г'});assert.equal(SC.purchaseSuggestion(169756,510).grams,1000);assert.equal(SC.purchaseSuggestion(171287,112).grams,150);assert.equal(SC.purchaseSuggestion(171287,112).label,'≈ 3 шт.');
+ assert.equal(SC.purchaseSuggestion(168448,0).grams,0);
+ const state=SC.normalizeState({}),pumpkin={recipe:{id:123,ingredients:[[168448,112]]},scale:1},week=[[pumpkin]],gs=cookingGroups(week,'1');
+ const before=SC.balance(state,0,week,gs)[168448];assert.equal(before.planned,112);assert.equal(before.toBuy,112);
+ SC.registerPurchase(state,0,168448,SC.purchaseSuggestion(168448,before.toBuy).grams);
+ assert.equal(SC.balance(state,0,week,gs)[168448].purchased,500);SC.setPrepared(state,0,gs[0],week,true);
+ const after=SC.balance(state,0,week,gs)[168448];assert.equal(after.used,112);assert.equal(after.remaining,388);assert.equal(after.toBuy,0);assert.equal(after.planned,112);
+});
+test('replacement regression: six meals, dairy excluded, 30 minutes and batch cooking',()=>{
+ const settings={blocked:[170886,172217],pref:'',maxCook:30,budget:'normal'};
+ let fallback=0;for(const c of ['1','3']){const d=plan(1890,6,settings.blocked,[],0,6,2,[],'soup','second',30,'normal',{},c);for(const g of cookingGroups(d,c)){
+  const {ranked}=replacementChoices(d,g,settings);assert.ok(ranked.length,'No suitable alternative for '+g.recipe.n);
+  if(!ranked[0].strict||ranked[0].repeated)fallback++;
+  for(const {x,strict} of ranked.slice(0,3)){
+   assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);
+   for(let z=g.start;z<=g.end;z++){const before=sumMeals(d[z]),after=sumMeals(d[z].map((y,j)=>j===g.slot?x:y)),t=target(before.k);near(before.k,after.k);for(const key of ['p','f','c'])assert.ok(Math.abs(after[key]-t[key])<=Math.max(t[key]*(strict?.20:.25),Math.abs(before[key]-t[key])+(strict?0:t[key]*.05))+1e-8)}
+  }
+ }}
+ assert.ok(fallback>0,'Reproduced original empty-list conditions');
 });

@@ -193,3 +193,11 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 #days section[data-day]{margin-top:10px}
 #days section[data-day]>h2{font-size:20px;line-height:1.2;margin:0 0 12px}
 @media(max-width:350px){.week-day-picker{gap:3px}.week-day-picker button{border-radius:8px}.week-day-name{font-size:10px}.week-menu-heading h2{font-size:20px}}
+
+/* Shopping categories are independent of exact recipe and inventory grams. */
+.stock-section #shopping>.stock-category{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;padding:10px 0 7px;margin:14px 0 4px;border:0;border-bottom:1px solid #dce5d8;color:#315d45;background:transparent}
+.stock-category strong{font-size:15px;line-height:1.35}
+.stock-category small{font-size:11px;white-space:nowrap;color:#617365}
+.stock-buy-amount{font-weight:750;color:#246344;font-size:15px;line-height:1.3}
+.stock-accounted .stock-name{color:#607365}
+.stock-accounted .stock-card-summary{background:#f8faf6}

@@ -95,17 +95,20 @@ def guard(function, version, target):
 
 def discover(manifest, token):
     candidates = []
+    visible_count = 0
     if any(not t["id"] for t in manifest["functions"]):
         next_page = ""
         while True:
             result = query("/functions", token, folderId=FOLDER, pageSize=100,
                            pageToken=next_page)
+            visible_count += len(result.get("functions", []))
             candidates.extend(f for f in result.get("functions", [])
                               if f.get("name", "").startswith("slimsprint-")
                               and f["name"].endswith("-stage"))
             next_page = result.get("nextPageToken")
             if not next_page:
                 break
+        print(f"Visible functions: {visible_count}; stage-name candidates: {len(candidates)}", flush=True)
     pairs = []
     for target in manifest["functions"]:
         options = [request(BASE + "/functions/" + target["id"], token,
@@ -113,10 +116,13 @@ def discover(manifest, token):
         matches = []
         for f in options:
             v = latest(f["id"], token)
-            if v.get("entrypoint") == target["entrypoint"] and v.get("serviceAccountId") == target["serviceAccountId"]:
+            entry_match = v.get("entrypoint") == target["entrypoint"]
+            account_match = v.get("serviceAccountId") == target["serviceAccountId"]
+            print(f"Candidate {f['name']}: target {target['entrypoint']}; entrypoint match={entry_match}; runtime account match={account_match}", flush=True)
+            if entry_match and account_match:
                 guard(f, v, target)
                 matches.append((f, v, target))
-        require(len(matches) == 1, "Expected exactly one matching stage function")
+        require(len(matches) == 1, f"Expected exactly one matching stage function for {target['entrypoint']}; found {len(matches)}")
         pairs.append(matches[0])
     require(len({f["id"] for f, _, _ in pairs}) == 2, "Duplicate function")
     return pairs

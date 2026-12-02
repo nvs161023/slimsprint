@@ -6,7 +6,7 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
  try {
   await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',()=>reject(Error('server stopped')))});
   browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:8089/dev/menu/');const tab=name=>page.getByRole('button',{name,exact:true}).first().click();
+  await page.goto('http://127.0.0.1:8089/dev/menu/');const confirmHealth=async()=>{await page.locator('#demoHealthGate').waitFor();assert.equal(await page.locator('#demoHealthContinue').isEnabled(),false);assert.equal(await page.locator('main').isVisible(),false);assert.equal(await page.locator('.ss-nav').isVisible(),false);await page.locator('#demoHealthAck').check();await page.locator('#demoHealthContinue').click();assert.ok(await page.locator('main').isVisible());};await confirmHealth();const tab=name=>page.getByRole('button',{name,exact:true}).first().click();
   await tab('Моё меню');await page.locator('#cooking').selectOption('3');await page.locator('#generate').click();await page.locator('#days section').first().waitFor();
   assert.equal(await page.locator('#days section').count(),7);assert.equal(await page.locator('#k').getAttribute('min'),'1500');
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('slimsprint-dev-diary-v1')));
@@ -22,7 +22,7 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   await batch.getByRole('button',{name:'Отменить списание одной порции',exact:true}).click();assert.equal((await read()).prepared[group].discarded,0);
   const food=page.locator('#shopping li').filter({has:page.getByRole('checkbox',{name:/Куплено недостающее количество/})}).first();const foodId=await food.getAttribute('data-food');const opening=food.locator('input[type=number]').first();await opening.fill('25');await opening.press('Tab');assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);
   const missing=food.getByRole('checkbox',{name:/Куплено недостающее количество/});if(await missing.isEnabled()){await missing.check();assert.equal((await read()).purchases[JSON.stringify([0,foodId])].length,1);await food.getByRole('button',{name:'Отменить последнюю покупку'}).click();assert.equal((await read()).purchases[JSON.stringify([0,foodId])],undefined)}
-  await page.reload();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal((await read()).plans[0].days[0][0].id,replacement.id);
+  await page.reload();await confirmHealth();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal((await read()).plans[0].days[0][0].id,replacement.id);
   await tab('Моё меню');await page.locator('#week').selectOption('1');await page.locator('#generate').click();assert.equal((await read()).pantry[JSON.stringify([1,foodId])],undefined);
   await page.locator('#week').selectOption('0');await page.locator('#generate').click();assert.match(await page.locator('#error').textContent(),/уже содержит/);
   const meal=page.locator('#days section').nth(parts[1]).locator('article').nth(parts[3]);await meal.getByRole('button',{name:/Заменить/}).click();assert.match(await page.locator('#error').textContent(),/Нельзя заменить/);

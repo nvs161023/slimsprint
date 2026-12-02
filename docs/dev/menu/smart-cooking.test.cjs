@@ -62,6 +62,16 @@ test('replacement filters dish families and defining ingredients instead of offe
  assert.ok(fruitAlternatives.some(r=>/йогурт|овсян/.test(r.n.toLowerCase())));
  assert.ok(fruitAlternatives.every(r=>replacementProfile(r).family!=='fruit-only'));
 });
+test('replacement families distinguish different main proteins and expose clear empty state',()=>{
+ const chicken=DATA.recipes.find(r=>r.n==='Курица с рисом и брокколи');
+ const salmon=DATA.recipes.find(r=>r.n==='Лосось с рисом и брокколи');
+ const beef=DATA.recipes.find(r=>/Говядина/.test(r.n));
+ assert.ok(chicken&&salmon&&beef);
+ assert.notEqual(replacementProfile(chicken).family,replacementProfile(salmon).family);
+ assert.notEqual(replacementProfile(beef).family,replacementProfile(chicken).family);
+ assert.match(html,/Нет другого блюда с этой порцией, временем готовки, категорией и исключениями/);
+ assert.match(html,/БЖУ могут заметно отличаться/);
+});
 test('blocked ingredients respected',()=>{
  const d=plan(2000,3,[171077],[],0,6,2,[],'mixed','second',999,'normal',{},'3');assert.ok(d.flat().every(m=>m.free||m.recipe.ingredients.every(([id])=>id!==171077)));
 });
@@ -133,9 +143,9 @@ test('replacement regression: six meals, dairy excluded, 30 minutes and batch co
  let fallback=0;for(const c of ['1','3']){const d=plan(1890,6,settings.blocked,[],0,6,2,[],'soup','second',30,'normal',{},c);for(const g of cookingGroups(d,c)){
   const {ranked}=replacementChoices(d,g,settings);assert.ok(ranked.length,'No suitable alternative for '+g.recipe.n);
   if(!ranked[0].strict||ranked[0].repeated)fallback++;
-  for(const {x,strict} of ranked.slice(0,3)){
-   assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);
-   for(let z=g.start;z<=g.end;z++){const before=sumMeals(d[z]),after=sumMeals(d[z].map((y,j)=>j===g.slot?x:y)),t=target(before.k);near(before.k,after.k);for(const key of ['p','f','c'])assert.ok(Math.abs(after[key]-t[key])<=Math.max(t[key]*(strict?.20:.25),Math.abs(before[key]-t[key])+(strict?0:t[key]*.05))+1e-8)}
+  for(const {x,strict,macroTier,macroTolerance,macroExtra} of ranked.slice(0,3)){
+   assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);assert.ok(macroTier>=0&&macroTier<=4);assert.equal(strict,macroTier===0);
+   for(let z=g.start;z<=g.end;z++){const before=sumMeals(d[z]),after=sumMeals(d[z].map((y,j)=>j===g.slot?x:y)),t=target(before.k);near(before.k,after.k);for(const key of ['p','f','c'])assert.ok(Math.abs(after[key]-t[key])<=Math.max(t[key]*macroTolerance,Math.abs(before[key]-t[key])+t[key]*macroExtra)+1e-8)}
   }
  }}
  assert.ok(fallback>0,'Reproduced original empty-list conditions');

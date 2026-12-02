@@ -28,7 +28,7 @@ jobs:
             https://api-stage.slimsprint.ru/session)
           echo "Stage session HTTP $status"
           if [[ "$status" == 401 ]]; then
-            jq -c '{diagnosticsPresent:has("scheduler"),active:(.scheduler.active==true),healthy:(.scheduler.healthy==true),lastTick:(.scheduler.lastTick // null)}' "$out"
+            jq -c '{diagnosticsPresent:has("scheduler"),active:(.scheduler.active==true),healthy:(.scheduler.healthy==true),lastTick:(.scheduler.lastTick // null),storageReadable:.scheduler.storageReadable,observation:(.scheduler.observation // null)}' "$out"
           fi
           jwt=$(curl --fail --silent --show-error \
             -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \

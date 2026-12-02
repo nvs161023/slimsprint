@@ -87,7 +87,7 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
    const context=await authenticate(h);if(!context){
     // Stage-only operational heartbeat. No identifiers, settings, counts or diary data.
     if(demo&&notificationsEnabled&&origin==='https://stage.slimsprint.ru'&&method==='GET'&&path==='/session'&&h.origin===origin&&h['x-ss-diagnostics']==='reminder-heartbeat'){
-     let scheduler={active:false,lastTick:null,healthy:false};try{scheduler=await notifications.health(repo,now());}catch{}
+     let scheduler={active:false,lastTick:null,healthy:false,storageReadable:false,observation:null};try{scheduler=await notifications.health(repo,now());}catch{}
      return reply(401,{error:'auth',scheduler});
     }
     return reply(401,{error:'auth'});

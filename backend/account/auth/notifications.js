@@ -1,12 +1,13 @@
 'use strict';
-const REG='notifications:subscriptions:v1', HEART='notifications:heartbeat:v1', DAY=86400000;
+const REG='notifications:subscriptions:v1', HEART='notifications:heartbeat:v1', OBS='notifications:timer-observation:v1', DAY=86400000;
+const TRIGGER_ID='a1smq5stf5472u0fntr5';
 const idOk=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const timeOk=x=>typeof x==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(x);
 const empty=()=>({revision:0,enabled:false,zone:'Europe/Moscow',meal:false,times:['08:00','13:00','19:00','11:00','16:00','21:00'],weekly:false,weeklyTime:'19:00'});
 function zoneOk(zone){if(typeof zone!=='string'||zone.length>80||!(/^(?:[A-Za-z0-9_+-]+\/)+[A-Za-z0-9_+-]+$|^UTC$/).test(zone))return false;try{new Intl.DateTimeFormat('en',{timeZone:zone});return true}catch{return false}}
 function validPrefs(p){return p&&typeof p==='object'&&Object.keys(p).length===7&&Number.isSafeInteger(p.revision)&&p.revision>=0&&p.revision<Number.MAX_SAFE_INTEGER&&typeof p.enabled==='boolean'&&typeof p.meal==='boolean'&&typeof p.weekly==='boolean'&&zoneOk(p.zone)&&Array.isArray(p.times)&&p.times.length===6&&p.times.every(timeOk)&&timeOk(p.weeklyTime)&&(!p.enabled||p.meal||p.weekly)}
 function publicPrefs(entry){return entry?Object.fromEntries(Object.keys(empty()).map(k=>[k,entry[k]])):empty()}
-async function health(repo,now){const h=await repo.get(HEART),at=h?.value?.at;const valid=Number.isSafeInteger(at)&&at>=0&&at<=now,active=valid&&now-at<15*60000;return {active,lastTick:valid?new Date(at).toISOString():null,healthy:active&&h.value.failed===0}}
+async function health(repo,now){const [h,o]=await Promise.all([repo.get(HEART),repo.get(OBS)]),at=h?.value?.at;const valid=Number.isSafeInteger(at)&&at>=0&&at<=now,active=valid&&now-at<15*60000;return {active,lastTick:valid?new Date(at).toISOString():null,healthy:active&&h.value.failed===0,storageReadable:true,observation:o?.value||null}}
 async function read(repo,id,now){const [registry,heartbeat]=await Promise.all([repo.get(REG),repo.get(HEART)]);return {preferences:publicPrefs(registry?.value[id]),available:Number.isFinite(heartbeat?.value?.at)&&heartbeat.value.at<=now&&now-heartbeat.value.at<15*60000}}
 async function save(repo,id,userKey,p,now){if(!idOk(id)||!/^user:[0-9a-f]{64}$/.test(userKey)||!validPrefs(p))return {error:'schema'};
  for(let i=0;i<6;i++){const row=await repo.get(REG),entries=row?.value||{},old=entries[id];if((old?.revision||0)!==p.revision)return {error:'conflict'};
@@ -32,5 +33,27 @@ async function tick({repo,mailer,now=Date.now(),demo=false,emailOf}){if(!demo)th
  for(let i=0;i<3;i++){const h=await repo.get(HEART);if(h?.value?.at>now||await repo.cas(HEART,h?.version||0,{at:now,queued,failed},null))break}
  return {queued,failed}
 }
-function isTimer(e){return e&&Object.keys(e).length===1&&Array.isArray(e.messages)&&e.messages.length===1&&e.messages[0]?.event_metadata?.event_type==='yandex.cloud.events.serverless.triggers.TimerMessage'&&e.messages[0].event_metadata.folder_id==='b1gg0r73rbon92200col'&&e.messages[0]?.details?.payload==='slimsprint-stage-reminders-v1'}
-module.exports={REG,HEART,health,empty,validPrefs,read,save,local,due,tick,isTimer};
+// Only a direct stage trigger envelope may run the scheduler; HTTP bodies are never unwrapped.
+function isHttp(e){return !!e&&typeof e==='object'&&['httpMethod','requestContext','headers','multiValueHeaders','body','path','url','queryStringParameters','multiValueQueryStringParameters','isBase64Encoded','method','rawPath','rawQueryString'].some(k=>Object.hasOwn(e,k))}
+function inspectTimer(e){
+ const m=Array.isArray(e?.messages)?e.messages[0]:undefined;
+ const shape=e===null?'null':Array.isArray(e)?'array':typeof e;
+ const eventTypeMatches=m?.event_metadata?.event_type==='yandex.cloud.events.serverless.triggers.TimerMessage';
+ const folderMatches=m?.event_metadata?.folder_id==='b1gg0r73rbon92200col';
+ const payloadMatches=m?.details?.payload==='slimsprint-stage-reminders-v1';
+ const triggerMatches=m?.details?.trigger_id===TRIGGER_ID;
+ const single=Array.isArray(e?.messages)&&e.messages.length===1;
+ return {shape,single,eventTypeMatches,folderMatches,payloadMatches,triggerMatches,matched:shape==='object'&&!isHttp(e)&&single&&eventTypeMatches&&folderMatches&&payloadMatches&&triggerMatches};
+}
+function isTimer(e){return inspectTimer(e).matched}
+async function observe(repo,summary,outcome,now=Date.now()){
+ try{for(let i=0;i<3;i++){const old=await repo.get(OBS);if(old?.value?.at>now||await repo.cas(OBS,old?.version||0,{at:now,...summary,outcome},null))return}}catch{console.error('Stage timer observation storage unavailable')}
+}
+async function runTimer({repo,event,tick}){
+ const summary=inspectTimer(event);
+ if(!summary.matched){await observe(repo,summary,'rejected');return false}
+ await observe(repo,summary,'received');
+ try{const result=await tick();await observe(repo,summary,'completed');return result}
+ catch(error){await observe(repo,summary,'failed');console.error('Stage reminder scheduler failed');throw error}
+}
+module.exports={REG,HEART,OBS,TRIGGER_ID,health,empty,validPrefs,read,save,local,due,tick,isTimer,isHttp,inspectTimer,runTimer};

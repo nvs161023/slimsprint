@@ -69,9 +69,9 @@ test('email preferences are separate and only enabled after active timer; accoun
 test('stage diagnostics report only timer liveness without weakening authentication',async()=>{
  const f=fixture(),N=require('./notifications'),hdr={'X-SS-Diagnostics':'reminder-heartbeat'};
  const result=await f.call('GET','/session',null,null,null,hdr);
- assert.equal(result.statusCode,401);assert.deepEqual(result.data,{error:'auth',scheduler:{active:false,lastTick:null,healthy:false}});
+ assert.equal(result.statusCode,401);assert.deepEqual(result.data,{error:'auth',scheduler:{active:false,lastTick:null,healthy:false,storageReadable:true,observation:null}});
  await f.repo.cas(N.HEART,0,{at:1700000000000,failed:0,queued:3},null);
- const active=await f.call('GET','/session',null,null,null,hdr);assert.equal(active.statusCode,401);assert.deepEqual(active.data.scheduler,{active:true,lastTick:new Date(1700000000000).toISOString(),healthy:true});
+ const active=await f.call('GET','/session',null,null,null,hdr);assert.equal(active.statusCode,401);assert.deepEqual(active.data.scheduler,{active:true,lastTick:new Date(1700000000000).toISOString(),healthy:true,storageReadable:true,observation:null});
  assert.deepEqual((await f.call('GET','/session')).data,{error:'auth'});
  assert.equal((await f.call('GET','/workspace',null,null,null,hdr)).data.scheduler,undefined);
  assert.equal((await fixture(false).call('GET','/session',null,null,null,hdr)).data.scheduler,undefined);

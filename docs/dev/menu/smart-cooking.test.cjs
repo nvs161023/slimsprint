@@ -162,7 +162,7 @@ test('replacement regression: all meal modes, exclusions, 30 minutes, batch cook
  const d=plan(1890,3,[],[],0,6,2,[],'soup','second',30,'normal',{},'1'),g=cookingGroups(d,'1')[0];
  assert.equal(replacementChoices(d,g,{...settings,blocked:Object.keys(DATA.foods).map(Number)}).ranked.length,0);
 });
-test('all 638 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
+test('all 642 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
  const R=require('./recipe-instructions'),unique=new Set(),families=new Set();
  for(const r of DATA.recipes){
   for(const scale of [.4,1,2.4]){
@@ -182,7 +182,7 @@ test('all 638 recipes have distinct, ingredient-aware numbered instructions and 
    if(scale===1){unique.add(JSON.stringify(guide));families.add(guide.family)}
   }
  }
- assert.equal(unique.size,638);assert.equal(families.size,11);
+ assert.equal(unique.size,642);assert.equal(families.size,11);
  const oatmeal=DATA.recipes.find(r=>r.id===1);
  assert.match(R.instructions(oatmeal,1).steps[0].text,/110 мл воды/);
  assert.match(R.instructions(oatmeal,2).steps[0].text,/230 мл воды/);

@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Check GitHub federation and bucket access
         env:
-          SA_ID: ajeltj04ofqvqs26l571
+          SA_ID: ajehdpsemtcgt3f4kukq
         shell: bash
         run: |
           set -euo pipefail
@@ -94,7 +94,7 @@ jobs:
           persist-credentials: false
       - name: Publish only account and menu assets to stage
         env:
-          SA_ID: ajeltj04ofqvqs26l571
+          SA_ID: ajehdpsemtcgt3f4kukq
         shell: bash
         run: |
           set -euo pipefail

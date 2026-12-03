@@ -232,6 +232,22 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
  }
 });
 
+test('verified recipe illustrations are uniquely registered, present and matched to the catalog',()=>{
+ const {createHash}=require('node:crypto'),path=require('node:path');
+ const entries=require('./recipe-images.json').recipes,files=new Set(),digests=new Set();
+ for(const entry of entries){
+  const r=DATA.recipes.find(r=>r.id===entry.id);
+  assert.equal(entry.name,r.n);assert.deepEqual(entry.ingredients,Array.from(r.ingredients,([id,g])=>({name:DATA.foods[id].n,grams:g})),r.n);
+  if(entry.image===null)continue;
+  assert.equal(entry.image,'images/recipe-'+entry.id+'.webp');assert.ok(!files.has(entry.image));
+  files.add(entry.image);const bytes=fs.readFileSync(path.join(__dirname,entry.image));
+  assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+  const hash=createHash('sha256').update(bytes).digest('hex');assert.ok(!digests.has(hash),'Duplicated illustration');digests.add(hash);
+ }
+ assert.ok(files.size>=2);
+ assert.deepEqual(fs.readdirSync(path.join(__dirname,'images')).filter(x=>x.endsWith('.webp')).map(x=>'images/'+x).sort(),[...files].sort());
+});
+
 test('USDA Foundation Foods ingredient expansion contains 20 source-linked complete nutrient records',()=>{
  const ids=[321611,323604,323697,324653,325287,326196,326698,330415,332282,332397,332791,333008,746763,746777,746783,789890,790214,1104812,1104867,1104705];
  assert.equal(Object.keys(DATA.foods).length,250);
@@ -256,4 +272,17 @@ test('358 new recipes have unique ingredient sets, curated guides and category f
   assert.ok(html.includes('value="category:'+r.category+'"'),r.category);
   assert.equal(r.storage.reviewed,false);
  }
+});
+
+// Similar compositions are acceptable only if they have visibly different preparation.
+test('buckwheat bowls with chickpeas use a separate preparation technique and realistic time',()=>{
+ const R=require('./recipe-instructions');const bowls=DATA.recipes.filter(r=>r.n.startsWith('Гречневая тарелка'));
+ assert.equal(bowls.length,9);
+ for(const r of bowls){
+  assert.match(r.n,/хрустящим нутом/);assert.equal(r.min,105);
+  const steps=R.instructions(r).steps;assert.ok(steps.some(s=>s.title==='Подрумяньте нут'&&/8–12 минут/.test(s.text)));
+  assert.match(steps.at(-1).text,/хрустящая корочка/);
+ }
+ const names=new Set(DATA.recipes.map(r=>r.n.trim().toLowerCase()));assert.equal(names.size,1000);
+ const fullSets=new Set(DATA.recipes.map(r=>JSON.stringify([...r.ingredients].sort((a,b)=>a[0]-b[0]))));assert.equal(fullSets.size,1000);
 });

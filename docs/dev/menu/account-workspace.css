@@ -247,3 +247,8 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 @media(max-width:680px){.recipe-library .library-heading{gap:10px}.recipe-library .library-total{padding:10px}.recipe-library .library-total strong{font-size:25px}.recipe-library .library-list{grid-template-columns:1fr}.recipe-library .library-filters{grid-template-columns:1fr 1fr}.recipe-library .library-filters label:first-child{grid-column:1/-1}}
 /* Nine destinations still fit in two rows on mobile. */
 @media(max-width:760px){.account-mode .ss-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.account-mode .ss-nav button{font-size:10px;overflow-wrap:anywhere;min-width:0}}
+
+/* Only display verified dish illustrations; text-only recipes keep their full space. */
+.recipe-library .library-photo{width:100px;height:80px;flex:0 0 100px;object-fit:cover;border-radius:10px;background:#edf3e6;display:block}
+.recipe-library .library-card-head{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){.recipe-library .library-photo{width:72px;height:72px;flex-basis:72px}.recipe-library .library-card-summary{padding:10px;gap:8px}.recipe-library .library-card-time{padding:4px 6px}}

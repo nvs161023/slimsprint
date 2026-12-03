@@ -11,7 +11,7 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   await page.locator('#librarySearch').fill('Фриттата с цветной капустой и фетой');const photoCard=page.locator('#libraryList .library-card[data-recipe-id="989"]');
   await photoCard.locator('.library-photo').waitFor();await page.waitForFunction(()=>{const img=document.querySelector('[data-recipe-id="989"] .library-photo');return img?.complete&&img.naturalWidth>0});
   assert.equal(await photoCard.locator('.library-photo').getAttribute('src'),'images/recipe-989.webp');
-  await photoCard.locator('summary').click();assert.equal(await photoCard.locator('.recipe-step:visible').count(),3);
+  await photoCard.locator('summary').click();await photoCard.locator('.recipe-step:visible').first().waitFor();assert.equal(await photoCard.locator('.recipe-step:visible').count(),3);
   assert.ok(await photoCard.evaluate(el=>el.getBoundingClientRect().right<=window.innerWidth));
   await page.locator('#librarySearch').fill('Говядина с гречкой и перцем');await page.locator('[data-recipe-id="230"] .library-photo').waitFor();
   await page.waitForFunction(()=>{const img=document.querySelector('[data-recipe-id="230"] .library-photo');return img?.complete&&img.naturalWidth>0});

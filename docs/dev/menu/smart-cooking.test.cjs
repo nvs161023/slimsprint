@@ -286,3 +286,11 @@ test('buckwheat bowls with chickpeas use a separate preparation technique and re
  const names=new Set(DATA.recipes.map(r=>r.n.trim().toLowerCase()));assert.equal(names.size,1000);
  const fullSets=new Set(DATA.recipes.map(r=>JSON.stringify([...r.ingredients].sort((a,b)=>a[0]-b[0]))));assert.equal(fullSets.size,1000);
 });
+
+test('all recipes list each ingredient only once and pearl barley timing accounts for regular groats',()=>{
+ const R=require('./recipe-instructions');
+ for(const r of DATA.recipes)assert.equal(new Set(r.ingredients.map(([id])=>id)).size,r.ingredients.length,r.n);
+ const banana=DATA.recipes.find(r=>r.id===510);assert.equal(banana.n,'Банан с лимонным соком');assert.equal(banana.ingredients[0][1],200);assert.doesNotMatch(R.instructions(banana).steps.map(s=>s.text).join(' '),/ягод/);
+ const barley=DATA.recipes.filter(r=>r.ingredients.some(([id])=>id===170284)&&r.id!==592);assert.equal(barley.length,48);
+ for(const r of barley){assert.equal(r.min,70);assert.ok(R.instructions(r).steps.some(s=>/40–60 минут/.test(s.text)),r.n);}
+});

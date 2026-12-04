@@ -145,13 +145,13 @@ jobs:
             esac
             url="$base/${file#docs/}"
             # Skip identical objects to minimize writes and bucket storage use.
-            if curl --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
+            if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
               echo "Unchanged: ${file#docs/}"
               continue
             fi
-            curl --fail --silent --show-error -H "Authorization: Bearer $token" \
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" \
               -H "Content-Type: $type" -H 'Cache-Control: no-cache' --upload-file "$file" "$url" -o /dev/null
-            curl --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
             cmp "$file" "$verify"
             echo "Published and verified: ${file#docs/}"
           done

@@ -43,7 +43,7 @@ jobs:
           JWT="$jwt" python3 -c 'import os,json,base64; p=os.environ["JWT"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub")}))'
           echo 'Exchanging assertion for Yandex IAM token'
           response=$(mktemp)
-          status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+          status=$(curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
             --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
             --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
             --data-urlencode "audience=$SA_ID" \
@@ -61,7 +61,7 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           echo 'Checking read access to stage bucket'
-          curl --fail --silent --show-error -H "Authorization: Bearer $token" -o /dev/null https://storage.yandexcloud.net/stage.slimsprint.ru/account/index.html
+          curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" -o /dev/null https://storage.yandexcloud.net/stage.slimsprint.ru/account/index.html
           echo 'Stage bucket read access confirmed'
   test:
     if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
@@ -108,7 +108,7 @@ jobs:
           JWT="$jwt" python3 -c 'import os,json,base64; p=os.environ["JWT"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub")}))'
           echo 'Exchanging assertion for Yandex IAM token'
           response=$(mktemp)
-          status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+          status=$(curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
             --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
             --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
             --data-urlencode "audience=$SA_ID" \

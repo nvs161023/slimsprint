@@ -84,7 +84,7 @@ jobs:
     needs: [test, authorize]
     if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 60
     permissions:
       contents: read
       id-token: write
@@ -126,9 +126,11 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
-          files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/recipe-images.json docs/dev/menu/index.html docs/account/index.html)
+          files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
           shopt -s nullglob
           files+=(docs/dev/menu/images/recipe-*.webp)
+          # Publish the manifest only after all referenced image files are verified.
+          files+=(docs/dev/menu/recipe-images.json)
           verify=$(mktemp)
           trap 'rm -f "$verify"' EXIT
           for file in "${files[@]}"; do

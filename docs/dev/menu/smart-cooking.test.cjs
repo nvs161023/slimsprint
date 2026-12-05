@@ -404,3 +404,31 @@ test('preference availability counts unique real recipes and respects time and e
  const expected=DATA.recipes.filter(r=>r.min<=30&&r.ingredients.some(([id])=>fish.includes(id))).length;
  assert.equal(preferenceRecipeCount(fish,[],30),expected);assert.equal(preferenceRecipeCount([...fish,...fish],[],30),expected);
 });
+
+test('120 menu scenarios preserve calories, exclusions, preparation time and cooking groups',()=>{
+ const exclusions=[[],[171287,323604,323697,172191],[175167,171955,173725,173717]];
+ for(const k of [1800,2200]) for(const meals of [3,4,5,6]) {
+  for(const [index,blocked] of exclusions.entries()) for(let week=0;week<5;week++){
+   const cooking=['1','2','3','mixed'][(week+index)%4];
+   const cap=[30,45,999][(week+index)%3];
+   const days=plan(k,meals,blocked,[171077],week,6,2,[],'mixed','second',cap,'normal',{},cooking);
+   assert.equal(days.length,week===4?2:7);
+   for(const [day,entries] of days.entries()){
+    assert.equal(entries.length,meals);
+    assert.equal(entries.filter(meal=>meal.free).length,Number(week!==4&&day===6));
+    near(sumMeals(entries).k+entries.reduce((total,meal)=>total+(meal.free?meal.k:0),0),k);
+    for(const [slot,meal] of entries.entries()){
+     if(meal.free)continue;
+     assert.ok(meal.recipe.min<=cap);
+     assert.ok(meal.recipe.ingredients.every(([id])=>!blocked.includes(Number(id))));
+     const course=courseFor(slot,'mixed',week*7+day,'second',cooking);
+     if(course)assert.equal(meal.recipe.course,course);
+    }
+   }
+   for(const group of cookingGroups(days,cooking)){
+    assert.ok(group.count<=batchLimit(group.recipe));
+    if(cooking==='1')assert.equal(group.count,1);
+   }
+  }
+ }
+});

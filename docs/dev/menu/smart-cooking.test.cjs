@@ -7,8 +7,8 @@ const SC=require('./smart-cooking');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
 const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
-vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys}',env);
-const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys}=env.api;
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys,preferenceRecipeCount,diverseRecipePool}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys,preferenceRecipeCount,diverseRecipePool}=env.api;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
 const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
@@ -380,4 +380,27 @@ test('expanded preference choices and manual Russian input map to real catalog i
  const days=plan(2200,3,[],manual,0,6,2,[],'mixed','second',30);
  const used=days.flatMap(row=>row.filter(m=>!m.free)).flatMap(m=>m.recipe.ingredients.map(([id])=>id));
  assert.ok(used.includes(175167));assert.ok(used.includes(170685));assert.ok(used.some(id=>[170379,747447].includes(id)));
+});
+
+test('weekly variety: preferred fish soups never force seven identical fresh lunches',()=>{
+ const groups=new Map(WEEK_PREF_GROUPS),prefs=[...groups.get('Рыба'),...groups.get('Говядина')];
+ for(const energy of [1800,2200,2600])for(const meals of [3,4,5,6]){
+  const days=plan(energy,meals,[],prefs,0,6,2,[],'soup','second',30,'normal',{},'1'),lunches=days.map(row=>row[1].recipe.id);
+  assert.ok(lunches.every((id,i)=>i===0||lunches[i-1]!==id));assert.ok(new Set(lunches).size>=4);
+  const hits=days.flatMap(row=>row.filter(m=>!m.free)).map(m=>m.recipe.id);
+  assert.ok(Math.max(...[...new Set(hits)].map(id=>hits.filter(x=>x===id).length))<=2);
+  assert.ok(days.every(row=>row[1].recipe.course==='soup'));
+  for(const row of days)near(sumMeals(row).k+row.reduce((a,m)=>a+(m.free?m.k:0),0),energy);
+ }
+ const alone=[{recipe:{id:99}}];assert.equal(diverseRecipePool(alone,new Map([[99,4]]),99),alone);
+ const batch=plan(2200,4,[],prefs,0,6,2,[],'mixed','second',30,'normal',{},'3');
+ assert.ok(cookingGroups(batch,'3').some(g=>g.count>1));
+});
+test('preference availability counts unique real recipes and respects time and exclusions',()=>{
+ const groups=new Map(WEEK_PREF_GROUPS),fish=groups.get('Рыба'),unused=groups.get('Утка');
+ assert.equal(preferenceRecipeCount(unused),0);assert.equal(preferenceRecipeCount([174223,174216]),0);
+ assert.ok(preferenceRecipeCount(fish)>0);
+ assert.equal(preferenceRecipeCount(fish,fish,30),0);
+ const expected=DATA.recipes.filter(r=>r.min<=30&&r.ingredients.some(([id])=>fish.includes(id))).length;
+ assert.equal(preferenceRecipeCount(fish,[],30),expected);assert.equal(preferenceRecipeCount([...fish,...fish],[],30),expected);
 });

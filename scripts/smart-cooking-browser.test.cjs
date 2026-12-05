@@ -35,6 +35,11 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   await tab('Моё меню');await page.locator('#week').selectOption('1');
   const pref=page.locator('#weekPreferences'),fish=pref.getByRole('checkbox',{name:'Рыба',exact:true}),beef=pref.getByRole('checkbox',{name:'Говядина',exact:true});
   assert.equal(await page.locator('#pref').inputValue(),'');
+  assert.equal(await pref.getByRole('checkbox',{name:'Утка',exact:true}).isEnabled(),false);
+  assert.match(await pref.getByRole('checkbox',{name:'Утка',exact:true}).getAttribute('aria-description'),/Нет рецептов/);
+  assert.match(await fish.getAttribute('aria-description'),/рецептов/);
+  await page.locator('#prefManual').fill('кальмар');await page.locator('#prefAdd').click();
+  assert.match(await page.locator('#prefManualStatus').textContent(),/Пока нет рецептов/);assert.equal(await page.locator('#pref').inputValue(),'');await page.locator('#prefSkipUnknown').click();
   await fish.check();await beef.check();assert.match(await page.locator('#prefStatus').textContent(),/Говядина.*Рыба|Рыба.*Говядина/);
   assert.ok(await pref.evaluate(el=>el.getBoundingClientRect().right<=window.innerWidth));
   await page.locator('#prefIngredientDetails > summary').click();await page.locator('#prefSearch').fill('Гречневая крупа');

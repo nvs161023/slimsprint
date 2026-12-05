@@ -61,7 +61,7 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           echo 'Checking read access to stage bucket'
-          curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" -o /dev/null https://storage.yandexcloud.net/stage.slimsprint.ru/account/index.html
+          curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o /dev/null https://storage.yandexcloud.net/stage.slimsprint.ru/account/index.html
           echo 'Stage bucket read access confirmed'
   test:
     if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
@@ -145,13 +145,16 @@ jobs:
             esac
             url="$base/${file#docs/}"
             # Skip identical objects to minimize writes and bucket storage use.
-            if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
+            if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
               echo "Unchanged: ${file#docs/}"
               continue
             fi
-            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" \
-              -H "Content-Type: $type" -H 'Cache-Control: no-cache' --upload-file "$file" "$url" -o /dev/null
-            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" \
+              -H "Content-Type: $type" -H 'Cache-Control: no-cache' --upload-file "$file" "$url" -o "$verify" || {
+                python3 -c 'import sys,xml.etree.ElementTree as ET; e=ET.parse(sys.argv[1]).getroot(); print("Stage storage error:",e.findtext("Code"),e.findtext("Message"))' "$verify"
+                exit 1
+              }
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
             cmp "$file" "$verify"
             echo "Published and verified: ${file#docs/}"
           done

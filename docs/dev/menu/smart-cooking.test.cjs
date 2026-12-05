@@ -358,3 +358,11 @@ test('weekly ingredient preferences mix selected groups without enforcing them a
  assert.ok(fallback.flat().filter(m=>!m.free).every(m=>!m.recipe.ingredients.some(([id])=>fish.includes(id))));
  assert.deepEqual(Array.from(preferenceIds('175167,171767,175167,unknown,999999')), [171767,175167]);
 });
+
+test('two individual ingredients from the same group remain separate preferences',()=>{
+ const individual=new Set([175167,171955]),salmon=DATA.recipes.find(r=>r.ingredients.some(([id])=>id===175167)&&!r.ingredients.some(([id])=>id===171955)),cod=DATA.recipes.find(r=>r.ingredients.some(([id])=>id===171955)&&!r.ingredients.some(([id])=>id===175167));
+ assert.deepEqual(Array.from(preferenceKeys(salmon,individual)),['175167']);assert.deepEqual(Array.from(preferenceKeys(cod,individual)),['171955']);
+ const days=plan(2200,3,[],[...individual],0,6,2,[],'mixed','second',30);
+ const used=days.flatMap(row=>row.filter(m=>!m.free)).flatMap(m=>preferenceKeys(m.recipe,individual));
+ assert.ok(used.includes('175167')&&used.includes('171955'));
+});

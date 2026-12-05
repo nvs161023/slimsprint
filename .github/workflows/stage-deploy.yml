@@ -125,32 +125,14 @@ jobs:
           echo "::add-mask::$token"
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
-          bucket_api=https://storage.api.cloud.yandex.net/storage/v1/buckets/stage.slimsprint.ru
-          bucket_get() {
-            curl --retry 4 --connect-timeout 12 -fsS -H "Authorization: Bearer $token" "$bucket_api" | jq -er '.maxSize'
-          }
-          current=$(bucket_get)
-          echo "Stage bucket limit before upload: $current bytes"
-          if (( current > 0 && current < 268435456 )); then
-            curl --retry 4 --connect-timeout 12 --fail-with-body -sS -X PATCH -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data '{"updateMask":"maxSize","maxSize":"268435456"}' "$bucket_api" | jq -c '{id,done,error,message}'
-            for attempt in {1..20}; do
-              current=$(bucket_get)
-              (( current >= 268435456 )) && break
-              sleep 3
-            done
-            [[ "$current" == 268435456 ]]
-          fi
-          echo "Verified stage bucket limit: $current bytes"
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
           files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
-          shopt -s nullglob
-          files+=(docs/dev/menu/images/recipe-*.webp)
-          # Publish the manifest only after all referenced image files are verified.
-          files+=(docs/dev/menu/recipe-images.json)
-          verify=$(mktemp)
-          trap 'rm -f "$verify"' EXIT
-          for file in "${files[@]}"; do
-            test -f "$file" && test ! -L "$file"
+          publish_file() (
+            set -euo pipefail
+            file=$1
+            verify=$(mktemp)
+            trap 'rm -f "$verify"' EXIT
+            test -f "$file" && test ! -L "$file" || exit 1
             case "$file" in
               *.html) type='text/html; charset=utf-8' ;;
               *.css) type='text/css; charset=utf-8' ;;
@@ -163,7 +145,7 @@ jobs:
             # Skip identical objects to minimize writes and bucket storage use.
             if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
               echo "Unchanged: ${file#docs/}"
-              continue
+              exit 0
             fi
             curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" \
               -H "Content-Type: $type" -H 'Cache-Control: no-cache' --upload-file "$file" "$url" -o "$verify" || {
@@ -173,6 +155,13 @@ jobs:
             curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
             cmp "$file" "$verify"
             echo "Published and verified: ${file#docs/}"
+          )
+          for file in "${files[@]}"; do
+            publish_file "$file"
           done
+          export -f publish_file
+          export base token
+          printf '%s\0' docs/dev/menu/images/recipe-*.webp | xargs -0 -P 8 -n 1 bash -c 'publish_file "$1"' _
+          publish_file docs/dev/menu/recipe-images.json
           # Deliberately never overwrite account/config.js or delete objects.
           echo 'Stage account publication verified against bucket contents.' >> "$GITHUB_STEP_SUMMARY"

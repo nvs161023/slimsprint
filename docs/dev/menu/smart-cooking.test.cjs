@@ -7,8 +7,8 @@ const SC=require('./smart-cooking');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
 const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
-vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType}',env);
-const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType}=env.api;
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,preferenceIds,preferenceKeys}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,preferenceIds,preferenceKeys}=env.api;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
 const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
@@ -339,4 +339,22 @@ test('account validation accepts newly eligible breakfasts without accepting rec
  assert.ok(validWorkspace(w,validState));
  const invalid=structuredClone(w),row=invalid.diary.plans[0].days[0];[row[0],row[1]]=[row[1],row[0]];
  assert.equal(validWorkspace(invalid,validState),false);
+});
+
+test('weekly ingredient preferences mix selected groups without enforcing them as exclusions',()=>{
+ const groups=new Map(WEEK_PREF_GROUPS),fish=groups.get('Рыба'),beef=groups.get('Говядина'),prefs=[...fish,...beef],selected=new Set(prefs);
+ for(const energy of [1800,2200,2600])for(const meals of [3,5])for(const cooking of ['1','3']){
+  const days=plan(energy,meals,[],prefs,0,6,2,[],'mixed','second',30,'normal',{},cooking);
+  const hits=days.flatMap(row=>row.slice(1,3)).filter(m=>!m.free).map(m=>preferenceKeys(m.recipe,selected));
+  assert.ok(hits.filter(keys=>keys.includes('Рыба')).length>=2,JSON.stringify(hits));
+  assert.ok(hits.filter(keys=>keys.includes('Говядина')).length>=2,JSON.stringify(hits));
+  assert.ok(hits.filter(keys=>keys.length).length>=8,JSON.stringify(hits));
+  for(const row of days)near(sumMeals(row).k+row.reduce((a,m)=>a+(m.free?m.k:0),0),energy);
+ }
+ const excluded=plan(2200,3,fish,prefs,0,6,2,[],'mixed','second',30);
+ assert.ok(excluded.flat().filter(m=>!m.free).every(m=>!m.recipe.ingredients.some(([id])=>fish.includes(id))));
+ assert.ok(excluded.flat().filter(m=>!m.free).some(m=>m.recipe.ingredients.some(([id])=>beef.includes(id))));
+ const fallback=plan(2200,3,fish,fish,0,6,2,[],'mixed','second',30);
+ assert.ok(fallback.flat().filter(m=>!m.free).every(m=>!m.recipe.ingredients.some(([id])=>fish.includes(id))));
+ assert.deepEqual(Array.from(preferenceIds('175167,171767,175167,unknown,999999')), [171767,175167]);
 });

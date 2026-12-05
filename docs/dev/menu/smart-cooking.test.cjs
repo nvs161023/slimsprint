@@ -392,6 +392,8 @@ test('weekly variety: preferred fish soups never force seven identical fresh lun
   assert.ok(days.every(row=>row[1].recipe.course==='soup'));
   for(const row of days)near(sumMeals(row).k+row.reduce((a,m)=>a+(m.free?m.k:0),0),energy);
  }
+ const fishWeek=plan(2000,3,[],groups.get('Рыба'),0,6,2,[],'soup','second',999,'normal',{},'1');
+ assert.equal(new Set(fishWeek.map(row=>row[1].recipe.id)).size,7);
  const alone=[{recipe:{id:99}}];assert.equal(diverseRecipePool(alone,new Map([[99,4]]),99),alone);
  const batch=plan(2200,4,[],prefs,0,6,2,[],'mixed','second',30,'normal',{},'3');
  assert.ok(cookingGroups(batch,'3').some(g=>g.count>1));

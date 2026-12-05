@@ -7,8 +7,8 @@ const SC=require('./smart-cooking');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
 const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
-vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target}',env);
-const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target}=env.api;
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType}=env.api;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
 const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
@@ -105,7 +105,7 @@ test('30-minute menu spans all 30 days and all four meal modes without relaxing 
  const check=(d,k,m,w,lunch,dinner,cooking,blocked=[])=>{
   assert.equal(d.length,w===4?2:7);
   for(const [i,row] of d.entries()){assert.equal(row.length,m);assert.equal(row.filter(x=>x.free).length,w!==4&&i===6?1:0);near(sumMeals(row).k+row.reduce((a,x)=>a+(x.free?x.k:0),0),k);
-   for(const [j,x] of row.entries())if(!x.free){assert.ok(x.recipe.min<=30);assert.ok(x.scale>=.4-1e-8&&x.scale<=2+1e-8);assert.ok(x.recipe.ingredients.reduce((a,[,g])=>a+g*x.scale,0)<=850+1e-6);assert.ok(x.recipe.ingredients.every(([id])=>!blocked.includes(id)));assert.equal(x.recipe.type,j===0?'breakfast':j<=2?'main':'snack');if(j===1||j===2)assert.equal(x.recipe.course,courseFor(j,lunch,w*7+i,dinner,cooking));}
+   for(const [j,x] of row.entries())if(!x.free){assert.ok(x.recipe.min<=30);assert.ok(x.scale>=.4-1e-8&&x.scale<=2+1e-8);assert.ok(x.recipe.ingredients.reduce((a,[,g])=>a+g*x.scale,0)<=850+1e-6);assert.ok(x.recipe.ingredients.every(([id])=>!blocked.includes(id)));assert.ok(supportsMeal(x.recipe,slotMealType(j)));if(j===1||j===2)assert.equal(x.recipe.course,courseFor(j,lunch,w*7+i,dinner,cooking));}
   }
  };
  for(const k of [1800,2200,2600])for(const m of [3,4,5,6]){
@@ -166,7 +166,7 @@ test('replacement regression: all meal modes, exclusions, 30 minutes, batch cook
    if(sourceFamily==='almond-led')assert.ok(shown.every(item=>item.x.recipe.ingredients.every(([id])=>id!==170567)),'Almond-free alternatives required');
    if(!ranked[0].strict||ranked[0].repeated||ranked[0].macroTier>0)fallback++;
    for(const {x,strict,macroTier,macroTolerance,macroExtra} of ranked.slice(0,3)){
-    assert.notEqual(x.recipe.id,g.recipe.id);assert.equal(x.recipe.type,g.recipe.type);assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);assert.ok(macroTier>=0&&macroTier<=4);assert.equal(strict,macroTier===0);
+    assert.notEqual(x.recipe.id,g.recipe.id);assert.ok(supportsMeal(x.recipe,slotMealType(g.slot)));if(g.slot===1||g.slot===2)assert.equal(x.recipe.course,g.recipe.course);assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!settings.blocked.includes(id)));assert.ok(batchLimit(x.recipe)>=g.count);assert.ok(macroTier>=0&&macroTier<=4);assert.equal(strict,macroTier===0);
     for(let z=g.start;z<=g.end;z++){const before=sumMeals(d[z]),after=sumMeals(d[z].map((y,j)=>j===g.slot?x:y)),t=target(before.k);near(before.k,after.k);for(const key of ['p','f','c'])assert.ok(Math.abs(after[key]-t[key])<=Math.max(t[key]*macroTolerance,Math.abs(before[key]-t[key])+t[key]*macroExtra)+1e-8)}
    }
   }
@@ -307,4 +307,36 @@ test('all recipes specify quantities for the selected portion and measured cooki
  const rice=DATA.recipes.find(r=>r.id===15);
  assert.match(R.instructions(rice,1).steps[1].text,/65 г сухого риса.*160 мл воды/);
  assert.match(R.instructions(rice,2).steps[1].text,/130 г сухого риса.*310 мл воды/);
+});
+
+test('breakfast catalog expands with 67 photographed egg-free dishes without removing original roles',()=>{
+ const breakfasts=eligible('breakfast'),newChoices=breakfasts.filter(r=>r.type!=='breakfast');
+ assert.equal(breakfasts.length,234);assert.equal(newChoices.length,67);
+ assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,38);
+ for(const r of newChoices){assert.ok(r.mealTypes.includes(r.type));assert.ok(!r.ingredients.some(([id])=>id===171287));assert.ok(r.min<=30);assert.ok(eligible(r.type).includes(r));}
+ assert.ok(breakfasts.some(r=>r.id===679));assert.ok(breakfasts.some(r=>r.id===977));
+ assert.ok(!eligible('breakfast',[171287]).some(r=>r.ingredients.some(([id])=>id===171287)));
+});
+test('breakfast rotation limits eggs and repeats, respects exclusions, and stays within the assigned energy',()=>{
+ for(const energy of [1800,2200,2600])for(const meals of [3,4,5,6]){
+  const days=plan(energy,meals,[],[],0,6,2,[],'mixed','second',30);
+  const families=days.map(row=>breakfastFamily(row[0].recipe));
+  assert.ok(families.filter(f=>f==='egg').length<=2,families.join(','));
+  assert.ok(families.every((f,i)=>f!=='egg'||families[i-1]!=='egg'));
+  assert.ok(new Set(families).size>=3,families.join(','));
+  for(const row of days)near(sumMeals(row).k+row.reduce((a,m)=>a+(m.free?m.k:0),0),energy);
+ }
+ const eggFree=plan(2000,3,[171287],[],0,6,2,[],'mixed','second',30);
+ assert.ok(eggFree.every(row=>!row[0].recipe.ingredients.some(([id])=>id===171287)));
+});
+test('account validation accepts newly eligible breakfasts without accepting recipes in unrelated slots',()=>{
+ const {validWorkspace}=require('../../../backend/account/auth/core');
+ const {validState}=require('../../../backend/smart-cooking/core');
+ const days=plan(2200,3,[],[],0,6,2,[],'mixed','second',30);
+ assert.ok(days.some(row=>row[0].recipe?.mealTypes?.includes('breakfast')));
+ const p={k:2200,m:3,blocked:[],pref:'',freeDay:'6',freeSlot:'2',days:JSON.parse(JSON.stringify(days.map(row=>row.map(m=>m.free?{free:true,k:m.k}:{id:m.recipe.id,scale:m.scale}))))};
+ const w={profile:null,startDate:'2026-12-05',diary:{version:2,plans:{0:p},checks:{},ratings:{},prepared:{},pantry:{},purchased:{},purchases:{},weights:[]}};
+ assert.ok(validWorkspace(w,validState));
+ const invalid=structuredClone(w),row=invalid.diary.plans[0].days[0];[row[0],row[1]]=[row[1],row[0]];
+ assert.equal(validWorkspace(invalid,validState),false);
 });

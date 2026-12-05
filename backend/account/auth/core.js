@@ -41,7 +41,7 @@ function validWorkspace(value,validDiary){
  return Object.entries(value.diary.plans).every(([week,p])=>{
   if(p.k<floor||!Array.isArray(p.blocked)||p.blocked.length>200||!p.blocked.every(Number.isSafeInteger)||typeof p.pref!=='string'||p.pref.length>1500)return false;
   const freeDay=Number(p.freeDay),freeSlot=Number(p.freeSlot);if(!Number.isInteger(freeDay)||freeDay<0||freeDay>6||![0,1,2].includes(freeSlot))return false;
-  return p.days.every((row,i)=>{let energy=0;for(let j=0;j<row.length;j++){const meal=row[j],free=week!=='4'&&i===freeDay&&j===freeSlot;if(free!==!!meal.free)return false;if(free){energy+=meal.k;continue;}const recipe=catalog[meal.id];if(!recipe||recipe.type!==(j===0?'breakfast':j<=2?'main':'snack')||recipe.ingredients.some(id=>p.blocked.includes(id)))return false;energy+=recipe.kcal*meal.scale;}
+  return p.days.every((row,i)=>{let energy=0;for(let j=0;j<row.length;j++){const meal=row[j],free=week!=='4'&&i===freeDay&&j===freeSlot;if(free!==!!meal.free)return false;if(free){energy+=meal.k;continue;}const recipe=catalog[meal.id];if(!recipe||(recipe.type!==(j===0?'breakfast':j<=2?'main':'snack')&&!recipe.mealTypes?.includes(j===0?'breakfast':j<=2?'main':'snack'))||recipe.ingredients.some(id=>p.blocked.includes(id)))return false;energy+=recipe.kcal*meal.scale;}
    return energy>=floor-1e-6&&Math.abs(energy-p.k)<=1e-4;});
  });
 }

@@ -399,7 +399,7 @@ test('weekly variety: preferred fish soups never force seven identical fresh lun
 test('preference availability counts unique real recipes and respects time and exclusions',()=>{
  const groups=new Map(WEEK_PREF_GROUPS),fish=groups.get('Рыба'),unused=groups.get('Утка');
  assert.equal(preferenceRecipeCount(unused),0);assert.equal(preferenceRecipeCount([174223,174216]),0);
- assert.ok(preferenceRecipeCount(fish)>0);
+ assert.ok(preferenceRecipeCount(fish)>0);assert.ok(preferenceRecipeCount([170685])>0);assert.equal(preferenceRecipeCount(["170685"]),preferenceRecipeCount([170685]));
  assert.equal(preferenceRecipeCount(fish,fish,30),0);
  const expected=DATA.recipes.filter(r=>r.min<=30&&r.ingredients.some(([id])=>fish.includes(id))).length;
  assert.equal(preferenceRecipeCount(fish,[],30),expected);assert.equal(preferenceRecipeCount([...fish,...fish],[],30),expected);

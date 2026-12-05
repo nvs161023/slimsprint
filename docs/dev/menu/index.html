@@ -44,7 +44,7 @@ function preferenceKeyMap(selected){return new Map(preferenceUnits(selected).fla
 function preferenceKeys(recipe,selected){const keys=typeof selected.get==='function'?selected:preferenceKeyMap(selected);return [...new Set(recipe.ingredients.filter(([id])=>keys.has(id)).map(([id])=>keys.get(id)))]}
 const preferenceRecipeIndex=new Map();
 for(const recipe of DATA.recipes)for(const [id] of recipe.ingredients){if(!preferenceRecipeIndex.has(id))preferenceRecipeIndex.set(id,[]);preferenceRecipeIndex.get(id).push(recipe)}
-function preferenceRecipeCount(ids,blocked=[],maxCook=999){const found=new Set(),excluded=new Set(blocked);for(const id of ids)for(const r of preferenceRecipeIndex.get(id)||[])if(r.min<=maxCook&&!r.ingredients.some(([i])=>excluded.has(i)))found.add(r.id);return found.size}
+function preferenceRecipeCount(ids,blocked=[],maxCook=999){const found=new Set(),excluded=new Set(blocked);for(const id of ids)for(const r of preferenceRecipeIndex.get(Number(id))||[])if(r.min<=maxCook&&!r.ingredients.some(([i])=>excluded.has(i)))found.add(r.id);return found.size}
 function supportsMeal(recipe,type){return recipe.type===type||Array.isArray(recipe.mealTypes)&&recipe.mealTypes.includes(type)}
 function slotMealType(slot){return slot===0?'breakfast':slot<=2?'main':'snack'}
 function eligible(type,blocked=[],pref=[]){return DATA.recipes.filter(r=>supportsMeal(r,type)&&!r.ingredients.some(([id])=>blocked.includes(id))).sort((a,b)=>Number(b.ingredients.some(([id])=>pref.includes(id)))-Number(a.ingredients.some(([id])=>pref.includes(id))));}function target(k){return {k,p:k*.25/4,f:k*.30/9,c:k*.45/4}}

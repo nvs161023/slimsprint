@@ -1,0 +1,79 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const {createHandler,hashPassword,verifyPassword,validWorkspace}=require('./core');const {createRepository}=require('./ydb');const {validState}=require('../../smart-cooking/core');
+const SECRET='unit-only-not-deployment-secret-123456';const ORIGIN='https://stage.slimsprint.ru';const PW='unique pass phrase!';
+function memoryRepo(){const rows=new Map();return {rows,async get(key){return structuredClone(rows.get(key)||null)},async cas(key,version,value){if((rows.get(key)?.version||0)!==version)return false;rows.set(key,{version:version+1,value:structuredClone(value)});return true;}};}
+function fixture(demo=true){const repo=memoryRepo(),mail=[];let clock=1700000000000;const handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:SECRET,origin:ORIGIN,demo,now:()=>clock});
+ const call=async(method,path,body,cookie,account,headers={})=>{const r=await handler({httpMethod:method,path,headers:{Origin:ORIGIN,'X-SS-Request':'1',...(body?{'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{}),...(account?{'X-SS-Account':account}:{}),...headers},requestContext:{identity:{sourceIp:'192.0.2.1'}},body:body&&JSON.stringify(body)});return {...r,data:JSON.parse(r.body),cookie:r.headers['Set-Cookie']?.split(';')[0]};};
+ const challenge=()=>new URLSearchParams(new URL(mail.at(-1).link).hash.slice(1));
+ async function register(email){assert.equal((await call('POST','/register',{email})).statusCode,202);const t=challenge().get('token');assert.equal((await call('POST','/verify',{email,token:t,password:PW})).statusCode,200);return await call('POST','/login',{email,password:PW});}
+ return {repo,mail,call,challenge,register,advance:n=>clock+=n};}
+const diary=()=>({version:2,plans:{},checks:{},ratings:{},prepared:{},pantry:{},purchased:{},purchases:{},weights:[]});const workspace=()=>({diary:diary(),profile:null,startDate:'2026-12-01'});
+test('email verification chooses password only after proof; one-time token and neutral registration',async()=>{const f=fixture(),email='alice@example.test';let r=await f.call('POST','/register',{email,password:'attacker knows this'});assert.equal(r.statusCode,202);const verify=f.challenge().get('token');assert.equal((await f.call('POST','/login',{email,password:PW})).statusCode,401);assert.equal((await f.call('POST','/verify',{email,token:'a'.repeat(43),password:PW})).statusCode,400);const outcomes=await Promise.all([f.call('POST','/verify',{email,token:verify,password:PW}),f.call('POST','/verify',{email,token:verify,password:PW})]);assert.deepEqual(outcomes.map(x=>x.statusCode).sort(),[200,400]);assert.equal((await f.call('POST','/login',{email,password:'attacker knows this'})).statusCode,401);r=await f.call('POST','/login',{email,password:PW});assert.equal(r.statusCode,200);assert.match(r.headers['Set-Cookie'],/^__Host-ss_session=[\w-]{43}; Path=\/; Max-Age=28800; Secure; HttpOnly; SameSite=Strict$/);assert.equal(r.data.account.email,email);assert.equal((await f.call('GET','/session',null,r.cookie)).statusCode,200);const n=f.mail.length,duplicate=await f.call('POST','/register',{email:'ALICE@example.test'});assert.equal(duplicate.statusCode,202);assert.deepEqual(duplicate.data,{ok:true});assert.equal(f.mail.length,n);const stored=JSON.stringify([...f.repo.rows]);assert.ok(!stored.includes(PW)&&!stored.includes(verify)&&!stored.includes(r.cookie.split('=')[1]));});
+test('password hash salts and constant-time verification path',async()=>{const a=await hashPassword(PW),b=await hashPassword(PW);assert.notEqual(a,b);assert.ok(await verifyPassword(PW,a));assert.equal(await verifyPassword('different password',a),false);assert.equal(await verifyPassword(PW,null),false);});
+test('reset invalidates all sessions, token is expiring and consumed with CAS; logout revokes',async()=>{const f=fixture(),email='a@example.test';const a=await f.register(email),b=await f.call('POST','/login',{email,password:PW});assert.equal((await f.call('POST','/forgot',{email:'unknown@example.test'})).statusCode,202);const count=f.mail.length;await f.call('POST','/forgot',{email});let t=f.challenge().get('token');assert.equal(f.mail.length,count+1);f.advance(3600001);assert.equal((await f.call('POST','/reset',{email,token:t,password:'new pass phrase!!'})).statusCode,400);await f.call('POST','/forgot',{email});t=f.challenge().get('token');assert.equal((await f.call('POST','/reset',{email,token:t,password:'new pass phrase!!'})).statusCode,200);assert.equal((await f.call('POST','/reset',{email,token:t,password:PW})).statusCode,400);for(const r of [a,b])assert.equal((await f.call('GET','/session',null,r.cookie)).statusCode,401);assert.equal((await f.call('POST','/login',{email,password:PW})).statusCode,401);const fresh=await f.call('POST','/login',{email,password:'new pass phrase!!'});assert.equal(fresh.statusCode,200);assert.equal((await f.call('POST','/logout',{},fresh.cookie,fresh.data.account.id)).statusCode,200);assert.equal((await f.call('GET','/session',null,fresh.cookie)).statusCode,401);});
+test('CSRF, rate limits, session expiration, account binding, payment gate and revision CAS',async()=>{const f=fixture(),a=await f.register('a@example.test'),b=await f.register('b@example.test'),id=a.data.account.id,idB=b.data.account.id;assert.equal((await f.call('GET','/workspace',null,a.cookie,idB)).statusCode,409);assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},b.cookie,id)).statusCode,409);assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id,{'X-SS-Request':''})).statusCode,403);assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id,{Origin:'https://evil.invalid'})).statusCode,403);assert.equal((await f.call('PUT','/workspace',{account:idB,revision:0,workspace:workspace()},a.cookie,id)).statusCode,400);const results=await Promise.all([f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id),f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id)]);assert.deepEqual(results.map(x=>x.statusCode).sort(),[200,409]);assert.equal((await f.call('GET','/workspace',null,b.cookie,idB)).data.workspace,null);assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).data.revision,1);assert.equal((await f.call('PUT','/profile',{name:'Alice'},a.cookie,id)).data.account.name,'Alice');for(let i=0;i<8;i++)assert.equal((await f.call('POST','/login',{email:'none@example.test',password:PW})).statusCode,401);assert.equal((await f.call('POST','/login',{email:'none@example.test',password:PW})).statusCode,429);f.advance(8*3600000);assert.equal((await f.call('GET','/session',null,a.cookie)).statusCode,401);
+ const locked=fixture(false),x=await locked.register('x@example.test');assert.equal(x.data.account.workspaceAllowed,false);assert.equal((await locked.call('GET','/workspace',null,x.cookie,x.data.account.id)).statusCode,403);assert.throws(()=>createHandler({repo:locked.repo,mailer:{},validDiary:validState,secret:SECRET,demo:true,origin:'https://slimsprint.ru'}));});
+test('workspace validates profile and calendar and rejects unsafe goals or manipulated plans',()=>{let w=workspace();assert.ok(validWorkspace(w,validState));assert.equal(validWorkspace({...w,startDate:'2026-02-31'},validState),false);assert.equal(validWorkspace({...w,profile:{ps:'m',pa:'35',ph:'180',pw:'120',pac:'1.725',pg:'loss',pm:'3',k:1200}},validState),false);assert.equal(validWorkspace({...w,profile:{ps:'f',pa:'35',ph:'165',pw:'80',pac:'1.375',pg:'loss',pm:'3',k:1100}},validState),false);w.diary.plans[0]={k:1500,m:3,blocked:[],pref:'',freeDay:'6',freeSlot:'2',days:Array.from({length:7},()=>Array.from({length:3},()=>({id:1,scale:.4})))};assert.equal(validWorkspace(w,validState),false);});
+test('Document API mock asserts stable keys and atomic CAS conditions',async()=>{const calls=[];class Get{constructor(input){this.input=input}}class Put{constructor(input){this.input=input}}let fail=false;const client={send:async cmd=>{calls.push(cmd.input);if(fail)throw Object.assign(Error(),{name:'ConditionalCheckFailedException'});return cmd instanceof Get?{Item:{revision:{N:'2'},payload:{S:'{"name":"a"}'}}}:{};}};const repo=createRepository({client,table:'Account',GetItemCommand:Get,PutItemCommand:Put});assert.deepEqual(await repo.get('user:a'),{version:2,value:{name:'a'}});assert.deepEqual(calls[0].Key,{pk:{S:'user:a'}});assert.equal(calls[0].ConsistentRead,true);await repo.cas('user:a',0,{name:'a'},null);assert.equal(calls[1].ConditionExpression,'attribute_not_exists(pk)');await repo.cas('session:b',2,{a:1},1700000000000);assert.equal(calls[2].ExpressionAttributeValues[':expected'].N,'2');assert.equal(calls[2].Item.expires_at.N,'1700000000');fail=true;assert.equal(await repo.cas('session:b',2,{a:1},null),false);});
+test('mail queue consumer validates target and expiry without mailing no-ops; failures retry safely',async()=>{const {createWorker}=require('./mail-worker');const sent=[];const from='sender@example.test',now=1700000000000;let fail=false;const worker=createWorker({transport:{sendMail:async m=>{if(fail)throw Error('sensitive smtp error');sent.push(m);}},from,origin:ORIGIN,now:()=>now});const entry=m=>({details:{message:{body:JSON.stringify(m)}}});const email='a@example.test',kind='reset',link=ORIGIN+'/account/#'+new URLSearchParams({email,action:kind,token:'a'.repeat(43)});const msg={email,kind,link,expiresAt:now+1000};await worker({messages:[entry({skip:true}),entry({...msg,expiresAt:now}),entry(msg)]});assert.equal(sent.length,1);assert.equal(sent[0].to,email);assert.match(sent[0].text,/новый пароль/);await assert.rejects(worker({messages:[entry({...msg,link:'https://evil.invalid/account/#token=x'})]}),/Invalid mail link/);fail=true;await assert.rejects(worker({messages:[entry(msg)]}),/^Error: Mail delivery failed$/);});
+
+test('email scanners cannot consume verification or reset links via safe methods or passwordless POST',async()=>{
+ const f=fixture(),email='scanner@example.test',nextPassword='new scanner test password';
+ for(const [requestPath,action,password] of [['/register','verify',PW],['/forgot','reset',nextPassword]]){
+  assert.equal((await f.call('POST',requestPath,{email})).statusCode,202);
+  const t=f.challenge().get('token'),before=structuredClone([...f.repo.rows]);
+  const link=new URL(f.mail.at(-1).link);assert.equal(link.pathname,'/account/');assert.equal(link.search,'');assert.equal(new URLSearchParams(link.hash.slice(1)).get('token'),t);
+  for(const method of ['GET','HEAD','OPTIONS']){
+   const response=await f.call(method,'/'+action,{email,token:t,password});
+   assert.equal(response.statusCode,method==='OPTIONS'?204:401);
+  }
+  assert.equal((await f.call('POST','/'+action,{email,token:t})).statusCode,400);
+  assert.deepEqual([...f.repo.rows].filter(([key])=>!key.startsWith('rate:')),before.filter(([key])=>!key.startsWith('rate:')));
+  assert.equal((await f.call('POST','/'+action,{email,token:t,password})).statusCode,200);
+  assert.equal((await f.call('POST','/'+action,{email,token:t,password})).statusCode,400);
+  assert.equal((await f.call('POST','/login',{email,password})).statusCode,200);
+ }
+});
+
+test('optional reminder preferences validate strictly, persist per account and survive older clients',async()=>{
+ const schedule={enabled:true,times:['08:00','13:00','19:00','11:00','16:00','21:00'],weekly:true,weeklyTime:'09:00',system:false};
+ assert.ok(validWorkspace({...workspace(),reminders:schedule},validState));
+ for(const reminders of [null,{...schedule,enabled:'true'},{...schedule,times:['08:00']},{...schedule,weeklyTime:'24:00'},{...schedule,system:1},{...schedule,sent:{}}]){
+  assert.equal(validWorkspace({...workspace(),reminders},validState),false);
+ }
+ const f=fixture(),a=await f.register('reminders@example.test'),b=await f.register('other@example.test'),id=a.data.account.id,idB=b.data.account.id;
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:{...workspace(),reminders:schedule}},a.cookie,id)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,schedule);
+ assert.equal((await f.call('GET','/workspace',null,b.cookie,idB)).data.workspace,null);
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:1,workspace:workspace()},a.cookie,id)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,schedule);
+ const off={...schedule,enabled:false,weekly:false,system:false};
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:2,workspace:{...workspace(),reminders:off}},a.cookie,id)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,a.cookie,id)).data.workspace.reminders,off);
+});
+
+test('email preferences are separate and only enabled after active timer; account binding and revision enforced',async()=>{
+ const N=require('./notifications'),f=fixture(),a=await f.register('notify@example.test'),b=await f.register('notify-other@example.test'),id=a.data.account.id,idB=b.data.account.id,prefs={...N.empty(),enabled:true,meal:true};
+ const save=(value,account=id,cookie=a.cookie,header=id)=>f.call('PUT','/workspace',{account,notifications:value},cookie,header);
+ assert.equal((await save(prefs)).statusCode,503);
+ await f.repo.cas(N.HEART,0,{at:1700000000000},null);
+ assert.equal((await save({...prefs,zone:'bad-zone'})).statusCode,400);
+ assert.equal((await save(prefs,idB)).statusCode,400);
+ const saved=await save(prefs);assert.equal(saved.statusCode,200);assert.equal(saved.data.preferences.revision,1);assert.equal(saved.data.preferences.enabled,true);
+ assert.equal((await save(prefs)).statusCode,409);
+ const aStatus=(await f.call('GET','/workspace',null,a.cookie,id)).data.notifications,bStatus=(await f.call('GET','/workspace',null,b.cookie,idB)).data.notifications;
+ assert.equal(aStatus.available,true);assert.equal(aStatus.preferences.enabled,true);assert.equal(bStatus.preferences.enabled,false);assert.equal('userKey' in aStatus.preferences,false);
+ f.advance(16*60000);assert.equal((await save({...prefs,revision:1,enabled:false})).statusCode,200);
+});
+
+test('stage diagnostics report only timer liveness without weakening authentication',async()=>{
+ const f=fixture(),N=require('./notifications'),hdr={'X-SS-Diagnostics':'reminder-heartbeat'};
+ const result=await f.call('GET','/session',null,null,null,hdr);
+ assert.equal(result.statusCode,401);assert.deepEqual(result.data,{error:'auth',scheduler:{active:false,lastTick:null,healthy:false,storageReadable:true,observation:null}});
+ await f.repo.cas(N.HEART,0,{at:1700000000000,failed:0,queued:3},null);
+ const active=await f.call('GET','/session',null,null,null,hdr);assert.equal(active.statusCode,401);assert.deepEqual(active.data.scheduler,{active:true,lastTick:new Date(1700000000000).toISOString(),healthy:true,storageReadable:true,observation:null});
+ assert.deepEqual((await f.call('GET','/session')).data,{error:'auth'});
+ assert.equal((await f.call('GET','/workspace',null,null,null,hdr)).data.scheduler,undefined);
+ assert.equal((await fixture(false).call('GET','/session',null,null,null,hdr)).data.scheduler,undefined);
+ f.advance(16*60000);assert.equal((await f.call('GET','/session',null,null,null,hdr)).data.scheduler.active,false);
+});

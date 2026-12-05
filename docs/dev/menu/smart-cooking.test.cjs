@@ -294,3 +294,17 @@ test('all recipes list each ingredient only once and pearl barley timing account
  const barley=DATA.recipes.filter(r=>r.ingredients.some(([id])=>id===170284)&&r.id!==592);assert.equal(barley.length,48);
  for(const r of barley){assert.equal(r.min,70);assert.ok(R.instructions(r).steps.some(s=>/40–60 минут/.test(s.text)),r.n);}
 });
+
+test('all recipes specify quantities for the selected portion and measured cooking water',()=>{
+ const R=require('./recipe-instructions');
+ for(const recipe of DATA.recipes)for(const scale of [.4,1,2.4]){
+  const guide=R.instructions(recipe,scale),first=guide.steps[0].text,text=guide.steps.map(s=>s.text).join(' ');
+  assert.match(first,/Перед началом отмерьте продукты на выбранную порцию:/,recipe.n);
+  const measured=first.split('. ')[0];
+  for(const [,g] of recipe.ingredients)assert.ok(measured.includes(Math.round(g*scale*10)/10+' г'),recipe.n+' at '+scale);
+  assert.doesNotMatch(text,/необходимое количество|нужное количество|(?:немного|несколько) (?:горячей )?воды|до желаемой густоты|небольшим количеством воды|undefined|NaN/i,recipe.n);
+ }
+ const rice=DATA.recipes.find(r=>r.id===15);
+ assert.match(R.instructions(rice,1).steps[1].text,/65 г сухого риса.*160 мл воды/);
+ assert.match(R.instructions(rice,2).steps[1].text,/130 г сухого риса.*310 мл воды/);
+});

@@ -125,6 +125,22 @@ jobs:
           echo "::add-mask::$token"
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
+          bucket_api=https://storage.api.cloud.yandex.net/storage/v1/buckets/stage.slimsprint.ru
+          bucket_get() {
+            curl --retry 4 --connect-timeout 12 -fsS -H "Authorization: Bearer $token" "$bucket_api" | jq -er '.maxSize'
+          }
+          current=$(bucket_get)
+          echo "Stage bucket limit before upload: $current bytes"
+          if (( current > 0 && current < 268435456 )); then
+            curl --retry 4 --connect-timeout 12 --fail-with-body -sS -X PATCH -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data '{"updateMask":"maxSize","maxSize":"268435456"}' "$bucket_api" | jq -c '{id,done,error,message}'
+            for attempt in {1..20}; do
+              current=$(bucket_get)
+              (( current >= 268435456 )) && break
+              sleep 3
+            done
+            [[ "$current" == 268435456 ]]
+          fi
+          echo "Verified stage bucket limit: $current bytes"
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
           files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
           shopt -s nullglob

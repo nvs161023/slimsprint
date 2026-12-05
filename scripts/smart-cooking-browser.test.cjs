@@ -37,10 +37,16 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   assert.equal(await page.locator('#pref').inputValue(),'');
   await fish.check();await beef.check();assert.match(await page.locator('#prefStatus').textContent(),/Говядина.*Рыба|Рыба.*Говядина/);
   assert.ok(await pref.evaluate(el=>el.getBoundingClientRect().right<=window.innerWidth));
-  await pref.locator('details > summary').click();await page.locator('#prefSearch').fill('Гречневая крупа');
+  await page.locator('#prefIngredientDetails > summary').click();await page.locator('#prefSearch').fill('Гречневая крупа');
   const grain=page.locator('#prefFoods label:visible input');assert.equal(await grain.count(),1);await grain.check();
   assert.ok((await page.locator('#pref').inputValue()).split(',').includes('170685'));
   await page.locator('#prefClear').click();assert.equal(await page.locator('#pref').inputValue(),'');assert.equal(await fish.isChecked(),false);
+  await page.locator('#prefExtraDetails > summary').click();assert.ok(await page.locator('#prefExtra input').count()>=50);
+  await page.locator('#prefManual').fill('сёмга, гречка, брокколи');await page.locator('#prefAdd').click();
+  assert.match(await page.locator('#prefManualStatus').textContent(),/Добавлено/);for(const id of ['175167','170685','170379'])assert.ok((await page.locator('#pref').inputValue()).split(',').includes(id));
+  await page.locator('#prefManual').fill('несуществующий продукт xyz');await page.locator('#prefAdd').click();assert.match(await page.locator('#prefManualStatus').textContent(),/Не удалось/);
+  await page.locator('#prefSkipUnknown').click();assert.equal(await page.locator('#prefManual').inputValue(),'');
+  await page.locator('#prefClear').click();assert.equal(await page.locator('#pref').inputValue(),'');
   await fish.check();await beef.check();const selected=await page.locator('#pref').inputValue();
   await page.locator('#generate').click();assert.equal((await read()).plans[1].pref,selected);assert.equal((await read()).plans[0].pref,'');assert.equal((await read()).pantry[JSON.stringify([1,foodId])],undefined);
   await page.locator('#week').selectOption('0');assert.equal(await page.locator('#pref').inputValue(),'');

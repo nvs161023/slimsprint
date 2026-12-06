@@ -157,7 +157,7 @@ test('a late conditional write cannot report false success or false revision con
 test('storage phase and kind expose only fixed categories, never raw SDK data',async()=>{
  let middleware;const {storageFailureInfo}=require('./ydb');
  let error=Object.assign(new Error('private credential data'),{name:'CredentialsProviderError'}),enter=false;
- const repo=storageFixture({middlewareStack:{add(fn){middleware=fn;}},async send(){if(!enter)throw error;return middleware(async()=>{throw error;})({});}});
+ const repo=storageFixture({middlewareStack:{add(fn){middleware=fn;}},async send(){if(!enter)throw error;return middleware(async()=>{throw error;})({});}},{readRetryTimeoutMs:0});
  await assert.rejects(repo.get('synthetic'),e=>{assert.deepEqual(storageFailureInfo(e),{kind:'credentials',phase:'before_transport'});assert.equal(e.message,'Storage operation unavailable');return true;});
  enter=true;error=Object.assign(new Error('private network data'),{name:'TimeoutError',message:'Socket timed out without establishing a connection private-address'});
  await assert.rejects(repo.get('synthetic'),{kind:'connect_timeout',phase:'transport_pipeline'});
@@ -188,4 +188,29 @@ test('database unavailable: stage diagnostics are sanitized and session is not i
  assert.deepEqual((await f.call('GET','/session')).data,{error:'auth'});
  const authenticated=await f.call('GET','/session',null,'__Host-ss_session='+'a'.repeat(43));
  assert.equal(authenticated.statusCode,503);assert.equal(authenticated.headers['Cache-Control'],'no-store');assert.equal(authenticated.cookie,undefined);
+});
+test('one bounded rescue read recovers from transport timeout without retrying writes',async()=>{
+ let middleware,calls=0,first;
+ const repo=storageFixture({middlewareStack:{add(fn){middleware=fn;}},send(cmd,{abortSignal}){
+  calls++;return middleware(async()=>{
+   if(calls===1){first=abortSignal;return new Promise(()=>{});}
+   return {Item:{revision:{N:'1'},payload:{S:'{"ok":true}'}}};
+  })({});
+ }},{operationTimeoutMs:25,readRetryTimeoutMs:25});
+ assert.deepEqual(await repo.get('synthetic'),{version:1,value:{ok:true}});
+ assert.equal(calls,2);assert.equal(first.aborted,true);
+});
+test('read rescue never retries permission, credentials, write or inadequate budget',async()=>{
+ let middleware,error,calls=0,time=0;
+ const repo=storageFixture({middlewareStack:{add(fn){middleware=fn;}},send(){
+  calls++;return middleware(async()=>{time=99;throw error;})({});
+ }},{requestBudgetMs:100,readRetryTimeoutMs:30,clock:()=>time});
+ for(const name of ['AccessDeniedException','CredentialsProviderError','ThrottlingException']){
+  error=Object.assign(new Error('private data'),{name});const before=calls;
+  await assert.rejects(repo.get('synthetic'),{name:'StorageFailure'});assert.equal(calls,before+1);
+ }
+ error=Object.assign(new Error('private data'),{name:'TimeoutError'});
+ let before=calls;await assert.rejects(repo.cas('synthetic',0,{},null),{writeOutcome:'unknown'});assert.equal(calls,before+1);
+ time=0;before=calls;await assert.rejects(repo.withinBudget(()=>repo.get('synthetic')),{kind:'timeout'});assert.equal(calls,before+1);
+ before=calls;await assert.rejects(repo.get('synthetic'),{kind:'timeout'});assert.equal(calls,before+2);
 });

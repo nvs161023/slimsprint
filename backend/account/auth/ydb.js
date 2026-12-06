@@ -2,7 +2,7 @@
 const {AsyncLocalStorage}=require('node:async_hooks');
 const {performance}=require('node:perf_hooks');
 
-const OPERATION_TIMEOUT_MS=6000, REQUEST_BUDGET_MS=15000;
+const OPERATION_TIMEOUT_MS=6000, READ_RETRY_TIMEOUT_MS=3000, REQUEST_BUDGET_MS=15000;
 const kinds=new Set(['timeout','connect_timeout','credentials','permission','throttled','network','not_found','service','invalid_response','unknown']);
 const phases=new Set(['before_transport','transport_pipeline','response','budget','unknown']);
 class StorageFailure extends Error {
@@ -31,8 +31,8 @@ function storageFailureInfo(error){
 }
 // All conditional operations are atomic within a Document API row.
 // One application deadline limits both SDK/credential resolution and transport wait.
-function createRepository({client,table,GetItemCommand,PutItemCommand,operationTimeoutMs=OPERATION_TIMEOUT_MS,requestBudgetMs=REQUEST_BUDGET_MS,clock=()=>performance.now()}){
- if(!table||!client||!Number.isFinite(operationTimeoutMs)||operationTimeoutMs<=0||!Number.isFinite(requestBudgetMs)||requestBudgetMs<=0)throw Error('Missing storage configuration');
+function createRepository({client,table,GetItemCommand,PutItemCommand,operationTimeoutMs=OPERATION_TIMEOUT_MS,requestBudgetMs=REQUEST_BUDGET_MS,readRetryTimeoutMs=READ_RETRY_TIMEOUT_MS,clock=()=>performance.now()}){
+ if(!table||!client||!Number.isFinite(operationTimeoutMs)||operationTimeoutMs<=0||!Number.isFinite(requestBudgetMs)||requestBudgetMs<=0||!Number.isFinite(readRetryTimeoutMs)||readRetryTimeoutMs<0)throw Error('Missing storage configuration');
  const requests=new AsyncLocalStorage(),operations=new AsyncLocalStorage();
  // A marker only; no request content, keys, credentials, or raw responses are logged.
  // Entering deserialize middleware means the signed request reached the transport pipeline,
@@ -41,9 +41,9 @@ function createRepository({client,table,GetItemCommand,PutItemCommand,operationT
   const trace=operations.getStore();if(trace)trace.phase='transport_pipeline';
   const result=await next(args);if(trace)trace.phase='response';return result;
  },{name:'slimsprintStoragePhase',step:'deserialize',priority:'high'});
- async function send(command,operation){
+ async function send(command,operation,limit=operationTimeoutMs){
   const deadline=requests.getStore();
-  const remaining=deadline===undefined?operationTimeoutMs:Math.min(operationTimeoutMs,deadline-clock());
+  const remaining=deadline===undefined?limit:Math.min(limit,deadline-clock());
   if(remaining<=0)throw new StorageFailure('timeout','budget',operation);
   const controller=new AbortController(),trace={phase:'before_transport'};let timer;
   try{
@@ -57,10 +57,22 @@ function createRepository({client,table,GetItemCommand,PutItemCommand,operationT
    throw new StorageFailure(failureKind(error),trace.phase,operation);
   }finally{clearTimeout(timer);}
  }
+ async function read(input){
+  try{return await send(new GetItemCommand(input),'read');}
+  catch(error){
+   // A strongly consistent read has no write side effects. One short rescue attempt
+   // is allowed only for a transient failure after entering the transport pipeline.
+   // Writes, credentials, permissions, malformed responses and exhausted budgets never retry.
+   const deadline=requests.getStore(),remaining=deadline===undefined?readRetryTimeoutMs:Math.min(readRetryTimeoutMs,deadline-clock());
+   if(!(error instanceof StorageFailure)||error.phase!=='transport_pipeline'||
+      !['timeout','connect_timeout','network','service'].includes(error.kind)||remaining<Math.min(1000,readRetryTimeoutMs)||remaining<=0)throw error;
+   return send(new GetItemCommand(input),'read',remaining);
+  }
+ }
  return {
   withinBudget(fn){return requests.run(clock()+requestBudgetMs,fn);},
   async get(pk){
-   const response=await send(new GetItemCommand({TableName:table,Key:{pk:{S:pk}},ConsistentRead:true}),'read');
+   const response=await read({TableName:table,Key:{pk:{S:pk}},ConsistentRead:true});
    if(!response||typeof response!=='object')throw new StorageFailure('invalid_response','response','read');
    const item=response.Item;if(item===undefined)return null;
    const version=Number(item?.revision?.N),payload=item?.payload?.S;

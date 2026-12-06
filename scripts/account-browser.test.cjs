@@ -1,13 +1,30 @@
 'use strict';
 const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {chromium}=require('playwright');const {createHandler}=require('../backend/account/auth/core');const {validState}=require('../backend/smart-cooking/core');
 (async()=>{
- const rows=new Map(),mail=[];const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
+ const rows=new Map(),mail=[],cacheRequests=new Map();const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
  const server=http.createServer(async(req,res)=>{const u=new URL(req.url,origin),p=u.pathname;if(p.startsWith('/api/')){let body='';for await(const chunk of req)body+=chunk;const result=await handler({httpMethod:req.method,path:p.slice(4),headers:req.headers,body,requestContext:{identity:{sourceIp:'127.0.0.1'}}});res.writeHead(result.statusCode,result.headers);res.end(result.body);return;}
-  if(p==='/account/config.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end("window.SLIMSPRINT_ACCOUNT_API='/api';");return;}
-  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream';res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
+  if(p==='/account/config.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end("window.SLIMSPRINT_ACCOUNT_API='/api';");return;}
+  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);res.writeHead(200,{'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
  try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://localhost:${server.address().port}`;handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:true,notificationsEnabled:true});await repo.cas('notifications:heartbeat:v1',0,{at:Date.now()},null);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const errors=[];const watch=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());};watch(page);
+ // Browser-level cache check, using the exact built assets and no request interception.
+ const cacheContext=await browser.newContext();try{
+  const cachePage=await cacheContext.newPage();await cachePage.goto(origin+'/account/');await cachePage.locator('#status').filter({hasText:'Войдите или создайте аккаунт.'}).waitFor();
+  const versioned=[...cacheRequests.keys()];assert.equal(versioned.length,2,'Run build-account-static.cjs before the browser regression');
+  assert.ok(versioned.every(p=>cacheRequests.get(p)===1));await cachePage.goto('about:blank');await cachePage.goto(origin+'/account/');await cachePage.locator('#status').filter({hasText:'Войдите или создайте аккаунт.'}).waitFor();
+  assert.ok(versioned.every(p=>cacheRequests.get(p)===1),'Repeated navigation must reuse both immutable static resources');console.log('Account immutable cache regression passed.');
+ }finally{await cacheContext.close();}
+ // A slow session lookup must not block form interaction or reset a selected form.
+ const slowContext=await browser.newContext();try{
+  const slow=await slowContext.newPage();let finish,entered;const pending=new Promise(resolve=>entered=resolve);
+  await slow.route('**/api/session',async route=>{entered();await new Promise(resolve=>finish=resolve);await route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'auth'})});});
+  await slow.goto(origin+'/account/');await pending;await slow.locator('#loginForm').waitFor();
+  assert.equal(await slow.locator('#status').textContent(),'Проверяем подключение…');
+  await slow.locator('#registerTab').click();await slow.locator('#registerForm input').fill('pending@example.test');finish();
+  await slow.locator('#status').filter({hasText:'Войдите или создайте аккаунт.'}).waitFor();assert.ok(await slow.locator('#registerForm').isVisible());assert.equal(await slow.locator('#registerForm input').inputValue(),'pending@example.test');
+  console.log('Account startup regression passed: form available before session response.');
+ }finally{await slowContext.close();}
  const quick=await browser.newContext();const qp=await quick.newPage();let writes=0;await qp.route('**/api/**',async route=>{writes++;assert.equal(route.request().method(),'POST');assert.equal(route.request().postDataJSON().action,'meal-reminder');await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,already:false})});});await qp.goto(origin+'/account/#action=meal-reminder&token='+'A'.repeat(43));await qp.locator('#quickConfirm').waitFor();assert.equal(writes,0);assert.equal(await qp.locator('#entry').isVisible(),false);await qp.locator('#quickConfirm').click();await qp.getByText('✓ Отметка сохранена').waitFor();assert.equal(writes,1);await quick.close();
  const pw='unique test pass phrase';const login=async(p,email)=>{await p.locator('#loginForm input[name=email]').fill(email);await p.locator('#loginForm input[name=password]').fill(pw);await p.locator('#loginForm button[type=submit]').click();await p.locator('#signed').waitFor();};
  async function scanLink(message){

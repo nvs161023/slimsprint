@@ -74,8 +74,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/account-network.test.cjs docs/dev/menu/reminders.test.cjs docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js backend/account/auth/notifications.test.js
+      - run: node --test scripts/account-static.test.cjs scripts/account-network.test.cjs docs/dev/menu/reminders.test.cjs docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js backend/account/auth/notifications.test.js
       - run: node scripts/build-account-catalog.cjs --check
+      - run: node scripts/build-account-static.cjs
       - run: npm install --no-save playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/smart-cooking-browser.test.cjs
@@ -92,6 +93,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-account-static.cjs
       - name: Publish only account and menu assets to stage
         env:
           SA_ID: ajehdpsemtcgt3f4kukq
@@ -126,12 +131,13 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
-          files=(docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
+          files=(docs/account/account.*.css docs/account/account.*.js docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
           publish_file() (
             set -euo pipefail
             file=$1
             verify=$(mktemp)
-            trap 'rm -f "$verify"' EXIT
+            headers=$(mktemp)
+            trap 'rm -f "$verify" "$headers"' EXIT
             test -f "$file" && test ! -L "$file" || exit 1
             case "$file" in
               *.html) type='text/html; charset=utf-8' ;;
@@ -142,18 +148,27 @@ jobs:
               *) exit 1 ;;
             esac
             url="$base/${file#docs/}"
+            cache='no-cache'
+            if [[ "$file" =~ ^docs/account/account\.[a-f0-9]{16}\.(css|js)$ ]]; then
+              cache='public, max-age=31536000, immutable'
+            fi
+            cache_ok() {
+              if [[ "$cache" == 'no-cache' ]]; then return 0; fi
+              grep -i '^cache-control:' "$headers" | grep -qi 'max-age=31536000' && grep -i '^cache-control:' "$headers" | grep -qi 'immutable'
+            }
             # Skip identical objects to minimize writes and bucket storage use.
-            if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url" && cmp -s "$file" "$verify"; then
+            if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -D "$headers" -o "$verify" "$url" && cmp -s "$file" "$verify" && cache_ok; then
               echo "Unchanged: ${file#docs/}"
               exit 0
             fi
             curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" \
-              -H "Content-Type: $type" -H 'Cache-Control: no-cache' --upload-file "$file" "$url" -o "$verify" || {
+              -H "Content-Type: $type" -H "Cache-Control: $cache" --upload-file "$file" "$url" -o "$verify" || {
                 python3 -c 'import sys,xml.etree.ElementTree as ET; e=ET.parse(sys.argv[1]).getroot(); print("Stage storage error:",e.findtext("Code"),e.findtext("Message"))' "$verify"
                 exit 1
               }
-            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o "$verify" "$url"
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -D "$headers" -o "$verify" "$url"
             cmp "$file" "$verify"
+            cache_ok
             echo "Published and verified: ${file#docs/}"
           )
           for file in "${files[@]}"; do

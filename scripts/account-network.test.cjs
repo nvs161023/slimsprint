@@ -107,3 +107,16 @@ test('access change discovered by session refresh resets the gate without discar
  app.get('workspaceHealthAck').checked=true;allowed=false;await app.intervals[0]();
  assert.equal(app.get('signed').hidden,false);assert.equal(app.get('lockedAccess').hidden,false);assert.equal(app.get('workspaceHealthAck').checked,false);assert.match(app.get('status').textContent,/Доступ к марафону не активирован/);
 });
+
+test('sign-in is shown immediately while session lookup is pending, without resetting a selected form',async()=>{
+ let finish;const app=fixture(()=>new Promise(resolve=>finish=resolve));
+ assert.equal(app.get('entry').hidden,false);assert.equal(app.get('loginForm').hidden,false);
+ app.get('registerTab').onclick();assert.equal(app.get('registerForm').hidden,false);
+ finish(response({error:'auth'},false));await tick();
+ assert.equal(app.get('registerForm').hidden,false);assert.equal(app.get('loginForm').hidden,true);
+});
+test('a failed initial connectivity check also keeps the selected form',async()=>{
+ let fail;const app=fixture(()=>new Promise((resolve,reject)=>fail=reject));
+ assert.equal(app.get('loginForm').hidden,false);app.get('forgotTab').onclick();
+ fail(Error('offline'));await tick();assert.equal(app.get('forgotForm').hidden,false);assert.equal(app.get('loginForm').hidden,true);assert.match(app.get('status').textContent,/временно недоступен/);
+});

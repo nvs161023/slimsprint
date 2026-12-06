@@ -53,6 +53,37 @@
   const paths={library:'M4 5h7v15H4zM13 5h7v15h-7zM7 8h1m8 0h1',home:'M3 11l9-8 9 8v9h-6v-6H9v6H3z',menu:'M5 4v7m4-7v7M5 8h4M7 11v9M17 4c-3 3-3 7 0 8h2V4zM19 12v8',shopping:'M3 8h18l-2 12H5zM8 8l2-5m6 5-2-5',progress:'M4 20V4m0 16h16M8 15l4-5 4 2 4-6',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2',diary:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',reminders:'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4',tools:'M5 3h14v18H5zM8 7h8M8 12h1m3 0h1m3 0h1M8 16h1m3 0h1m3 0h1'};
   const labels={home:'Сегодня',menu:'Меню',library:'Рецепты',shopping:'Покупки',progress:'Прогресс',profile:'Профиль',diary:'Дневник',reminders:'Напоминания',tools:'Инструменты'};
   for(const key of Object.keys(labels)){const b=nav.querySelector('[data-tab='+key+']'),icon=document.createElement('span');icon.className='nav-icon';icon.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',paths[key]);svg.append(path);icon.append(svg);b.replaceChildren(icon,document.createTextNode(labels[key]));nav.insertBefore(b,nav.querySelector('small'));}
+  // Keep the four everyday destinations directly accessible; all other existing
+  // destinations remain available in the secondary panel on compact screens.
+  const primary=document.createElement('div'),secondary=document.createElement('div'),more=document.createElement('button');
+  primary.className='nav-primary';secondary.className='nav-secondary';secondary.id='additionalSections';secondary.dataset.open='false';secondary.setAttribute('role','group');secondary.setAttribute('aria-label','Дополнительные разделы');
+  for(const key of ['home','menu','shopping','library'])primary.append(nav.querySelector('[data-tab='+key+']'));
+  for(const key of ['profile','diary','progress','reminders','tools'])secondary.append(nav.querySelector('[data-tab='+key+']'));
+  const dots=document.createElement('span');dots.className='nav-icon';dots.setAttribute('aria-hidden','true');dots.textContent='•••';more.type='button';more.id='moreSections';more.className='nav-more';more.append(dots,document.createTextNode('Ещё'));more.setAttribute('aria-controls',secondary.id);more.setAttribute('aria-expanded','false');
+  primary.append(more);nav.insertBefore(primary,nav.querySelector('small'));nav.insertBefore(secondary,nav.querySelector('small'));
+  const compact=matchMedia('(max-width: 760px), (max-height: 520px) and (max-width: 1024px)');
+  const setMore=(open,focus=false)=>{const value=!!open&&compact.matches;secondary.dataset.open=String(value);more.setAttribute('aria-expanded',String(value));if(focus){if(value)secondary.querySelector('[data-tab][aria-current=true], [data-tab]')?.focus({preventScroll:true});else more.focus({preventScroll:true})}};
+  const syncNavigation=()=>{const current=secondary.querySelector('[aria-current=true]');more.classList.toggle('is-active',!!current);more.setAttribute('aria-label',current?'Ещё разделы, текущий: '+labels[current.dataset.tab]:'Ещё разделы')};
+  more.onclick=()=>setMore(secondary.dataset.open!=='true',true);
+  nav.addEventListener('click',event=>{const target=event.target.closest('[data-tab]');if(!target)return;const wasOpen=secondary.dataset.open==='true';setMore(false);syncNavigation();if(wasOpen&&compact.matches){const visible=[...document.querySelectorAll('main>[data-panel]')].find(x=>!x.hidden);const heading=visible?.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}else more.focus({preventScroll:true})}});
+  document.addEventListener('click',event=>{if(secondary.dataset.open==='true'&&!nav.contains(event.target))setMore(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&secondary.dataset.open==='true'){event.preventDefault();setMore(false,true)}});
+  compact.addEventListener('change',()=>setMore(false));
+  new MutationObserver(syncNavigation).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current']});syncNavigation();
+  // Preserve all existing field IDs and handlers while giving the profile a clear hierarchy.
+  const profileGrid=document.querySelector('#profileForm .profile-grid'),profileLabels=[...profileGrid.children];
+  function profileGroup(title,items,kind){const fieldset=document.createElement('fieldset'),legend=document.createElement('legend'),grid=document.createElement('div');fieldset.className='profile-group '+kind;legend.textContent=title;grid.className='profile-fields';grid.append(...items);fieldset.append(legend,grid);return fieldset}
+  profileGrid.replaceChildren(profileGroup('Основные данные',profileLabels.slice(0,4),'profile-basics'),profileGroup('Настройки питания',profileLabels.slice(4),'profile-preferences'));
+  for(const id of ['pa','ph'])document.getElementById(id).setAttribute('inputmode','numeric');document.getElementById('pw').setAttribute('inputmode','decimal');document.getElementById('weight').setAttribute('inputmode','decimal');
+  const daySettings=document.querySelector('.day-settings');document.querySelector('[data-panel=home]').append(daySettings);
+  // Search stays available; advanced filters show an active-count and one reset action.
+  const filterRoot=document.querySelector('.library-filters'),filterLabels=[...filterRoot.querySelectorAll('label')],filterBox=document.createElement('details'),filterSummary=document.createElement('summary'),filterTitle=document.createElement('span'),filterGrid=document.createElement('div'),resetFilters=document.createElement('button');
+  filterBox.id='libraryAdvancedFilters';filterBox.className='library-advanced';filterTitle.textContent='Фильтры';filterSummary.append(filterTitle);filterGrid.className='library-advanced-grid';filterGrid.append(...filterLabels.slice(1));filterBox.append(filterSummary,filterGrid);filterBox.open=!compact.matches;
+  resetFilters.type='button';resetFilters.className='agenda-secondary';resetFilters.textContent='Сбросить фильтры';filterGrid.append(resetFilters);filterRoot.append(filterBox);
+  const category=document.getElementById('libraryCategory'),time=document.getElementById('libraryTime'),favorites=document.getElementById('libraryFavorites');
+  function updateFilterCount(){const count=Number(!!category.value)+Number(time.value!=='999')+Number(favorites.checked);filterTitle.textContent='Фильтры'+(count?' · '+count:'');resetFilters.disabled=!count}
+  for(const field of [category,time,favorites])field.addEventListener('change',updateFilterCount);
+  resetFilters.onclick=()=>{category.value='';time.value='999';favorites.checked=false;category.dispatchEvent(new Event('change',{bubbles:true}));updateFilterCount()};updateFilterCount();
   const oldSync=document.getElementById('syncControls'),sync=document.createElement('details'),summary=document.createElement('summary'),status=document.getElementById('syncStatus'),actions=document.createElement('div');sync.id='syncControls';sync.hidden=true;summary.className='sync-summary';actions.className='sync-actions';summary.append(status);actions.append(document.getElementById('syncPush'),document.getElementById('syncPull'));sync.append(summary,actions);oldSync.remove();document.querySelector('main').insertBefore(sync,document.querySelector('[data-panel=home]'));
   document.getElementById('homeLinks')?.remove();
   document.getElementById('syncPull').textContent='Загрузить из облака';

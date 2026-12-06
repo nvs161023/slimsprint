@@ -51,3 +51,8 @@ body.workspace-open{overflow:hidden}.workspace-open main{padding:0}
 .payment-warning{background:#f9f5e7;color:#473b24;border-radius:14px;padding:14px;margin:16px 0}.payment-warning h3{margin:0 0 8px;font-size:16px;color:#473b24}.hero .payment-warning p{font-size:13px;color:#51462e;margin:8px 0}.payment-ack{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;color:#473b24;margin:12px 0 0}.payment-ack input{appearance:auto;width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:#246344}
 
 #workspaceHealthWarning p,#workspaceHealthWarning li{font-size:13px;line-height:1.55;color:#51462e}#workspaceHealthWarning ul{padding-left:20px;margin:10px 0}#workspaceHealthWarning .small-caption{margin-top:12px}#openWorkspace:disabled{opacity:.55;cursor:not-allowed}
+/* Keep the account shell usable with long emails, small screens and short landscape viewports. */
+.signed-card .row>div{min-width:0;flex:1}.signed-card #signedEmail{overflow-wrap:anywhere}.signed-card #logout{flex:none;min-height:44px}
+.workspace-header .secondary{min-height:44px;flex:none}.workspace-header .workspace-brand{min-width:0;white-space:normal;line-height:1.15}
+@media(max-width:350px){.workspace-header{padding-inline:10px}.workspace-header .secondary{padding:8px 10px;font-size:13px}.workspace-brand{font-size:17px}}
+@media(max-height:520px) and (max-width:1024px){.workspace-header{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px;min-height:0}.workspace-brand{font-size:17px}.workspace-header .secondary{min-height:44px}}

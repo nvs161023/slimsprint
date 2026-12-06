@@ -29,5 +29,7 @@ jobs:
         if: always()
         with:
           name: offline-mobile-payment-preview
-          path: /tmp/ss-live-payment-mobile.png
+          path: |
+            /tmp/ss-live-payment-mobile.png
+            /tmp/ss-live-refund-mobile.png
           if-no-files-found: ignore

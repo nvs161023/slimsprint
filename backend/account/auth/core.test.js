@@ -298,3 +298,23 @@ test('production account routes real payment only on production origin with expl
  assert.equal(result.statusCode,200);assert.equal(result.body,'OK'+invoice);
  const session=await f.call('GET','/session',null,a.cookie,id);assert.equal(session.data.account.workspaceAllowed,true);assert.equal(session.data.account.livePayment.status,'paid');
 });
+test('confirmed internal refund updates session and workspace gate; client cannot submit refund evidence',async()=>{
+ const {createLivePayments}=require('./live-payments');
+ const cfg={...payConfig,checkoutEnabled:true},origin='https://slimsprint.ru',clock=1700000000000;
+ const f=fixture(false,null,cfg,origin),a=await f.register('refund@example.test'),id=a.data.account.id;
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null};
+ const start=await f.call('POST','/payment/checkout',ack,a.cookie,id),invoice=start.data.invoice,marker='slimsprint-live-v1',sum='799.000000';
+ const result=await f.handler({httpMethod:'POST',path:'/payment/result',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({InvId:invoice,OutSum:sum,Shp_mode:marker,SignatureValue:signature([sum,invoice,cfg.password2,'Shp_mode='+marker].join(':'),'sha256')}).toString()});
+ assert.equal(result.statusCode,200);assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
+ const evidence={invoice,requestId:'11111111-2222-4333-8444-555555555555',decisionId:'22222222-3333-4444-8555-666666666666',operatorId:'operator-unit',amount:79900,terminateOrder:true,providerStatus:'finished',originalInvoiceVerified:true};
+ assert.equal((await f.call('POST','/payment/refund',evidence,a.cookie,id)).statusCode,404);
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
+ const internal=createLivePayments({repo:f.repo,config:cfg,origin,demo:false,now:()=>clock});
+ assert.equal((await internal.recordConfirmedRefund(evidence)).recorded,true);
+ const session=await f.call('GET','/session',null,a.cookie,id);
+ assert.equal(session.data.account.workspaceAllowed,false);assert.equal(session.data.account.livePayment.history[0].refundedAmount,79900);
+ assert.equal(session.data.account.livePayment.history[0].terminated,true);
+ assert.ok(!JSON.stringify(session.data).includes(evidence.requestId)&&!JSON.stringify(session.data).includes(evidence.operatorId));
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,403);
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id)).statusCode,403);
+});

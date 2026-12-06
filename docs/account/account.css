@@ -107,3 +107,9 @@ body.workspace-open{overflow:hidden}.workspace-open main{padding:0}
 .live-regular{margin:7px 0 0;font-size:12px;color:#496450;line-height:1.5}
 .live-regular strong{white-space:nowrap;font-weight:750}
 @media(max-width:350px){.live-offer{padding:12px 10px}.live-offer-kicker{font-size:10px}.live-savings{font-size:11px}.live-offer .live-price strong{font-size:38px}}
+
+/* Payment/refund timeline; legible at 320px and no personal/provider IDs. */
+.live-history-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:650;font-variant-numeric:tabular-nums}
+.live-history-badge{background:#e8f4e5;color:#265638;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700}
+.live-history-refund{background:#f4ead9;color:#68471e}
+.live-history-detail{font-size:12px;color:#51665a;margin:5px 0 0;overflow-wrap:anywhere;line-height:1.55}

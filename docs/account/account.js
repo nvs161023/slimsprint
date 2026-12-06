@@ -148,13 +148,16 @@
   panel.hidden=!present;
   if(!present){ack.checked=false;button.disabled=true;liveIntent=null;$('livePaymentActionStatus').textContent='';return;}
   $('lockedAccess').hidden=true;
-  const identity=account.id+':'+String(p.previousPaidInvoice)+':'+p.status;
+  const history=Array.isArray(p.history)?p.history.filter(o=>/^\d{1,19}$/.test(o.invoice)&&o.amount===79900&&liveDate(o.paidAt)):[],list=$('liveHistoryList');
+  const validRefund=o=>Number.isSafeInteger(o.refundedAmount)&&o.refundedAmount>0&&o.refundedAmount<=o.amount;
+  const lastTerminated=history[0]?.terminated===true&&validRefund(history[0]);
+  const identity=account.id+':'+String(p.previousPaidInvoice)+':'+p.status+':'+history.map(o=>o.invoice+':'+(validRefund(o)?o.refundedAmount:0)+':'+String(o.terminated===true)).join(',');
   if(liveIntent!==identity){ack.checked=false;liveIntent=identity;$('livePaymentActionStatus').textContent='';}
   const active=account.workspaceAllowed===true,until=liveDate(account.accessUntil),state=$('livePaymentState'),title=$('livePaymentStateTitle'),copy=$('livePaymentStateCopy');
   state.dataset.state=p.status;
   $('livePaymentBadge').textContent=active?'Доступ активен':'30 дней';
-  title.textContent=p.status==='pending'?'Ожидаем подтверждение оплаты':active?'Доступ активен':p.status==='paid'?'Срок доступа закончился':'Доступ ещё не оформлен';
-  copy.textContent=p.status==='pending'?'Если вы уже оплатили, не создавайте новый платёж. Нажмите «Проверить статус». '+(active&&until?'Текущий доступ до '+until+'.':''):active?'Ваш доступ до '+until+'. При продлении добавятся 30 дней.':p.status==='paid'?'Можно оформить следующие 30 дней.':'Оплата подтверждается сервером, после чего доступ откроется автоматически.';
+  title.textContent=p.status==='pending'?'Ожидаем подтверждение оплаты':active?'Доступ активен':lastTerminated?'Доступ по заказу прекращён':p.status==='paid'?'Срок доступа закончился':'Доступ ещё не оформлен';
+  copy.textContent=p.status==='pending'?'Если вы уже оплатили, не создавайте новый платёж. Нажмите «Проверить статус». '+(active&&until?'Текущий доступ до '+until+'.':''):active?'Ваш доступ до '+until+'. При продлении добавятся 30 дней.':lastTerminated?'Возврат по последнему заказу подтверждён. Подробнее — в истории платежей.':p.status==='paid'?'Можно оформить следующие 30 дней.':'Оплата подтверждается сервером, после чего доступ откроется автоматически.';
   if(!p.available&&p.status!=='pending')copy.textContent+=' Новые платежи пока недоступны.';
   const showOffer=p.available===true&&p.status!=='pending';
   $('liveOfferKicker').textContent=showOffer?'Стартовое предложение':'Стоимость доступа';
@@ -164,8 +167,22 @@
   button.textContent=busy?'Подождите…':p.status==='pending'?'Продолжить текущий платёж':active?'Продлить на 30 дней · 799 ₽':'Получить доступ за 799 ₽ →';
   button.disabled=busy||p.available!==true||!ack.checked;
   $('livePaymentRefresh').disabled=busy;
-  const history=Array.isArray(p.history)?p.history.filter(o=>/^\d{1,19}$/.test(o.invoice)&&o.amount===79900&&liveDate(o.paidAt)):[],list=$('liveHistoryList');
-  list.replaceChildren();for(const o of history){const li=document.createElement('li');li.textContent=liveDate(o.paidAt)+' · 799 ₽ · Оплачено · № '+o.invoice;list.append(li);}
+  const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:n%100?2:0,maximumFractionDigits:2}).format(n/100);
+  list.replaceChildren();
+  for(const o of history){
+   const li=document.createElement('li'),head=document.createElement('div'),date=document.createElement('span'),badge=document.createElement('span'),detail=document.createElement('p');
+   const hasRefund=validRefund(o),closed=hasRefund&&o.terminated===true;
+   head.className='live-history-head';date.textContent=liveDate(o.paidAt)+' · '+money(o.amount);
+   badge.className='live-history-badge'+(hasRefund?' live-history-refund':'');
+   badge.textContent=hasRefund?(o.refundedAmount===o.amount?'Возврат':'Частичный возврат'):'Оплачено';
+   head.append(date,badge);detail.className='live-history-detail';detail.textContent='Заказ № '+o.invoice;li.append(head,detail);
+   if(hasRefund){
+    const info=document.createElement('p');info.className='live-history-detail';
+    info.textContent='Возвращено '+money(o.refundedAmount)+(liveDate(o.lastRefundAt)?' · '+liveDate(o.lastRefundAt):'')+'. '+(closed?'Доступ по этому заказу прекращён.':'Возврат не изменил срок доступа по этому заказу.');
+    li.append(info);
+   }
+   list.append(li);
+  }
   $('liveHistory').hidden=!history.length;
  }
  $('livePaymentAck').addEventListener('change',renderLivePayment);

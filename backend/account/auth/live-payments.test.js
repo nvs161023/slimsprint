@@ -54,3 +54,74 @@ test('checkout kill switch blocks new invoices without blocking an in-flight sig
  assert.equal((await paused.result(f.callback(a.invoice),f.h)).status,200);
  assert.equal((await f.read()).accessUntil,now+30*DAY);
 });
+const refundEvidence=(invoice,n=1,overrides={})=>({invoice,requestId:'11111111-2222-4333-8444-'+String(n).padStart(12,'0'),decisionId:'22222222-3333-4444-8555-'+String(n).padStart(12,'0'),operatorId:'operator-unit',amount:79900,terminateOrder:true,providerStatus:'finished',originalInvoiceVerified:true,...overrides});
+async function pay(f,previous=null){const a=await f.payments.checkout(await f.context(),ack(previous));assert.ok(a.invoice);assert.equal((await f.payments.result(f.callback(a.invoice),f.h)).status,200);return a.invoice;}
+test('full confirmed refund closes only its order and signed duplicate cannot restore access',async()=>{
+ const f=fixture(),i=await pay(f),e=refundEvidence(i);
+ f.advance(10*DAY);assert.equal((await f.payments.recordConfirmedRefund(e)).recorded,true);
+ assert.equal((await f.read()).accessUntil,null);
+ const h=f.payments.publicStatus(await f.read()).history[0];assert.equal(h.refundedAmount,79900);assert.equal(h.terminated,true);
+ assert.equal((await f.payments.recordConfirmedRefund(e)).duplicate,true);
+ assert.equal((await f.payments.result(f.callback(i),f.h)).status,200);assert.equal((await f.read()).accessUntil,null);
+ const next=await pay(f,i);assert.notEqual(next,i);assert.equal((await f.read()).accessUntil,now+40*DAY);
+});
+test('refunding current first order preserves all unused days of later paid renewals',async()=>{
+ const f=fixture(),a=await pay(f),b=await pay(f,a),c=await pay(f,b);f.advance(10*DAY);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(a))).accessUntil,now+70*DAY);
+ let u=await f.read();assert.equal(u.livePayments[1].effectiveStart,now+10*DAY);assert.equal(u.livePayments[1].effectiveEnd,now+40*DAY);
+ assert.equal(u.livePayments[2].effectiveStart,now+40*DAY);assert.equal(u.livePayments[2].effectiveEnd,now+70*DAY);
+ assert.equal(u.livePayments[2].accessUntil,now+90*DAY);
+ f.advance(5*DAY);assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(b,2))).accessUntil,now+45*DAY);
+ u=await f.read();assert.equal(u.livePayments[2].effectiveStart,now+15*DAY);assert.equal(u.livePayments[2].effectiveEnd,now+45*DAY);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(c,3))).accessUntil,null);
+});
+test('refunding queued renewal does not cut current access or another queued order',async()=>{
+ const f=fixture(),a=await pay(f),b=await pay(f,a);await pay(f,b);f.advance(7*DAY);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(b))).accessUntil,now+60*DAY);
+ const u=await f.read();assert.equal(u.livePayments[0].accessUntil,now+30*DAY);assert.equal(u.livePayments[0].effectiveStart,undefined);
+ assert.equal(u.livePayments[2].effectiveStart,now+30*DAY);assert.equal(u.livePayments[2].effectiveEnd,now+60*DAY);
+});
+test('refunding expired period does not reduce a currently paid later period',async()=>{
+ const f=fixture(),a=await pay(f);await pay(f,a);f.advance(40*DAY);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(a))).accessUntil,now+60*DAY);
+});
+test('partial returns require explicit termination; total never exceeds original amount',async()=>{
+ const f=fixture(),a=await pay(f);
+ const first=refundEvidence(a,1,{amount:20000,terminateOrder:false});
+ assert.equal((await f.payments.recordConfirmedRefund(first)).accessUntil,now+30*DAY);
+ let h=f.payments.publicStatus(await f.read()).history[0];assert.equal(h.refundedAmount,20000);assert.equal(h.terminated,false);
+ for(const e of [refundEvidence(a,2,{amount:60000}),refundEvidence(a,2,{amount:59900,terminateOrder:false}),{...first,amount:10000},refundEvidence(a,3,{providerStatus:'processing'}),refundEvidence(a,3,{originalInvoiceVerified:false})])assert.ok((await f.payments.recordConfirmedRefund(e)).error);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(a,2,{amount:59900}))).accessUntil,null);
+ h=f.payments.publicStatus(await f.read()).history[0];assert.equal(h.refundedAmount,79900);assert.equal(h.terminated,true);
+ assert.ok((await f.payments.recordConfirmedRefund(refundEvidence(a,3,{amount:1,terminateOrder:false}))).error);
+});
+test('partial refund may terminate only its contract; later financial balance refund cannot reopen it',async()=>{
+ const f=fixture(),a=await pay(f);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(a,1,{amount:39900}))).accessUntil,null);
+ assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(a,2,{amount:40000,terminateOrder:false}))).accessUntil,null);
+ assert.equal(f.payments.publicStatus(await f.read()).history[0].refundedAmount,79900);
+});
+test('concurrent retries record exactly once and cannot bind same provider request to another invoice',async()=>{
+ const f=fixture(),a=await pay(f),b=await pay(f,a),e=refundEvidence(a);
+ const outcomes=await Promise.all([f.payments.recordConfirmedRefund(e),f.payments.recordConfirmedRefund(e)]);
+ assert.equal(outcomes.filter(x=>x.recorded&&!x.duplicate).length,1);assert.equal(outcomes.filter(x=>x.duplicate).length,1);
+ assert.ok((await f.payments.recordConfirmedRefund({...e,invoice:b})).error);
+ assert.equal((await f.read()).accessUntil,now+30*DAY);
+});
+test('refund racing with a legitimate payment confirmation preserves second purchase',async()=>{
+ const f=fixture(),a=await pay(f),b=await f.payments.checkout(await f.context(),ack(a));f.advance(5*DAY);
+ const [r,p]=await Promise.all([f.payments.recordConfirmedRefund(refundEvidence(a)),f.payments.result(f.callback(b.invoice),f.h)]);
+ assert.equal(r.recorded,true);assert.equal(p.status,200);assert.equal((await f.read()).accessUntil,now+35*DAY);
+ assert.equal((await f.payments.result(f.callback(a),f.h)).status,200);assert.equal((await f.read()).accessUntil,now+35*DAY);
+});
+test('unexplained baseline access is never silently revoked',async()=>{
+ const f=fixture();let row=await f.repo.get(key);await f.repo.cas(key,row.version,{...row.value,accessUntil:now+5*DAY});
+ const a=await pay(f),before=await f.read();assert.equal((await f.payments.recordConfirmedRefund(refundEvidence(a))).error,'unexplained_base_period');
+ assert.deepEqual(await f.read(),before);
+});
+test('refund index reservation recovers on exact retry after account CAS contention',async()=>{
+ const f=fixture(),a=await pay(f),e=refundEvidence(a),cas=f.repo.cas;
+ f.repo.cas=async(k,...rest)=>k===key?false:cas(k,...rest);
+ assert.equal((await f.payments.recordConfirmedRefund(e)).error,'conflict');assert.equal((await f.read()).accessUntil,now+30*DAY);
+ f.repo.cas=cas;assert.equal((await f.payments.recordConfirmedRefund(e)).recorded,true);assert.equal((await f.read()).accessUntil,null);
+});

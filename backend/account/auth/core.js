@@ -2,6 +2,7 @@
 const crypto = require('node:crypto');
 const notifications=require('./notifications');
 const {storageFailureInfo}=require('./ydb');
+const {createTestPayments}=require('./payments');
 const catalog=require('./catalog.json');
 const {promisify}=require('node:util');
 const scrypt=promisify(crypto.scrypt);
@@ -86,7 +87,7 @@ function validHistoryTransition(previous,next,now){
  }
  return true;
 }
-function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru'}){
+function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru',testPaymentConfig=null}){
  if(!repo||!mailer||!validDiary||typeof secret!=='string'||Buffer.byteLength(secret)<32)throw Error('Missing configuration');
  if(new URL(origin).origin!==origin||demo&&origin==='https://slimsprint.ru')throw Error('Invalid origin or demo configuration');
  const mac=x=>crypto.createHmac('sha256',secret).update(x).digest('hex');
@@ -94,7 +95,9 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, PUT, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-SS-Request, X-SS-Account','Vary':'Origin','X-Content-Type-Options':'nosniff'};
  const reply=(statusCode,body,extra={})=>({statusCode,headers:{...headers,...extra},body:JSON.stringify(body)});
  const cookie=(t,age)=>`${COOKIE}=${t}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
- const publicAccount=u=>({id:u.id,email:u.email,name:u.name||'',workspaceAllowed:demo||Number.isFinite(u.accessUntil)&&u.accessUntil>now(),demo,accessUntil:u.accessUntil||null});
+ const testPayments=createTestPayments({repo,config:testPaymentConfig,origin,demo,now});
+ const resultReply=(statusCode,body)=>({statusCode,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'},body});
+ const publicAccount=u=>({id:u.id,email:u.email,name:u.name||'',workspaceAllowed:demo||Number.isFinite(u.accessUntil)&&u.accessUntil>now(),demo,accessUntil:u.accessUntil||null,...(testPayments?{testPayment:testPayments.publicStatus(u)}:{})});
  const sessionToken=h=>{const values=String(h.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'=')).map(x=>x.slice(COOKIE.length+1));return values.length===1&&tokenOk(values[0])?values[0]:null};
  async function rate(key,limit,window){const pk='rate:'+mac(key);for(let n=0;n<6;n++){const r=await repo.get(pk),t=now(),v=r&&r.value.expiresAt>t?r.value:{count:0,expiresAt:t+window};if(v.count>=limit)return false;if(await repo.cas(pk,r?.version||0,{...v,count:v.count+1},v.expiresAt))return true;}throw Error('rate contention');}
  async function authenticate(h){const t=sessionToken(h);if(!t)return null;const r=await repo.get(sessKey(t));if(!r||r.value.expiresAt<=now())return null;const u=await repo.get(r.value.userKey);if(!u?.value.password||!u.value.verified||u.value.generation!==r.value.generation)return null;return {session:r,user:u,userKey:r.value.userKey,token:t};}
@@ -105,6 +108,13 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
  return async event=>{
   const h=Object.fromEntries(Object.entries(event.headers||{}).map(([k,v])=>[k.toLowerCase(),v]));if(event.cookies&&Array.isArray(event.cookies)&&!h.cookie)h.cookie=event.cookies.join('; ');
   const method=event.httpMethod||event.requestContext?.http?.method, path=(event.path||event.rawPath||'').replace(/\/$/,'');
+  // Only the exact Robokassa server callback bypasses browser CSRF headers;
+  // it has an independent, strict signed form protocol. Disabled outside stage.
+  if(path==='/payment/result'){
+   if(!testPayments)return resultReply(404,'disabled');
+   if(method!=='POST')return resultReply(405,'method');
+   try{const r=await testPayments.result(event,h);return resultReply(r.status,r.text);}catch{return resultReply(503,'unavailable');}
+  }
   if(h.origin&&h.origin!==origin)return reply(403,{error:'origin'});
   // Cache only the browser's successful CORS permission check, never API data.
   if(method==='OPTIONS')return h.origin===origin?reply(204,{},{
@@ -146,6 +156,11 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
    if(path==='/session'&&method==='GET')return reply(200,{account:publicAccount(u)});
    // Every account-specific operation binds to the account that opened the page, including GET.
    if(h['x-ss-account']!==u.id)return reply(409,{error:'account_changed'});
+   if(path==='/payment/checkout'&&method==='POST'){
+    if(!testPayments)return reply(404,{error:'route'});
+    const r=await testPayments.checkout(context,b);
+    return reply(r.error?(r.error==='payment_ack'?400:r.error==='payment_unavailable'?503:409):200,r);
+   }
    if(path==='/logout'&&method==='POST'){await revoke(h);return reply(200,{ok:true},{'Set-Cookie':cookie('',0)});}
    if(path==='/profile'&&method==='PUT'){if(typeof b.name!=='string'||b.name.trim().length>80||/[\u0000-\u001f\u007f]/.test(b.name))return reply(400,{error:'name'});const next={...u,name:b.name.trim()};if(!await repo.cas(context.userKey,context.user.version,next,null))return reply(409,{error:'conflict'});return reply(200,{account:publicAccount(next)});}
    if(path==='/workspace'&&['GET','PUT'].includes(method)){

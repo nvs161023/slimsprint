@@ -2,11 +2,11 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const {createHandler,hashPassword,verifyPassword,validWorkspace}=require('./core');const {createRepository}=require('./ydb');const {validState}=require('../../smart-cooking/core');
 const SECRET='unit-only-not-deployment-secret-123456';const ORIGIN='https://stage.slimsprint.ru';const PW='unique pass phrase!';
 function memoryRepo(){const rows=new Map();return {rows,async get(key){return structuredClone(rows.get(key)||null)},async cas(key,version,value){if((rows.get(key)?.version||0)!==version)return false;rows.set(key,{version:version+1,value:structuredClone(value)});return true;}};}
-function fixture(demo=true){const repo=memoryRepo(),mail=[];let clock=1700000000000;const handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:SECRET,origin:ORIGIN,demo,now:()=>clock});
+function fixture(demo=true,testPaymentConfig=null){const repo=memoryRepo(),mail=[];let clock=1700000000000;const handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:SECRET,origin:ORIGIN,demo,testPaymentConfig,now:()=>clock});
  const call=async(method,path,body,cookie,account,headers={})=>{const r=await handler({httpMethod:method,path,headers:{Origin:ORIGIN,'X-SS-Request':'1',...(body?{'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{}),...(account?{'X-SS-Account':account}:{}),...headers},requestContext:{identity:{sourceIp:'192.0.2.1'}},body:body&&JSON.stringify(body)});return {...r,data:JSON.parse(r.body),cookie:r.headers['Set-Cookie']?.split(';')[0]};};
  const challenge=()=>new URLSearchParams(new URL(mail.at(-1).link).hash.slice(1));
  async function register(email){assert.equal((await call('POST','/register',{email})).statusCode,202);const t=challenge().get('token');assert.equal((await call('POST','/verify',{email,token:t,password:PW})).statusCode,200);return await call('POST','/login',{email,password:PW});}
- return {repo,mail,call,challenge,register,advance:n=>clock+=n};}
+ return {repo,mail,call,challenge,register,handler,advance:n=>clock+=n};}
 const diary=()=>({version:2,plans:{},checks:{},ratings:{},prepared:{},pantry:{},purchased:{},purchases:{},weights:[]});const workspace=()=>({diary:diary(),profile:null,startDate:'2026-12-01'});
 test('email verification chooses password only after proof; one-time token and neutral registration',async()=>{const f=fixture(),email='alice@example.test';let r=await f.call('POST','/register',{email,password:'attacker knows this'});assert.equal(r.statusCode,202);const verify=f.challenge().get('token');assert.equal((await f.call('POST','/login',{email,password:PW})).statusCode,401);assert.equal((await f.call('POST','/verify',{email,token:'a'.repeat(43),password:PW})).statusCode,400);const outcomes=await Promise.all([f.call('POST','/verify',{email,token:verify,password:PW}),f.call('POST','/verify',{email,token:verify,password:PW})]);assert.deepEqual(outcomes.map(x=>x.statusCode).sort(),[200,400]);assert.equal((await f.call('POST','/login',{email,password:'attacker knows this'})).statusCode,401);r=await f.call('POST','/login',{email,password:PW});assert.equal(r.statusCode,200);assert.match(r.headers['Set-Cookie'],/^__Host-ss_session=[\w-]{43}; Path=\/; Max-Age=28800; Secure; HttpOnly; SameSite=Strict$/);assert.equal(r.data.account.email,email);assert.equal((await f.call('GET','/session',null,r.cookie)).statusCode,200);const n=f.mail.length,duplicate=await f.call('POST','/register',{email:'ALICE@example.test'});assert.equal(duplicate.statusCode,202);assert.deepEqual(duplicate.data,{ok:true});assert.equal(f.mail.length,n);const stored=JSON.stringify([...f.repo.rows]);assert.ok(!stored.includes(PW)&&!stored.includes(verify)&&!stored.includes(r.cookie.split('=')[1]));});
 test('password hash salts and constant-time verification path',async()=>{const a=await hashPassword(PW),b=await hashPassword(PW);assert.notEqual(a,b);assert.ok(await verifyPassword(PW,a));assert.equal(await verifyPassword('different password',a),false);assert.equal(await verifyPassword(PW,null),false);});
@@ -213,4 +213,75 @@ test('read rescue never retries permission, credentials, write or inadequate bud
  let before=calls;await assert.rejects(repo.cas('synthetic',0,{},null),{writeOutcome:'unknown'});assert.equal(calls,before+1);
  time=0;before=calls;await assert.rejects(repo.withinBudget(()=>repo.get('synthetic')),{kind:'timeout'});assert.equal(calls,before+1);
  before=calls;await assert.rejects(repo.get('synthetic'),{kind:'timeout'});assert.equal(calls,before+2);
+});
+
+const payConfig={merchant:'synthetic-store',password1:'unit-only-robokassa-test-first',password2:'unit-only-robokassa-test-second',algorithm:'sha256'};
+const {MARKER,WARNING_VERSION}=require('./payments');
+const {signature,PRICE,DAY}=require('../payment-core');
+const payAck={warningVersion:WARNING_VERSION,acknowledged:true};
+function callback(f,invoice,opts={}){
+ const sum=opts.sum||'799.00',marker=opts.marker||MARKER;
+ const values={OutSum:sum,InvId:invoice,Shp_stage:marker,SignatureValue:opts.signature||signature([sum,invoice,payConfig.password2,'Shp_stage='+marker].join(':'),'sha256')};
+ const raw=new URLSearchParams(values).toString()+(opts.extra||'');
+ return f.handler({httpMethod:opts.method||'POST',path:'/payment/result',headers:{'Content-Type':'application/x-www-form-urlencoded',...opts.headers},body:opts.base64?Buffer.from(raw).toString('base64'):raw,isBase64Encoded:!!opts.base64});
+}
+test('Robokassa test checkout requires actual stage flag, authenticated identity and current acknowledgement',async()=>{
+ const off=fixture(),disabled=await off.register('off@example.test');
+ assert.equal(disabled.data.account.testPayment,undefined);
+ assert.equal((await off.call('POST','/payment/checkout',payAck,disabled.cookie,disabled.data.account.id)).statusCode,404);
+ assert.equal((await callback(off,'123')).statusCode,404);
+ const live=fixture(false,payConfig),locked=await live.register('off2@example.test');
+ assert.equal(locked.data.account.testPayment,undefined);assert.equal((await callback(live,'123')).statusCode,404);
+ const f=fixture(true,payConfig),a=await f.register('payment@example.test'),id=a.data.account.id;
+ assert.equal(a.data.account.testPayment.status,'none');
+ assert.equal((await f.call('POST','/payment/checkout',payAck,null,id)).statusCode,401);
+ assert.equal((await f.call('POST','/payment/checkout',payAck,a.cookie,'wrong')).statusCode,409);
+ assert.equal((await f.call('POST','/payment/checkout',payAck,a.cookie,id,{Origin:'https://other.invalid'})).statusCode,403);
+ for(const body of [{...payAck,acknowledged:false},{...payAck,warningVersion:'old'},{...payAck,amount:1}]){
+  assert.equal((await f.call('POST','/payment/checkout',body,a.cookie,id)).statusCode,400);
+ }
+ assert.equal([...f.repo.rows.keys()].filter(k=>k.startsWith('payment:')).length,0);
+ const results=await Promise.all([f.call('POST','/payment/checkout',payAck,a.cookie,id),f.call('POST','/payment/checkout',payAck,a.cookie,id)]);
+ assert.ok(results.every(x=>x.statusCode===200));
+ assert.equal(results[0].data.invoice,results[1].data.invoice);
+ const pay=results[0].data,u=new URL(pay.url),q=u.searchParams;
+ assert.equal(u.origin,'https://auth.robokassa.ru');assert.equal(u.pathname,'/Merchant/Index.aspx');
+ assert.equal(q.get('OutSum'),'799.00');assert.equal(q.get('IsTest'),'1');assert.equal(q.get('Shp_stage'),MARKER);
+ assert.equal(q.get('SignatureValue'),signature([payConfig.merchant,'799.00',pay.invoice,payConfig.password1,'Shp_stage='+MARKER].join(':'),'sha256'));
+ assert.ok(!pay.url.includes(payConfig.password1)&&!pay.url.includes(payConfig.password2)&&!pay.url.includes('payment@example'));
+ const account=(await f.call('GET','/session',null,a.cookie)).data.account;
+ assert.equal(account.testPayment.status,'pending');assert.equal(account.accessUntil,null);
+ assert.equal((await f.call('POST','/payment/checkout',payAck,a.cookie,id)).data.invoice,pay.invoice);
+});
+test('Robokassa callback rejects forgery, invalid amount, duplicate fields and unrelated invoice; confirms one atomic test grant',async()=>{
+ const f=fixture(true,payConfig),a=await f.register('callback@example.test'),b=await f.register('other-payment@example.test'),id=a.data.account.id;
+ const pay=(await f.call('POST','/payment/checkout',payAck,a.cookie,id)).data,invoice=pay.invoice;
+ const before=structuredClone([...f.repo.rows]);
+ for(const args of [{sum:'1.00'},{sum:'799.000001'},{signature:'0'.repeat(64)},{marker:'live'},{extra:'&InvId=5'},{extra:'&invid=5'},{extra:'&Shp_other=1'},{extra:'&IsTest=0'},{headers:{Origin:ORIGIN}},{method:'GET'}]){
+  const r=await callback(f,invoice,args);assert.ok([400,405].includes(r.statusCode));assert.notEqual(r.body,'OK'+invoice);
+ }
+ assert.equal((await callback(f,'999')).statusCode,400);
+ assert.deepEqual([...f.repo.rows],before);
+ const both=await Promise.all([callback(f,invoice,{base64:true}),callback(f,invoice,{sum:'799.000000'})]);
+ assert.ok(both.every(x=>x.statusCode===200&&x.body==='OK'+invoice&&x.headers['Cache-Control']==='no-store'));
+ const paid=(await f.call('GET','/session',null,a.cookie)).data.account,other=(await f.call('GET','/session',null,b.cookie)).data.account;
+ assert.equal(paid.testPayment.status,'paid');assert.equal(paid.testPayment.testAccessUntil,1700000000000+30*DAY);
+ assert.equal(paid.accessUntil,null);assert.equal(other.testPayment.status,'none');
+ const saved=structuredClone([...f.repo.rows]);f.advance(60000);
+ assert.equal((await callback(f,invoice)).body,'OK'+invoice);
+ assert.deepEqual([...f.repo.rows],saved);assert.equal((await f.call('POST','/payment/checkout',payAck,a.cookie,id)).statusCode,409);
+});
+test('Robokassa callback never acknowledges an uncertain write; retry observes committed result without duplicate entitlement',async()=>{
+ const f=fixture(true,payConfig),a=await f.register('uncertain@example.test');
+ const invoice=(await f.call('POST','/payment/checkout',payAck,a.cookie,a.data.account.id)).data.invoice;
+ const oldCas=f.repo.cas;let once=true;
+ f.repo.cas=async(key,revision,value,expires)=>{
+  const result=await oldCas(key,revision,value,expires);
+  if(once&&key.startsWith('user:')&&value.testPayment?.status==='paid'){once=false;throw Error('uncertain result');}
+  return result;
+ };
+ const uncertain=await callback(f,invoice);assert.equal(uncertain.statusCode,503);assert.notEqual(uncertain.body,'OK'+invoice);
+ f.advance(1000);assert.equal((await callback(f,invoice)).body,'OK'+invoice);
+ const result=(await f.call('GET','/session',null,a.cookie)).data.account;
+ assert.equal(result.testPayment.testAccessUntil,1700000000000+30*DAY);assert.equal(result.accessUntil,null);
 });

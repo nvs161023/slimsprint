@@ -18,7 +18,7 @@ API = "https://api-stage.slimsprint.ru/session"
 FOLDER = "b1gg0r73rbon92200col"
 TARGETS = {"index.handler": "ajes9rkb7dp11ov2r71r",
            "mail-worker.handler": "ajev4503vmn76uhpp84s"}
-FILES = {"core.js", "index.js", "ydb.js", "mail-worker.js", "notifications.js", "catalog.json",
+FILES = {"core.js", "index.js", "ydb.js", "mail-worker.js", "notifications.js", "payments.js", "payment-core.js", "catalog.json",
          "package.json", "smart-cooking-core.js"}
 CONFIG = ("runtime", "entrypoint", "resources", "executionTimeout",
           "serviceAccountId", "environment", "namedServiceAccounts",
@@ -171,6 +171,50 @@ def create_version(old, source, description, token):
     return version
 
 
+def inspect_payment_gateway(token, expected_function):
+    """Read-only permission/route preflight. Never print the gateway spec."""
+    base = "https://serverless-apigateway.api.cloud.yandex.net/apigateways/v1/apigateways"
+    try:
+        candidates, page, seen = [], "", set()
+        for _ in range(10):
+            data = request(base + "?" + urllib.parse.urlencode({"folderId": FOLDER, "pageSize": 100, "pageToken": page}),
+                           token, label="Stage gateway metadata")
+            for g in data.get("apiGateways", []):
+                if g.get("folderId") == FOLDER and any(d.get("domain") == "api-stage.slimsprint.ru" for d in g.get("attachedDomains", [])):
+                    candidates.append(g)
+            page = data.get("nextPageToken", "")
+            if not page:
+                break
+            if page in seen:
+                raise DeployError("Stage gateway pagination invalid")
+            seen.add(page)
+        else:
+            raise DeployError("Stage gateway pagination incomplete")
+        if len(candidates) != 1:
+            print("PAYMENT_GATEWAY stage domain not uniquely identified", flush=True)
+            return
+        g = candidates[0]
+        fid = g.get("id", "")
+        if not isinstance(fid, str) or not fid.isalnum():
+            raise DeployError("Stage gateway id invalid")
+        spec = request(base + "/" + fid + ":spec?format=JSON", token, label="Stage gateway specification")
+        require(spec.get("apiGatewayId") == fid, "Stage gateway spec mismatch")
+        paths = json.loads(spec.get("openapiSpec", "")).get("paths", {})
+        def match(path, method):
+            op = paths.get(path, {}).get(method, {})
+            integration = op.get("x-yc-apigateway-integration", {})
+            return integration.get("type") == "cloud_functions" and integration.get("function_id") == expected_function
+        print("PAYMENT_GATEWAY " + json.dumps({"stageDomainVerified": True, "gatewayId": fid,
+            "knownLoginTarget": match("/login", "post"),
+            "checkoutPost": match("/payment/checkout", "post"),
+            "checkoutOptions": match("/payment/checkout", "options"),
+            "resultPost": match("/payment/result", "post")}, separators=(",", ":")), flush=True)
+    except DeployError as exc:
+        print("PAYMENT_GATEWAY " + str(exc), flush=True)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        print("PAYMENT_GATEWAY metadata unavailable", flush=True)
+
+
 def smoke(diagnostics=False):
     headers = {"Origin": ORIGIN, "X-SS-Request": "1"}
     if diagnostics:
@@ -237,6 +281,7 @@ def main():
     pairs = discover(manifest, token)
     for f, v, _ in pairs:
         print(f"Verified stage target {f['name']}: {f['id']}, current version {v['id']}", flush=True)
+    inspect_payment_gateway(token, next(f["id"] for f, _, t in pairs if t["entrypoint"] == "index.handler"))
     smoke()
     if mode == "preflight":
         print("Preflight passed; no function changed", flush=True)

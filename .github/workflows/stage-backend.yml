@@ -4,6 +4,8 @@ on:
     branches: [account-authentication]
     paths:
       - 'backend/account/auth/**'
+      - 'backend/account/payment-core.js'
+      - 'backend/account/payment-core.test.js'
       - 'backend/smart-cooking/core.js'
       - 'scripts/package-account.sh'
       - 'scripts/deploy-stage-backend.py'

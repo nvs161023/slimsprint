@@ -338,6 +338,39 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  // Session-expiry response to an in-flight save also keeps the unsaved copy, without enabling disk recovery.
  await page.route('**/api/workspace',route=>route.request().method()==='PUT'?route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'auth'})}):route.continue());await go(recoveredTab,'home');if(!await recoveredTab.locator('.day-settings').evaluate(x=>x.open))await recoveredTab.locator('.day-settings > summary').click();await recoveredTab.locator('#startDate').fill('2026-12-06');await page.locator('iframe').waitFor({state:'detached'});await page.locator('#status').filter({hasText:'Несохранённая копия доступна в этой вкладке'}).waitFor();assert.equal(rows.get(accountKey).value.startDate,'2026-12-04');await page.unroute('**/api/workspace');await login(page,'a@example.test');const expired=await open(page);await expired.locator('#tabRecoveryList .crash-draft').waitFor();await expired.getByRole('button',{name:'Восстановить временную копию'}).click();await page.waitForFunction(()=>document.querySelector('iframe')?.contentDocument?.querySelector('#startDate')?.value==='2026-12-06');assert.equal(rows.get(accountKey).value.startDate,'2026-12-06');console.log('401 during save preserves a recoverable snapshot.');
  handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:false});const locked=await browser.newContext();try{const p=await locked.newPage();watch(p);await p.goto(origin+'/account/');await p.locator('#loginForm').waitFor();await login(p,'a@example.test');await p.locator('#paymentHealthWarning').waitFor();assert.equal(await p.locator('#paymentHealthAck').isChecked(),false);assert.equal(await p.locator('#pay').isEnabled(),false);await p.locator('#paymentHealthAck').check();assert.equal(await p.locator('#pay').isEnabled(),false);assert.equal(await p.locator('#openWorkspace').isVisible(),false);const limited=await exportAccount(p,'not_available');assert.equal(limited.workspace,null);assert.equal('notificationPreferences' in limited,false);}finally{await locked.close();}
+ // Test-only payment UI; all API and hosted-payment requests are intercepted.
+ const paymentContext=await browser.newContext();try{
+  const p=await paymentContext.newPage();watch(p);
+  const a={id:'synthetic-payment-account',email:'synthetic-payment@example.test',name:'',workspaceAllowed:true,demo:true,accessUntil:null,
+   testPayment:{available:true,status:'none',amount:79900,warningVersion:'payment-warning-v1'}};
+  let checkouts=0,hosted=0,validUrl=false;
+  await p.route('**/api/session',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({account:a})}));
+  await p.route('**/api/payment/checkout',route=>{
+   checkouts++;assert.equal(route.request().method(),'POST');assert.equal(route.request().headers()['x-ss-account'],a.id);
+   assert.deepEqual(route.request().postDataJSON(),{warningVersion:'payment-warning-v1',acknowledged:true});
+   const url=validUrl?'https://auth.robokassa.ru/Merchant/Index.aspx?InvId=123456&OutSum=799.00&IsTest=1':'https://auth.robokassa.ru/Merchant/Index.aspx?InvId=123456&OutSum=799.00&IsTest=0';
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({account:a.id,invoice:'123456',test:true,url})});
+  });
+  await p.route('https://auth.robokassa.ru/**',route=>{hosted++;assert.equal(new URL(route.request().url()).searchParams.get('IsTest'),'1');return route.fulfill({status:200,contentType:'text/html',body:'<title>Isolated hosted test</title><p>Mock only</p>'});});
+  await p.goto(origin+'/account/?InvId=123456&OutSum=799.00&SignatureValue=pretend-success');
+  await p.locator('#testPaymentPanel').waitFor();
+  assert.equal(new URL(p.url()).search,'');assert.equal(await p.locator('#testPaymentStart').isEnabled(),false);
+  assert.match(await p.locator('#testPaymentStatus').textContent(),/Можно проверить/);
+  await p.locator('#testPaymentAck').check();await p.locator('#testPaymentStart').click();
+  await p.locator('#status').filter({hasText:'Тестовая оплата временно недоступна'}).waitFor();
+  assert.equal(checkouts,1);assert.equal(hosted,0);assert.equal(new URL(p.url()).origin,origin);
+  validUrl=true;
+  await p.locator('#testPaymentStart').click();await p.waitForURL('https://auth.robokassa.ru/**');
+  assert.equal(checkouts,2);assert.equal(hosted,1);
+  a.testPayment={...a.testPayment,status:'pending',invoice:'123456'};
+  await p.goto(origin+'/account/?InvId=123456&OutSum=799.00&SignatureValue=forged');
+  await p.locator('#testPaymentPanel').waitFor();
+  assert.match(await p.locator('#testPaymentStatus').textContent(),/Ожидается подтверждение/);
+  a.testPayment={...a.testPayment,status:'paid',testAccessUntil:Date.now()+86400000};
+  await p.locator('#testPaymentRefresh').click();await p.locator('#testPaymentStatus').filter({hasText:'Тестовый платёж подтверждён сервером'}).waitFor();
+  assert.equal(await p.locator('#testPaymentStart').isEnabled(),false);
+  console.log('Robokassa isolated checkout UI passed: test-only URL, acknowledgement, server-confirmed status; no real charge.');
+ }finally{await paymentContext.close();}
  assert.deepEqual(errors,[]);console.log('Account browser regression passed (mobile Chromium; isolated mock mail and YDB).');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

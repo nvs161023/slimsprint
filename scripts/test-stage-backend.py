@@ -119,6 +119,28 @@ class StageSmokeTests(unittest.TestCase):
             with patch.object(d.urllib.request, "urlopen", side_effect=error), self.assertRaises(d.DeployError):
                 d.smoke(True)
 
+class PaymentGatewayTests(unittest.TestCase):
+    def test_gateway_read_only_pinned_domain(self):
+        target = {"id": "stagegateway", "folderId": d.FOLDER, "attachedDomains": [{"domain": "api-stage.slimsprint.ru"}]}
+        prod = {"id": "prodgateway", "folderId": d.FOLDER, "attachedDomains": [{"domain": "api.slimsprint.ru"}]}
+        integration = {"x-yc-apigateway-integration": {"type": "cloud_functions", "function_id": "stagefunction"}}
+        spec = {"apiGatewayId": "stagegateway", "openapiSpec": json.dumps({"paths": {"/login": {"post": integration}, "/payment/result": {"post": integration}}, "secret": "never-log"})}
+        output = io.StringIO()
+        with patch.object(d, "request", side_effect=[{"apiGateways": [prod, target]}, spec]) as read, redirect_stdout(output):
+            d.inspect_payment_gateway("test-token", "stagefunction")
+        self.assertEqual(read.call_count, 2)
+        self.assertTrue(all(len(call.args) == 2 for call in read.call_args_list))
+        self.assertIn('"checkoutPost":false', output.getvalue())
+        self.assertIn('"resultPost":true', output.getvalue())
+        self.assertNotIn("never-log", output.getvalue())
+
+    def test_gateway_permission_failure_does_not_change_any_resource(self):
+        with patch.object(d, "request", side_effect=d.DeployError("Stage gateway metadata: HTTP 403")) as read, redirect_stdout(io.StringIO()) as output:
+            d.inspect_payment_gateway("test-token", "stagefunction")
+        self.assertEqual(read.call_count, 1)
+        self.assertIn("HTTP 403", output.getvalue())
+
+
 
 if __name__ == "__main__":
     unittest.main()

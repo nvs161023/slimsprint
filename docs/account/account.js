@@ -4,7 +4,11 @@
  let account=null,epoch=0,frame=null,initial=null,link=null,busy=false,sessionPending=true,linkNotice=null,sessionRequest=0,sessionInFlight=null,frameTimer=null,pendingLaunch=null;
  let sessionChannel;try{sessionChannel=new BroadcastChannel('slimsprint-account-session-v1')}catch{}
  const announceSessionChange=()=>sessionChannel?.postMessage('changed');
- const messages={email:'Проверьте адрес электронной почты.',password:'Используйте пароль из 12–128 символов.',invalid_link:'Ссылка недействительна или истекла. Запросите новую.',credentials:'Неверная почта или пароль. Подтвердите адрес, если ещё не сделали этого.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия истекла. Войдите снова.',account_changed:'Аккаунт изменился в другой вкладке. Войдите в нужный аккаунт.',conflict:'Данные изменились на другом устройстве. Загрузите актуальную версию перед сохранением.',history_protected:'Изменение затрагивает сохранённую историю. Загрузите актуальное меню и измените только будущие блюда.',access:'Доступ к марафону не активирован.',schema:'Не удалось проверить данные. Обновите профиль и меню.',name:'Проверьте имя.',unavailable:'Сервис временно недоступен. Попробуйте позже.'};
+ const messages={email:'Проверьте адрес электронной почты.',password:'Используйте пароль из 12–128 символов.',invalid_link:'Ссылка недействительна или истекла. Запросите новую.',credentials:'Неверная почта или пароль. Подтвердите адрес, если ещё не сделали этого.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия истекла. Войдите снова.',account_changed:'Аккаунт изменился в другой вкладке. Войдите в нужный аккаунт.',conflict:'Данные изменились на другом устройстве. Загрузите актуальную версию перед сохранением.',history_protected:'Изменение затрагивает сохранённую историю. Загрузите актуальное меню и измените только будущие блюда.',access:'Доступ к марафону не активирован.',schema:'Не удалось проверить данные. Обновите профиль и меню.',name:'Проверьте имя.',payment_ack:'Сначала ознакомьтесь с предупреждением.',payment_already_paid:'Тестовая оплата уже подтверждена.',payment_unavailable:'Тестовая оплата временно недоступна.',unavailable:'Сервис временно недоступен. Попробуйте позже.'};
+ // A payment return URL is navigation only, never evidence of receipt.
+ // Remove callback-like query values from the address bar; session is authoritative.
+ const returnQuery=new URLSearchParams(location.search);
+ if(returnQuery.has('InvId')&&returnQuery.has('OutSum'))history.replaceState(null,'',location.pathname+location.hash);
  const value=window.SLIMSPRINT_ACCOUNT_API;
  let endpoint;
  try{if(!value)throw Error();const u=new URL(value,location.origin);if(u.origin!==location.origin&&(u.protocol!=='https:'||!u.hostname.endsWith('.slimsprint.ru'))||u.username||u.password||u.search||u.hash)throw Error();endpoint=u.href.replace(/\/$/,'');}catch{status('Личный кабинет пока не подключён к серверу.');}
@@ -111,9 +115,31 @@
  }
  window.addEventListener('message',e=>{if(frame&&e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='slimsprint-workspace-ready-v2')checkFrameReady(frame);});
  function closeFrame(reset=true,preserve=false){cancelLaunch();clearFrameTimer();$('frameHost').setAttribute('aria-busy','false');if($('workspaceLoading'))$('workspaceLoading').hidden=true;const kept=preserve&&captureFrame();try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset||healthChanged)resetHealthGate();return kept;}
- function invalidate(preserve=true){epoch++;sessionRequest++;sessionPending=false;const kept=closeFrame(true,preserve);account=null;document.body.classList.remove('authenticated');$('signed').hidden=true;$('openWorkspace').hidden=true;$('features').hidden=false;$('accessStatus').textContent='Войдите, чтобы проверить доступ.'; $('signedEmail').textContent='';$('profileForm').reset();if($('accountData')){$('accountData').open=false;$('accountDataStatus').textContent='';}launchStatus('');return kept;}
+ function invalidate(preserve=true){epoch++;sessionRequest++;sessionPending=false;const kept=closeFrame(true,preserve);account=null;renderTestPayment();document.body.classList.remove('authenticated');$('signed').hidden=true;$('openWorkspace').hidden=true;$('features').hidden=false;$('accessStatus').textContent='Войдите, чтобы проверить доступ.'; $('signedEmail').textContent='';$('profileForm').reset();if($('accountData')){$('accountData').open=false;$('accountDataStatus').textContent='';}launchStatus('');return kept;}
  if(sessionChannel)sessionChannel.onmessage=()=>{if(account){const kept=invalidate();showForm('login');status(messages.account_changed+recoveryMessage(kept));}};
  function showForm(name){$('entry').hidden=false;$('forgotTab').hidden=name!=='login';document.querySelector('.tabs').hidden=name==='link';for(const f of ['login','register','forgot','link']){$(f+'Form').hidden=f!==name;if(f!=='link')$(f+'Tab').setAttribute('aria-current',String(f===name));}if(name!=='link')link=null;}
+ function renderTestPayment(){
+  const p=account?.testPayment,panel=$('testPaymentPanel'),button=$('testPaymentStart'),ack=$('testPaymentAck');
+  const available=account?.demo===true&&p?.available===true&&p?.warningVersion==='payment-warning-v1'&&p?.amount===79900&&['none','pending','paid'].includes(p.status);
+  panel.hidden=!available;
+  if(!available){ack.checked=false;button.disabled=true;$('testPaymentStatus').textContent='';return;}
+  ack.disabled=p.status==='paid';button.disabled=busy||p.status==='paid'||!ack.checked;
+  button.textContent=p.status==='pending'?'Продолжить тестовую оплату':'Перейти к тестовой оплате';
+  $('testPaymentStatus').textContent=p.status==='paid'?'✓ Тестовый платёж подтверждён сервером. Реальный доступ не изменён.':p.status==='pending'?'Счёт создан. Ожидается подтверждение от Robokassa. Никаких списаний.':'Можно проверить оформление и подтверждение тестового платежа.';
+ }
+ $('testPaymentAck').addEventListener('change',renderTestPayment);
+ $('testPaymentRefresh').onclick=()=>refreshSession();
+ $('testPaymentStart').onclick=()=>action(async()=>{
+  const id=account?.id,generation=epoch;
+  if(!id||!account.demo||account.testPayment?.available!==true||!$('testPaymentAck').checked)return;
+  const r=await request('/payment/checkout','POST',{warningVersion:'payment-warning-v1',acknowledged:true},id);
+  if(account?.id!==id||epoch!==generation||r.account!==id)throw error(messages.account_changed,'account_changed');
+  let u;try{u=new URL(r.url);}catch{throw error(messages.payment_unavailable,'payment_unavailable');}
+  if(r.test!==true||!/^\d{1,19}$/.test(String(r.invoice))||u.origin!=='https://auth.robokassa.ru'||u.pathname!=='/Merchant/Index.aspx'||u.username||u.password||u.hash||u.searchParams.getAll('IsTest').join(',')!=='1'||u.searchParams.getAll('OutSum').join(',')!=='799.00'||u.searchParams.getAll('InvId').join(',')!==r.invoice)
+   throw error(messages.payment_unavailable,'payment_unavailable');
+  account.testPayment={...account.testPayment,status:'pending',invoice:r.invoice};$('testPaymentAck').checked=false;renderTestPayment();
+  location.assign(u.href);
+ });
  function applyAccess(allowed,demo=account?.demo){
   if(!account)return false;const wasAllowed=account.workspaceAllowed;let kept=false;
   if(!allowed&&(wasAllowed||frame))kept=closeFrame(true,true);
@@ -121,7 +147,7 @@
   $('workspaceLaunch').hidden=!allowed;$('lockedAccess').hidden=!!allowed;$('openWorkspace').hidden=!allowed;$('features').hidden=!!allowed;$('demo').hidden=!demo;$('accessStatus').textContent=allowed?(demo?'Доступ на тестовом стенде':'Доступ активен'):'Доступ к марафону не активен.';
   if(!allowed)launchStatus('');updateHealthGate();return kept;
  }
- function setAccount(next){if(!next||typeof next.id!=='string'||typeof next.email!=='string')throw error(messages.unavailable,'unavailable');if(account&&account.id!==next.id)invalidate();account=next;sessionPending=false;const passwordField=$('loginForm').elements.password;if(passwordField)passwordField.value='';document.body.classList.add('authenticated');$('accountGreeting').textContent=next.name?'Здравствуйте, '+next.name+'!':'Добро пожаловать!';$('entry').hidden=true;$('signed').hidden=false;$('signedEmail').textContent=next.email;$('profileForm').elements.name.value=next.name||'';applyAccess(next.workspaceAllowed,next.demo);}
+ function setAccount(next){if(!next||typeof next.id!=='string'||typeof next.email!=='string')throw error(messages.unavailable,'unavailable');if(account&&account.id!==next.id)invalidate();account=next;sessionPending=false;const passwordField=$('loginForm').elements.password;if(passwordField)passwordField.value='';document.body.classList.add('authenticated');$('accountGreeting').textContent=next.name?'Здравствуйте, '+next.name+'!':'Добро пожаловать!';$('entry').hidden=true;$('signed').hidden=false;$('signedEmail').textContent=next.email;$('profileForm').elements.name.value=next.name||'';applyAccess(next.workspaceAllowed,next.demo);renderTestPayment();}
  function lost(e){let kept=false;if(e.code==='access'&&account){kept=applyAccess(false);focusAccount();}else if(['auth','account_changed'].includes(e.code)){kept=invalidate();showForm('login');}status(e.message+recoveryMessage(kept));}
  function snapshotError(e,id,generation,f){if(account?.id===id&&epoch===generation&&frame?.contentWindow===f&&['auth','account_changed','access'].includes(e.code))lost(e);throw e;}
  function bound(id,generation,f){if(!account||account.id!==id||epoch!==generation||!frame||frame.contentWindow!==f)throw error('Аккаунт изменился. Откройте личное меню снова.','account_changed');}
@@ -154,10 +180,10 @@
    sessionPending=false;
    if(expected&&expected!==r.account.id){const kept=invalidate();showForm('login');status(messages.account_changed+recoveryMessage(kept));return;}
    if(resolving){if(!link){setAccount(r.account);status(linkNotice||'Вы вошли в личный кабинет.');linkNotice=null;}}
-   else if(account){const before=account.workspaceAllowed,kept=applyAccess(r.account.workspaceAllowed,r.account.demo);account.accessUntil=r.account.accessUntil;if(before&&!r.account.workspaceAllowed){status(messages.access+recoveryMessage(kept));focusAccount();}else if(!before&&r.account.workspaceAllowed)status('Доступ к кабинету восстановлен.');}
+   else if(account){const before=account.workspaceAllowed,kept=applyAccess(r.account.workspaceAllowed,r.account.demo);account.accessUntil=r.account.accessUntil;account.testPayment=r.account.testPayment;renderTestPayment();if(before&&!r.account.workspaceAllowed){status(messages.access+recoveryMessage(kept));focusAccount();}else if(!before&&r.account.workspaceAllowed)status('Доступ к кабинету восстановлен.');}
   }catch(e){if(generation!==epoch||sequence!==sessionRequest||busy)return;if(e.code==='auth'){sessionPending=false;if(account){const kept=invalidate();showForm('login');status(messages.auth+recoveryMessage(kept));}else if(initialCheck){if($('entry').hidden)showForm(link?'link':'login');status(linkNotice||'Войдите или создайте аккаунт.');linkNotice=null;}else if(resolving&&!link){status(linkNotice||'Подключение восстановлено. Войдите или создайте аккаунт.');linkNotice=null;}}else if(resolving){sessionPending=true;if(initialCheck&&$('entry').hidden)showForm(link?'link':'login');status(linkNotice?linkNotice+' '+messages.unavailable:messages.unavailable);}else if(account){status('Не удалось проверить сессию. Проверьте подключение к интернету.');}}finally{if(sessionInFlight===sequence)sessionInFlight=null;}
  }
- async function action(fn){if(busy)return;busy=true;sessionRequest++;linkNotice=null;const controls=Array.from(document.querySelectorAll('button:not(:disabled):not(#openHelp):not(#workspaceHelp):not(#closeHelp):not(#clearHelpSearch)'));controls.forEach(b=>b.disabled=true);try{await fn();}catch(e){lost(e);}finally{busy=false;controls.forEach(b=>b.disabled=false);updateHealthGate();}}
+ async function action(fn){if(busy)return;busy=true;sessionRequest++;linkNotice=null;const controls=Array.from(document.querySelectorAll('button:not(:disabled):not(#openHelp):not(#workspaceHelp):not(#closeHelp):not(#clearHelpSearch)'));controls.forEach(b=>b.disabled=true);try{await fn();}catch(e){lost(e);}finally{busy=false;controls.forEach(b=>b.disabled=false);updateHealthGate();renderTestPayment();}}
  for(const name of ['login','register','forgot'])$(name+'Tab').onclick=()=>showForm(name);
  for(const toggle of document.querySelectorAll('.password-toggle'))toggle.onclick=()=>{const input=toggle.previousElementSibling,show=input.type==='password';input.type=show?'text':'password';toggle.textContent=show?'Скрыть':'Показать';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');};
  $('loginForm').onsubmit=e=>{e.preventDefault();const fields=e.currentTarget.elements,email=fields.email.value,password=fields.password.value;fields.password.value='';action(async()=>{const r=await request('/login','POST',{email,password});invalidate();setAccount(r.account);announceSessionChange();status('Вы вошли в личный кабинет.');});};

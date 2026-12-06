@@ -155,3 +155,44 @@ test('simultaneous CAS recovery and callback settle exactly once, preserving an 
  const [recovery,callback]=await Promise.all([f.ledger.recoverConfirmedPayment(f.args.e,preview.version),service.result({body:new URLSearchParams(fields).toString()},{'content-type':'application/x-www-form-urlencoded'})]);
  assert.equal(recovery.recorded,true);assert.equal(callback.status,200);assert.equal(f.counts().writes,1);assert.equal(f.rows.get(key).value.accessUntil,now+60*DAY);
 });
+function closureFixture(mode='--apply-confirmed-closure'){
+ const f=recoveryFixture(),args=argsOf([mode,'close',invoice,decisionId],actor);
+ const payment={invoice,result_code:0,provider_state:10,finding:'provider_canceled_review_required',changes_made:false};
+ const run=(overrides={})=>f.run({args,verifyPayment:async(inv,status)=>({...payment,local_status:status}),...overrides});
+ return {...f,args,payment,run};
+}
+test('closure preview is read only; apply records once and keeps binding and access',async()=>{
+ const a=closureFixture('--live-read-only');assert.equal((await a.run()).previewOnly,true);assert.equal(a.counts().writes,0);
+ const f=closureFixture(),r=await f.run();assert.equal(r.recorded,true);assert.equal(r.changesMade,true);
+ assert.equal(f.rows.get(key).value.livePayments[0].status,'closed');assert.equal(f.rows.get(key).value.accessUntil,null);
+ assert.ok(f.rows.has('payment:live:'+invoice));assert.equal((await f.run()).duplicate,true);assert.equal(f.counts().writes,1);
+});
+test('closure requires specific permanent unpayability confirmation, write switch, and current provider state 10',async()=>{
+ for(const [overrides,error] of [[{confirm:async()=>false},'closure_not_confirmed'],[{confirm:async(p)=>p.startsWith('Требуется')},'write_not_confirmed'],[{canWrite:false},'write_disabled']]){
+  const f=closureFixture();assert.equal((await f.run(overrides)).error,error);assert.equal(f.counts().writes,0);
+ }
+ for(const change of [{provider_state:60},{provider_state:5},{provider_state:50},{provider_state:100},{result_code:3},{invoice:'100000000000002'}]){
+  const f=closureFixture();assert.equal((await f.run({verifyPayment:async()=>({...f.payment,local_status:'pending',...change})})).error,'provider_not_confirmed');assert.equal(f.counts().writes,0);
+ }
+});
+test('closure blocks stale provider or preview; unknown outcome can be retried exactly',async()=>{
+ let n=0;const f=closureFixture();
+ assert.equal((await f.run({verifyPayment:async()=>++n===1?{...f.payment,local_status:'pending'}:null})).error,'provider_changed');
+ assert.equal(f.counts().writes,0);
+ const g=closureFixture();n=0;assert.equal((await g.run({confirm:async()=>{if(++n===2)g.advance(301000);return true;}})).error,'preview_expired');
+ assert.equal(g.counts().writes,0);
+ const h=closureFixture(),real=h.ledger.recordConfirmedClosure;
+ assert.equal((await h.run({ledger:{...h.ledger,recordConfirmedClosure:async(...a)=>{await real(...a);throw Error('uncertain')}}})).changesMade,'unknown');
+ assert.equal((await h.run()).duplicate,true);assert.equal(h.counts().writes,1);
+});
+test('closed invoice confirmed as paid can be recovered without removing closure audit',async()=>{
+ const f=closureFixture();await f.run();
+ const args=argsOf(['--apply-confirmed-payment','recover',invoice,decisionId],actor);
+ const r=await f.run({args,verifyPayment:async()=>({...f.pendingPayment,local_status:'closed',finding:'provider_paid_local_closed'})});
+ assert.equal(r.recorded,true);const o=f.rows.get(key).value.livePayments[0];assert.equal(o.status,'paid');assert.ok(o.closure);assert.ok(o.recovery);assert.equal(f.rows.get(key).value.accessUntil,now+30*DAY);
+});
+test('closure mode cannot invoke refund or recovery commands',()=>{
+ assert.equal(argsOf(['--apply-confirmed-closure','recover',invoice,decisionId],actor),null);
+ assert.equal(argsOf(['--apply-confirmed-closure','refund',invoice,requestId,'79900',decisionId,'terminate'],actor),null);
+ assert.equal(argsOf(['--apply-confirmed-payment','close',invoice,decisionId],actor),null);
+});

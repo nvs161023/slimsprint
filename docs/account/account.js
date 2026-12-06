@@ -144,27 +144,27 @@
  let liveIntent=null;
  function renderLivePayment(){
   const p=account?.livePayment,panel=$('livePaymentPanel'),button=$('livePaymentStart'),ack=$('livePaymentAck');
-  const present=location.origin==='https://slimsprint.ru'&&account?.demo===false&&p?.amount===79900&&p?.warningVersion==='live-payment-v1'&&['none','pending','paid'].includes(p.status);
+  const present=location.origin==='https://slimsprint.ru'&&account?.demo===false&&p?.amount===79900&&p?.warningVersion==='live-payment-v1'&&['none','pending','paid','closed'].includes(p.status);
   panel.hidden=!present;
   if(!present){ack.checked=false;button.disabled=true;liveIntent=null;$('livePaymentActionStatus').textContent='';return;}
   $('lockedAccess').hidden=true;
   const history=Array.isArray(p.history)?p.history.filter(o=>/^\d{1,19}$/.test(o.invoice)&&o.amount===79900&&liveDate(o.paidAt)):[],list=$('liveHistoryList');
   const validRefund=o=>Number.isSafeInteger(o.refundedAmount)&&o.refundedAmount>0&&o.refundedAmount<=o.amount;
   const lastTerminated=history[0]?.terminated===true&&validRefund(history[0]);
-  const identity=account.id+':'+String(p.previousPaidInvoice)+':'+p.status+':'+history.map(o=>o.invoice+':'+(validRefund(o)?o.refundedAmount:0)+':'+String(o.terminated===true)).join(',');
+  const identity=account.id+':'+String(p.previousPaidInvoice)+':'+String(p.invoice)+':'+p.status+':'+history.map(o=>o.invoice+':'+(validRefund(o)?o.refundedAmount:0)+':'+String(o.terminated===true)).join(',');
   if(liveIntent!==identity){ack.checked=false;liveIntent=identity;$('livePaymentActionStatus').textContent='';}
   const active=account.workspaceAllowed===true,until=liveDate(account.accessUntil),state=$('livePaymentState'),title=$('livePaymentStateTitle'),copy=$('livePaymentStateCopy');
   state.dataset.state=p.status;
   $('livePaymentBadge').textContent=active?'Доступ активен':'30 дней';
-  title.textContent=p.status==='pending'?'Ожидаем подтверждение оплаты':active?'Доступ активен':lastTerminated?'Доступ по заказу прекращён':p.status==='paid'?'Срок доступа закончился':'Доступ ещё не оформлен';
-  copy.textContent=p.status==='pending'?'Если вы уже оплатили, не повторяйте оплату. Нажмите «Проверить статус»; если доступ не появился, напишите в поддержку и укажите номер счёта. '+(/^\d{1,19}$/.test(p.invoice)?'Счёт № '+p.invoice+'. ':'')+(active&&until?'Текущий доступ до '+until+'.':''):active?'Ваш доступ до '+until+'. При продлении добавятся 30 дней.':lastTerminated?'Возврат по последнему заказу подтверждён. Подробнее — в истории платежей.':p.status==='paid'?'Можно оформить следующие 30 дней.':'Оплата подтверждается сервером, после чего доступ откроется автоматически.';
+  title.textContent=p.status==='pending'?'Ожидаем подтверждение оплаты':p.status==='closed'?'Предыдущий счёт закрыт':active?'Доступ активен':lastTerminated?'Доступ по заказу прекращён':p.status==='paid'?'Срок доступа закончился':'Доступ ещё не оформлен';
+  copy.textContent=p.status==='pending'?'Если вы уже оплатили, не повторяйте оплату. Проверьте статус. Если платёж отменён или не проходит, напишите в поддержку и укажите номер счёта. '+(/^\d{1,19}$/.test(p.invoice)?'Счёт № '+p.invoice+'. ':'')+(active&&until?'Текущий доступ до '+until+'.':''):p.status==='closed'?('Предыдущая попытка закрыта после сверки. '+(/^\d{1,19}$/.test(p.invoice)?'Счёт № '+p.invoice+'. ':'')+(p.available?'Можно начать новую оплату. ':'')+(active&&until?'Текущий доступ до '+until+'.':'')):active?'Ваш доступ до '+until+'. При продлении добавятся 30 дней.':lastTerminated?'Возврат по последнему заказу подтверждён. Подробнее — в истории платежей.':p.status==='paid'?'Можно оформить следующие 30 дней.':'Оплата подтверждается сервером, после чего доступ откроется автоматически.';
   if(!p.available&&p.status!=='pending')copy.textContent+=' Новые платежи пока недоступны.';
   const showOffer=p.available===true&&p.status!=='pending';
   $('liveOfferKicker').textContent=showOffer?'Стартовое предложение':'Стоимость доступа';
   $('liveSavings').hidden=!showOffer;
   $('liveRegular').hidden=!showOffer;
   $('livePaymentControls').hidden=p.available!==true;
-  button.textContent=busy?'Подождите…':p.status==='pending'?'Продолжить текущий платёж':active?'Продлить на 30 дней · 799 ₽':'Получить доступ за 799 ₽ →';
+  button.textContent=busy?'Подождите…':p.status==='pending'?'Продолжить текущий платёж':p.status==='closed'?'Начать новую оплату · 799 ₽':active?'Продлить на 30 дней · 799 ₽':'Получить доступ за 799 ₽ →';
   button.disabled=busy||p.available!==true||!ack.checked;
   $('livePaymentRefresh').disabled=busy;
   const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:n%100?2:0,maximumFractionDigits:2}).format(n/100);
@@ -191,7 +191,7 @@
   const id=account?.id,generation=epoch,p=account?.livePayment;
   if(location.origin!=='https://slimsprint.ru'||!id||account.demo||p?.available!==true||!$('livePaymentAck').checked)return;
   $('livePaymentStart').textContent='Готовим безопасный переход…';$('livePaymentActionStatus').textContent='Готовим счёт. Не закрывайте страницу.';
-  try{const r=await request('/payment/checkout','POST',{warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:p.previousPaidInvoice},id);
+  try{const r=await request('/payment/checkout','POST',{warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:p.previousPaidInvoice,previousInvoice:p.invoice},id);
   if(account?.id!==id||epoch!==generation||r.account!==id)throw error(messages.account_changed,'account_changed');
   let u;try{u=new URL(r.url);}catch{throw error(messages.payment_unavailable,'payment_unavailable');}
   if(r.test!==false||!/^\d{1,19}$/.test(r.invoice)||u.origin!=='https://auth.robokassa.ru'||u.pathname!=='/Merchant/Index.aspx'||u.username||u.password||u.hash||

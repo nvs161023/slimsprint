@@ -291,7 +291,7 @@ test('production account routes real payment only on production origin with expl
  const f=fixture(false,null,cfg,'https://slimsprint.ru'),a=await f.register('live@example.test'),id=a.data.account.id;
  assert.equal(a.data.account.workspaceAllowed,false);assert.equal(a.data.account.testPayment,undefined);
  assert.equal(a.data.account.livePayment.status,'none');
- const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null};
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null,previousInvoice:null};
  const start=await f.call('POST','/payment/checkout',ack,a.cookie,id);assert.equal(start.statusCode,200);assert.equal(start.data.test,false);
  const invoice=start.data.invoice,marker='slimsprint-live-v1',sum='799.000000';
  const result=await f.handler({httpMethod:'POST',path:'/payment/result',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({InvId:invoice,OutSum:sum,Shp_mode:marker,SignatureValue:signature([sum,invoice,cfg.password2,'Shp_mode='+marker].join(':'),'sha256')}).toString()});
@@ -302,7 +302,7 @@ test('confirmed internal refund updates session and workspace gate; client canno
  const {createLivePayments}=require('./live-payments');
  const cfg={...payConfig,checkoutEnabled:true},origin='https://slimsprint.ru',clock=1700000000000;
  const f=fixture(false,null,cfg,origin),a=await f.register('refund@example.test'),id=a.data.account.id;
- const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null};
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null,previousInvoice:null};
  const start=await f.call('POST','/payment/checkout',ack,a.cookie,id),invoice=start.data.invoice,marker='slimsprint-live-v1',sum='799.000000';
  const result=await f.handler({httpMethod:'POST',path:'/payment/result',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({InvId:invoice,OutSum:sum,Shp_mode:marker,SignatureValue:signature([sum,invoice,cfg.password2,'Shp_mode='+marker].join(':'),'sha256')}).toString()});
  assert.equal(result.statusCode,200);assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
@@ -321,7 +321,7 @@ test('confirmed internal refund updates session and workspace gate; client canno
 test('missing payment recovery is internal only; confirmed recovery grants access without exposing audit metadata',async()=>{
  const {createLiveLedger}=require('./live-refund-ledger'),cfg={...payConfig,checkoutEnabled:true},origin='https://slimsprint.ru',clock=1700000000000;
  const f=fixture(false,null,cfg,origin),a=await f.register('recovery@example.test'),id=a.data.account.id;
- const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null};
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null,previousInvoice:null};
  const start=await f.call('POST','/payment/checkout',ack,a.cookie,id),invoice=start.data.invoice;
  const e={invoice,decisionId:'22222222-3333-4444-8555-666666666666',operatorId:'operator-unit',providerConfirmed:true,cabinetVerified:true};
  assert.equal((await f.call('POST','/payment/recover',e,a.cookie,id)).statusCode,404);

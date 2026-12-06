@@ -41,6 +41,11 @@ class ReconciliationTests(unittest.TestCase):
         self.assertFalse(report["changes_made"])
         self.assertNotIn("private", str(report))
 
+    def test_closed_late_payment(self):
+        report = r.reconcile_payment(xml(), INV, "closed")
+        self.assertEqual(report["finding"], "provider_paid_local_closed")
+        self.assertFalse(report["changes_made"])
+
     def test_paid_match(self):
         self.assertEqual(r.reconcile_payment(xml(), INV, "paid")["action"], "no_payment_status_discrepancy")
 

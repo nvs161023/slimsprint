@@ -35,9 +35,9 @@ function createLivePayments({repo,config,origin,demo,now=Date.now,newInvoice=()=
  const {binding,orders,recordConfirmedRefund,settlePayment}=createLiveLedger({repo,merchant,now});
  function status(u){
   const list=orders(u);if(!list)return {available:false,status:'unavailable'};
-  const pending=list.find(o=>o.status==='pending'),last=list.filter(o=>o.status==='paid').at(-1);
-  return {available:checkoutEnabled&&(!!pending||(!pending&&list.length<120)),status:pending?'pending':last?'paid':'none',amount:PRICE,warningVersion:WARNING_VERSION,
-   invoice:pending?.invoice||last?.invoice||null,previousPaidInvoice:last?.invoice||null,accessUntil:u.accessUntil||null,
+  const pending=list.find(o=>o.status==='pending'),last=list.filter(o=>o.status==='paid').at(-1),latest=list.at(-1),closed=!pending&&latest?.status==='closed'?latest:null;
+  return {available:checkoutEnabled&&(!!pending||(!pending&&list.length<120)),status:pending?'pending':closed?'closed':last?'paid':'none',amount:PRICE,warningVersion:WARNING_VERSION,
+   invoice:pending?.invoice||closed?.invoice||last?.invoice||null,previousPaidInvoice:last?.invoice||null,accessUntil:u.accessUntil||null,
    history:list.filter(o=>o.status==='paid').slice(-12).reverse().map(o=>({invoice:o.invoice,paidAt:o.paidAt,accessUntil:o.accessUntil,amount:o.amount,refundedAmount:refunded(o),terminated:terminated(o),lastRefundAt:o.refunds?.at(-1)?.recordedAt||null}))};
  }
  function url(invoice,email){
@@ -49,14 +49,16 @@ function createLivePayments({repo,config,origin,demo,now=Date.now,newInvoice=()=
  }
  async function checkout(context,body){
   if(!checkoutEnabled)return {error:'payment_unavailable'};
-  if(!body||Object.keys(body).length!==3||body.warningVersion!==WARNING_VERSION||body.acknowledged!==true||!(body.previousPaidInvoice===null||validInvoice(body.previousPaidInvoice)))return {error:'payment_ack'};
+  if(!body||Object.keys(body).length!==4||body.warningVersion!==WARNING_VERSION||body.acknowledged!==true||!(body.previousPaidInvoice===null||validInvoice(body.previousPaidInvoice))||!(body.previousInvoice===null||validInvoice(body.previousInvoice)))return {error:'payment_ack'};
   const key=context.userKey,id=context.user.value.id,generation=context.user.value.generation;
   for(let n=0;n<4;n++){
    const row=n===0?context.user:await repo.get(key),u=row?.value;
    if(!u||u.id!==id||u.generation!==generation||!u.verified)return {error:'account_changed'};
    const list=orders(u);if(!list)return {error:'payment_unavailable'};
    if((list.filter(o=>o.status==='paid').at(-1)?.invoice||null)!==body.previousPaidInvoice)return {error:'conflict'};
-   const pending=list.find(o=>o.status==='pending');
+   const pending=list.find(o=>o.status==='pending'),lastFinal=list.filter(o=>o.status!=='pending').at(-1)?.invoice||null;
+   // An old resume click must never create a new invoice after closure.
+   if(body.previousInvoice!==lastFinal&&body.previousInvoice!==pending?.invoice)return {error:'conflict'};
    if(pending){
     if(!binding((await repo.get(indexKey(pending.invoice)))?.value,key,id,pending.invoice))return {error:'payment_unavailable'};
     return {account:id,invoice:pending.invoice,test:false,url:url(pending.invoice,u.email)};

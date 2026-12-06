@@ -16,6 +16,7 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={'width':width,'height':900})
         errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
         current={'account':account('none')}
+        requests=[]
         def route(r):
             url=r.request.url
             if url==ORIGIN+'/account/':r.fulfill(status=200,content_type='text/html',body=(ASSETS/'index.html').read_text())
@@ -23,6 +24,9 @@ with sync_playwright() as p:
             elif url==ORIGIN+'/account/account.js':r.fulfill(status=200,content_type='application/javascript',body=(ASSETS/'account.js').read_text())
             elif url==ORIGIN+'/account/account.css':r.fulfill(status=200,content_type='text/css',body=(ASSETS/'account.css').read_text())
             elif url==ORIGIN+'/mock-api/session':r.fulfill(status=200,content_type='application/json',body=json.dumps(current))
+            elif url==ORIGIN+'/mock-api/payment/checkout':
+                requests.append(r.request.post_data_json)
+                r.fulfill(status=409,content_type='application/json',body='{"error":"conflict"}')
             else:r.abort()
         page.route('**/*',route)
         page.goto(ORIGIN+'/account/')
@@ -46,6 +50,22 @@ with sync_playwright() as p:
         assert page.locator('#liveSavings').is_hidden()
         assert page.locator('#liveRegular').is_hidden()
         assert 'Продолжить текущий платёж' in page.locator('#livePaymentStart').inner_text()
+        page.locator('#livePaymentAck').check()
+        current['account']=account('closed')
+        page.locator('#livePaymentRefresh').click();page.get_by_text('Предыдущий счёт закрыт',exact=True).wait_for()
+        assert 'Начать новую оплату · 799 ₽' in page.locator('#livePaymentStart').inner_text()
+        assert 'Можно начать новую оплату' in page.locator('#livePaymentStateCopy').inner_text()
+        assert page.locator('#livePaymentStart').is_disabled()
+        assert page.locator('#liveSavings').is_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'closed screen overflow {width}'
+        page.locator('#livePaymentAck').check()
+        page.locator('#livePaymentStart').click()
+        page.get_by_text('Статус изменился. Нажмите «Проверить статус», прежде чем повторить оплату.',exact=True).wait_for()
+        assert requests[-1]==dict(warningVersion='live-payment-v1',acknowledged=True,previousPaidInvoice=None,previousInvoice='100000000000000')
+        assert page.locator('#livePaymentStart').is_disabled()
+        current['account']=account('closed',False)
+        page.locator('#livePaymentRefresh').click();page.locator('#livePaymentControls').wait_for(state='hidden')
+        assert 'Новые платежи пока недоступны' in page.locator('#livePaymentStateCopy').inner_text()
         current['account']=account('paid')
         page.locator('#livePaymentRefresh').click();page.get_by_text('Доступ активен',exact=True).first.wait_for()
         assert page.locator('#liveHistory').is_visible()
@@ -70,6 +90,6 @@ with sync_playwright() as p:
         assert page.locator('#liveSavings').is_hidden()
         assert page.locator('#liveRegular').is_hidden()
         assert not errors,errors
-        print(f'{width}px: initial, consent, pending, paid, partial/full refunds, disabled passed; no browser JS errors')
+        print(f'{width}px: initial, consent, pending, closed, paid, partial/full refunds, disabled passed; no browser JS errors')
         page.close()
     browser.close()

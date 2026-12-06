@@ -4,7 +4,7 @@ const {createLivePayments,liveConfigFromEnv,WARNING_VERSION,MARKER}=require('./l
 const {signature,DAY}=require('../payment-core');
 const ORIGIN='https://slimsprint.ru', key='user:'+'a'.repeat(64),id='test-user',now=1700000000000;
 const config={merchant:'synthetic-store',password1:'unit-only-robokassa-live-first',password2:'unit-only-robokassa-live-second',algorithm:'sha256',checkoutEnabled:true};
-const ack=previousPaidInvoice=>({warningVersion:WARNING_VERSION,acknowledged:true,previousPaidInvoice});
+const ack=(previousPaidInvoice,previousInvoice=previousPaidInvoice)=>({warningVersion:WARNING_VERSION,acknowledged:true,previousPaidInvoice,previousInvoice});
 function fixture(c=config){
  const rows=new Map([[key,{version:1,value:{id,email:'a@example.test',generation:'unit',verified:true,accessUntil:null}}]]);
  let invoice=100000000000000,clock=now;
@@ -124,4 +124,46 @@ test('refund index reservation recovers on exact retry after account CAS content
  f.repo.cas=async(k,...rest)=>k===key?false:cas(k,...rest);
  assert.equal((await f.payments.recordConfirmedRefund(e)).error,'conflict');assert.equal((await f.read()).accessUntil,now+30*DAY);
  f.repo.cas=cas;assert.equal((await f.payments.recordConfirmedRefund(e)).recorded,true);assert.equal((await f.read()).accessUntil,null);
+});
+const closureEvidence=invoice=>({invoice,decisionId:'33333333-4444-4555-8666-777777777777',operatorId:'operator-unit',providerState:10,permanentlyUnpayable:true,noFundsConfirmed:true});
+function ledgerFor(f){return require('./live-refund-ledger').createLiveLedger({repo:f.repo,merchant:config.merchant,now:()=>now});}
+async function close(f,invoice){const l=ledgerFor(f),e=closureEvidence(invoice),p=await l.previewClosure(e);assert.equal(p.status,'pending');return l.recordConfirmedClosure(e,p.version);}
+test('confirmed closure permits a new purchase only with refreshed invoice consent; no access change',async()=>{
+ const f=fixture(),p=f.payments,paid=await pay(f),a=await p.checkout(await f.context(),ack(paid));
+ const before=await f.read();assert.equal((await close(f,a.invoice)).recorded,true);
+ const status=p.publicStatus(await f.read());assert.equal(status.status,'closed');assert.equal(status.invoice,a.invoice);assert.equal(status.previousPaidInvoice,paid);assert.equal(status.accessUntil,before.accessUntil);
+ assert.equal((await p.checkout(await f.context(),ack(paid))).error,'conflict');
+ const next=await p.checkout(await f.context(),ack(paid,a.invoice));assert.notEqual(next.invoice,a.invoice);assert.ok(next.invoice);
+ assert.equal((await p.checkout(await f.context(),ack(paid,next.invoice))).invoice,next.invoice);
+ assert.equal((await f.read()).accessUntil,before.accessUntil);
+ assert.ok(await f.repo.get('payment:live:'+a.invoice));
+ assert.equal((await ledgerFor(f).recordConfirmedClosure(closureEvidence(a.invoice),1)).duplicate,true);
+});
+test('late signed payment for closed invoice is honored once even after replacement settles; newest settlement guards stale checkout',async()=>{
+ const f=fixture(),p=f.payments,a=await p.checkout(await f.context(),ack(null));
+ await close(f,a.invoice);
+ const b=await p.checkout(await f.context(),ack(null,a.invoice));
+ assert.equal((await p.result(f.callback(b.invoice),f.h)).status,200);
+ assert.equal((await p.result(f.callback(a.invoice),f.h)).status,200);
+ const u=await f.read(),s=p.publicStatus(u);
+ assert.equal(u.accessUntil,now+60*DAY);assert.equal(s.previousPaidInvoice,a.invoice);
+ assert.deepEqual(s.history.map(o=>o.invoice),[a.invoice,b.invoice]);assert.equal(u.livePayments.at(-1).closure.method,'provider_confirmed_closure');
+ assert.equal((await p.checkout(await f.context(),ack(b.invoice))).error,'conflict');
+ assert.equal((await p.result(f.callback(a.invoice),f.h)).status,200);assert.equal((await f.read()).accessUntil,now+60*DAY);
+});
+test('closure rejects incomplete evidence, stale revision, paid order and racing callback',async()=>{
+ const f=fixture(),l=ledgerFor(f),a=await f.payments.checkout(await f.context(),ack(null)),e=closureEvidence(a.invoice);
+ for(const change of [{providerState:60},{permanentlyUnpayable:false},{noFundsConfirmed:false},{operatorId:''}])assert.equal((await l.previewClosure({...e,...change})).error,'invalid_closure');
+ const preview=await l.previewClosure(e);assert.equal((await l.recordConfirmedClosure(e,preview.version-1)).error,'preview_stale');
+ const [closed,paid]=await Promise.all([l.recordConfirmedClosure(e,preview.version),f.payments.result(f.callback(a.invoice),f.h)]);
+ assert.equal(paid.status,200);assert.ok(closed.recorded||closed.error==='conflict'||closed.error==='already_paid');
+ assert.equal((await f.read()).accessUntil,now+30*DAY);assert.equal((await l.previewClosure(e)).error,'already_paid');
+});
+test('late payment while replacement pending does not replace or lose that pending invoice',async()=>{
+ const f=fixture(),p=f.payments,a=await p.checkout(await f.context(),ack(null));await close(f,a.invoice);
+ const b=await p.checkout(await f.context(),ack(null,a.invoice));await p.result(f.callback(a.invoice),f.h);
+ const s=p.publicStatus(await f.read());assert.equal(s.status,'pending');assert.equal(s.invoice,b.invoice);assert.equal(s.previousPaidInvoice,a.invoice);
+ assert.equal((await p.checkout(await f.context(),ack(null,b.invoice))).error,'conflict');
+ assert.equal((await p.checkout(await f.context(),ack(a.invoice,b.invoice))).invoice,b.invoice);
+ await p.result(f.callback(b.invoice),f.h);assert.equal((await f.read()).accessUntil,now+60*DAY);
 });

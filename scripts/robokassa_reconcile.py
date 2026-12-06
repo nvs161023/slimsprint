@@ -130,7 +130,7 @@ def code(parent):
 
 
 def reconcile_payment(payload, invoice, local_status):
-    if not valid_invoice(invoice) or local_status not in ("pending", "paid"):
+    if not valid_invoice(invoice) or local_status not in ("pending", "paid", "closed"):
         raise ReconciliationError("invalid local order reference")
     root = parse_xml(payload)
     result = code(single(root, "Result"))
@@ -166,8 +166,8 @@ def reconcile_payment(payload, invoice, local_status):
                    "live_marker_matches": markers == [MARKER]})
     if not all(report[k] for k in ("amount_matches", "currency_matches", "live_marker_matches")):
         report["finding"] = "payment_details_mismatch"
-    elif local_status == "pending":
-        report["finding"] = "provider_paid_local_pending"
+    elif local_status in ("pending", "closed"):
+        report["finding"] = "provider_paid_local_" + local_status
         report["action"] = "investigate_missing_callback"
     else:
         report["finding"] = "payment_status_matches"
@@ -228,7 +228,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     pay = sub.add_parser("payment", help="compare an existing live invoice")
     pay.add_argument("--invoice", required=True)
-    pay.add_argument("--local-status", choices=["pending", "paid"], required=True)
+    pay.add_argument("--local-status", choices=["pending", "paid", "closed"], required=True)
     refund = sub.add_parser("refund", help="check an existing provider refund request, never create one")
     refund.add_argument("--request-id", required=True)
     refund.add_argument("--expected-kopecks", required=True, type=int)

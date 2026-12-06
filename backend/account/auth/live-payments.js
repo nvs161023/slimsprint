@@ -32,7 +32,7 @@ function parseLiveCallback(event,h){
 function createLivePayments({repo,config,origin,demo,now=Date.now,newInvoice=()=>String(crypto.randomInt(100000000000000,281474976710655))}){
  if(origin!==ORIGIN||demo!==false||!validConfig(config))return null;
  const {merchant,password1,password2,algorithm}=config,checkoutEnabled=config.checkoutEnabled===true;
- const {binding,orders,recordConfirmedRefund}=createLiveLedger({repo,merchant,now});
+ const {binding,orders,recordConfirmedRefund,settlePayment}=createLiveLedger({repo,merchant,now});
  function status(u){
   const list=orders(u);if(!list)return {available:false,status:'unavailable'};
   const pending=list.find(o=>o.status==='pending'),last=list.filter(o=>o.status==='paid').at(-1);
@@ -72,17 +72,9 @@ function createLivePayments({repo,config,origin,demo,now=Date.now,newInvoice=()=
  }
  async function result(event,h){
   const p=parseLiveCallback(event,h);if(!p||!verifyResult(p,password2,algorithm))return {status:400,text:'invalid'};
-  const invoice=p.InvId,b=(await repo.get(indexKey(invoice)))?.value;
-  if(!b||typeof b.userKey!=='string'||!/^user:[0-9a-f]{64}$/.test(b.userKey)||!binding(b,b.userKey,b.userId,invoice))return {status:400,text:'invalid'};
-  for(let n=0;n<4;n++){
-   const row=await repo.get(b.userKey),u=row?.value,list=u&&orders(u),o=list?.find(o=>o.invoice===invoice);
-   if(!u||u.id!==b.userId||!u.verified||!o)return {status:400,text:'invalid'};
-   if(o.status==='paid')return {status:200,text:'OK'+invoice};
-   const paidAt=now(),until=Math.max(paidAt,Number.isSafeInteger(u.accessUntil)?u.accessUntil:0)+30*DAY;
-   if(!Number.isSafeInteger(until))return {status:503,text:'unavailable'};
-   const next={...u,accessUntil:until,livePayments:list.map(x=>x.invoice===invoice?{...x,status:'paid',paidAt,accessUntil:until}:x)};
-   if(await repo.cas(b.userKey,row.version,next,null))return {status:200,text:'OK'+invoice};
-  }
+  const invoice=p.InvId,r=await settlePayment(invoice);
+  if(r.recorded)return {status:200,text:'OK'+invoice};
+  if(['invalid_invoice','unknown_invoice','account_or_ledger_invalid'].includes(r.error))return {status:400,text:'invalid'};
   return {status:503,text:'unavailable'};
  }
  return {checkout,result,publicStatus:status,recordConfirmedRefund};

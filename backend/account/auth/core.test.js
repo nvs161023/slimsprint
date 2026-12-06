@@ -318,3 +318,19 @@ test('confirmed internal refund updates session and workspace gate; client canno
  assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,403);
  assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id)).statusCode,403);
 });
+test('missing payment recovery is internal only; confirmed recovery grants access without exposing audit metadata',async()=>{
+ const {createLiveLedger}=require('./live-refund-ledger'),cfg={...payConfig,checkoutEnabled:true},origin='https://slimsprint.ru',clock=1700000000000;
+ const f=fixture(false,null,cfg,origin),a=await f.register('recovery@example.test'),id=a.data.account.id;
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null};
+ const start=await f.call('POST','/payment/checkout',ack,a.cookie,id),invoice=start.data.invoice;
+ const e={invoice,decisionId:'22222222-3333-4444-8555-666666666666',operatorId:'operator-unit',providerConfirmed:true,cabinetVerified:true};
+ assert.equal((await f.call('POST','/payment/recover',e,a.cookie,id)).statusCode,404);
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,403);
+ const ledger=createLiveLedger({repo:f.repo,merchant:cfg.merchant,now:()=>clock});
+ const preview=await ledger.previewRecovery(e);assert.ok(preview.version);
+ assert.equal((await ledger.recoverConfirmedPayment(e,preview.version)).recorded,true);
+ const session=await f.call('GET','/session',null,a.cookie,id);assert.equal(session.data.account.workspaceAllowed,true);
+ assert.equal(session.data.account.livePayment.status,'paid');assert.equal(session.data.account.livePayment.history.length,1);
+ assert.ok(!JSON.stringify(session.data).includes(e.decisionId)&&!JSON.stringify(session.data).includes(e.operatorId));
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
+});

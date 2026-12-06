@@ -78,3 +78,80 @@ test('provider refund request cannot be reused for a different account',async()=
  const args={...f.args,invoice:other,e:{...f.args.e,invoice:other}};
  const r=await f.run({args,verifyPayment:async()=>({...f.payment,invoice:other})});assert.equal(r.error,'refund_id_conflict');assert.equal(f.rows.get(otherKey).value.accessUntil,now+30*DAY);
 });
+function recoveryFixture(mode='--apply-confirmed-payment'){
+ const f=fixture(),row=f.rows.get(key).value,o=row.livePayments[0];
+ delete o.paidAt;delete o.accessUntil;o.status='pending';row.accessUntil=null;
+ const args=argsOf([mode,'recover',invoice,decisionId],actor);
+ const payment={...f.payment,local_status:'pending',finding:'provider_paid_local_pending'};
+ const run=(overrides={})=>f.run({args,verifyPayment:async(inv,status)=>status==='paid'?f.payment:payment,...overrides});
+ return {...f,args,pendingPayment:payment,run};
+}
+test('missing callback recovery preview is read only and displays full period from activation',async()=>{
+ const f=recoveryFixture('--live-read-only');f.advance(4*DAY);
+ const r=await f.run();assert.equal(r.previewOnly,true);assert.equal(r.afterAccessUntil,now+34*DAY);
+ assert.equal(f.counts().writes,0);assert.equal(f.rows.get(key).value.accessUntil,null);
+});
+test('confirmed recovery records one period and private audit reason; retry is idempotent',async()=>{
+ const f=recoveryFixture(),r=await f.run();assert.equal(r.recorded,true);assert.equal(r.accessUntil,now+30*DAY);assert.equal(f.counts().writes,1);
+ const o=f.rows.get(key).value.livePayments[0];assert.equal(o.status,'paid');assert.equal(o.recovery.decisionId,decisionId);assert.equal(o.recovery.operatorId,actor);assert.equal(o.recovery.method,'operator_reconciliation');
+ const again=await f.run();assert.equal(again.duplicate,true);assert.equal(f.counts().writes,1);
+});
+test('recovery requires explicit cabinet verification, write permission and second confirmation',async()=>{
+ for(const [overrides,error] of [[{confirm:async()=>false},'cabinet_not_confirmed'],[{confirm:async(p)=>p.startsWith('В официальном')},'write_not_confirmed'],[{canWrite:false},'write_disabled']]){
+  const f=recoveryFixture();assert.equal((await f.run(overrides)).error,error);assert.equal(f.counts().writes,0);
+ }
+});
+test('recovery refuses non-final, foreign, wrong amount or test payment status',async()=>{
+ for(const change of [{provider_state:50},{invoice:'100000000000002'},{provider_out_kopecks:79800},{live_marker_matches:false},{currency_matches:false},{result_code:3},null]){
+  const f=recoveryFixture(),r=await f.run({verifyPayment:async()=>change?{...f.pendingPayment,...change}:null});
+  assert.equal(r.error,'provider_not_confirmed');assert.equal(f.counts().writes,0);
+ }
+});
+test('provider change or expired preview stops recovery without writes',async()=>{
+ const f=recoveryFixture();let calls=0;
+ assert.equal((await f.run({verifyPayment:async()=>++calls===1?f.pendingPayment:null})).error,'provider_changed');assert.equal(f.counts().writes,0);
+ const g=recoveryFixture();let n=0;assert.equal((await g.run({confirm:async()=>{if(++n===2)g.advance(301000);return true;}})).error,'preview_expired');assert.equal(g.counts().writes,0);
+});
+test('recovery refuses a stale account revision and permits a fresh preview',async()=>{
+ const f=recoveryFixture();let n=0;
+ assert.equal((await f.run({confirm:async()=>{if(++n===2){const row=await f.repo.get(key);await f.repo.cas(key,row.version,{...row.value,name:'edited'});}return true;}})).error,'preview_stale');
+ assert.equal(f.rows.get(key).value.accessUntil,null);assert.equal((await f.run()).recorded,true);
+});
+test('recovery and real signed callback share one atomic access grant',async()=>{
+ const f=recoveryFixture(),{createLivePayments,MARKER}=require('../backend/account/auth/live-payments'),{signature}=require('../backend/account/payment-core');
+ const config={merchant,password1:'unit-only-password-one',password2:'unit-only-password-two',algorithm:'sha256',checkoutEnabled:false};
+ const service=createLivePayments({repo:f.repo,config,origin:'https://slimsprint.ru',demo:false,now:()=>now});
+ const fields={InvId:invoice,OutSum:'799.00',Shp_mode:MARKER,SignatureValue:signature(['799.00',invoice,config.password2,'Shp_mode='+MARKER].join(':'),'sha256')};
+ const callback=()=>service.result({body:new URLSearchParams(fields).toString()},{'content-type':'application/x-www-form-urlencoded'});
+ let n=0,callbackResult;
+ const r=await f.run({confirm:async()=>{if(++n===2){callbackResult=await callback();}return true;}});
+ assert.equal(callbackResult.status,200);assert.equal(r.duplicate,true);assert.equal(f.rows.get(key).value.accessUntil,now+30*DAY);assert.equal(f.counts().writes,1);
+ assert.equal((await callback()).status,200);assert.equal(f.counts().writes,1);
+});
+test('unknown outcome recovery can be checked and safely retried, no second grant',async()=>{
+ const f=recoveryFixture(),real=f.ledger.recoverConfirmedPayment;
+ const r=await f.run({ledger:{...f.ledger,recoverConfirmedPayment:async(...a)=>{await real(...a);throw Error('uncertain')}}});
+ assert.equal(r.changesMade,'unknown');assert.equal((await f.run()).duplicate,true);assert.equal(f.counts().writes,1);
+});
+test('recovery after confirmed refund does not restore terminated access',async()=>{
+ const f=recoveryFixture();assert.equal((await f.run()).recorded,true);
+ assert.equal((await f.ledger.recordConfirmedRefund({invoice,requestId,decisionId,operatorId:actor,amount:79900,terminateOrder:true,providerStatus:'finished',originalInvoiceVerified:true})).recorded,true);
+ assert.equal(f.rows.get(key).value.accessUntil,null);assert.equal((await f.run()).duplicate,true);assert.equal(f.rows.get(key).value.accessUntil,null);
+});
+test('new recovery cannot be invoked using refund mode or missing decision id',()=>{
+ assert.equal(argsOf(['--apply-confirmed-refund','recover',invoice,decisionId],actor),null);
+ assert.equal(argsOf(['--apply-confirmed-payment','recover',invoice],actor),null);
+ assert.equal(argsOf(['--apply-confirmed-payment','refund',invoice,requestId,'79900',decisionId,'terminate'],actor),null);
+});
+test('simultaneous CAS recovery and callback settle exactly once, preserving an earlier paid period',async()=>{
+ const f=recoveryFixture(),{createLivePayments,MARKER}=require('../backend/account/auth/live-payments'),{signature}=require('../backend/account/payment-core');
+ const row=f.rows.get(key).value,oldInvoice='100000000000022';
+ row.livePayments.unshift({mode:'live',invoice:oldInvoice,merchant,amount:79900,warningVersion:'live-payment-v1',createdAt:now,paidAt:now,status:'paid',accessUntil:now+30*DAY});
+ row.accessUntil=now+30*DAY;
+ const config={merchant,password1:'unit-only-password-one',password2:'unit-only-password-two',algorithm:'sha256',checkoutEnabled:false};
+ const service=createLivePayments({repo:f.repo,config,origin:'https://slimsprint.ru',demo:false,now:()=>now});
+ const fields={InvId:invoice,OutSum:'799.00',Shp_mode:MARKER,SignatureValue:signature(['799.00',invoice,config.password2,'Shp_mode='+MARKER].join(':'),'sha256')};
+ const preview=await f.ledger.previewRecovery(f.args.e);assert.equal(preview.afterAccessUntil,now+60*DAY);
+ const [recovery,callback]=await Promise.all([f.ledger.recoverConfirmedPayment(f.args.e,preview.version),service.result({body:new URLSearchParams(fields).toString()},{'content-type':'application/x-www-form-urlencoded'})]);
+ assert.equal(recovery.recorded,true);assert.equal(callback.status,200);assert.equal(f.counts().writes,1);assert.equal(f.rows.get(key).value.accessUntil,now+60*DAY);
+});

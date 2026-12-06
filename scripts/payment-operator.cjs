@@ -4,16 +4,20 @@
 const path=require('node:path');
 const {execFile}=require('node:child_process'),{promisify}=require('node:util');
 const exec=promisify(execFile);
-const {createLiveLedger,validEvidence}=require('../backend/account/auth/live-refund-ledger');
+const {createLiveLedger,validEvidence,validRecovery}=require('../backend/account/auth/live-refund-ledger');
 const {validInvoice,PRICE}=require('../backend/account/payment-core');
 const MERCHANT='slimsprint.ru',PREVIEW_TTL=5*60*1000;
 const fail=error=>({error,changesMade:false});
 const operatorId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(s);
 function argsOf(argv,actor){
  const [mode,command,invoice,requestId,amountText,decisionId,decision,...extra]=argv;
- if(!['--live-read-only','--apply-confirmed-refund'].includes(mode)||!validInvoice(invoice)||extra.length)return null;
+ if(!['--live-read-only','--apply-confirmed-refund','--apply-confirmed-payment'].includes(mode)||!validInvoice(invoice)||extra.length)return null;
  if(command==='inspect'&&mode==='--live-read-only'&&argv.length===3)return {mode,command,invoice};
- if(command!=='refund'||argv.length!==7||!['terminate','keep'].includes(decision)||!operatorId(actor)||!/^\d{1,5}$/.test(amountText))return null;
+ if(command==='recover'&&['--live-read-only','--apply-confirmed-payment'].includes(mode)&&argv.length===4){
+  const e={invoice,decisionId:requestId,operatorId:actor,providerConfirmed:true,cabinetVerified:true};
+  return validRecovery(e)?{mode,command,invoice,e}:null;
+ }
+ if(command!=='refund'||mode==='--apply-confirmed-payment'||argv.length!==7||!['terminate','keep'].includes(decision)||!operatorId(actor)||!/^\d{1,5}$/.test(amountText))return null;
  const e={invoice,requestId,amount:Number(amountText),decisionId,operatorId:actor,terminateOrder:decision==='terminate',providerStatus:'finished',originalInvoiceVerified:true};
  return validEvidence(e)?{mode,command,invoice,e}:null;
 }
@@ -31,8 +35,8 @@ function configOf(env){
  if(!accessKeyId||!secretAccessKey||typeof password2!=='string'||password2.length<16||password2.length>128||/[:\s\x00-\x1f\x7f]/.test(password2)||!['sha256','sha512','md5'].includes(algorithm))return null;
  return {actor:env.SLIMSPRINT_OPERATOR_ID,endpoint:url.href,table,accessKeyId,secretAccessKey,password2,algorithm};
 }
-function paymentOK(r,invoice){
- return r?.invoice===invoice&&r.local_status==='paid'&&r.finding==='payment_status_matches'&&r.provider_state===100&&r.result_code===0&&
+function paymentOK(r,invoice,status='paid'){
+ return ['paid','pending'].includes(status)&&r?.invoice===invoice&&r.local_status===status&&r.finding===(status==='paid'?'payment_status_matches':'provider_paid_local_pending')&&r.provider_state===100&&r.result_code===0&&
  r.provider_out_kopecks===PRICE&&r.amount_matches===true&&r.currency_matches===true&&r.live_marker_matches===true&&r.changes_made===false;
 }
 function refundOK(r,e){return r?.request_id===e.requestId&&r.expected_kopecks===e.amount&&r.finding==='provider_refund_finished'&&r.changes_made===false;}
@@ -43,6 +47,27 @@ async function runOperation({args,ledger,verifyPayment,verifyRefund,confirm,repo
   const payment=await verifyPayment(args.invoice,local.status);
   if(args.command==='inspect')return {invoice:args.invoice,local,providerFinding:payment?.finding||'unverified',changesMade:false};
   const e=args.e;
+  if(args.command==='recover'){
+   if(!paymentOK(payment,e.invoice,local.status))return fail('provider_not_confirmed');
+   if(local.status==='paid')return {recorded:true,duplicate:true,changesMade:false,accessUntil:local.accessUntil};
+   const review='СВЕРЕН '+e.invoice+' '+e.decisionId;
+   if(!await confirm('В официальном кабинете Robokassa проверьте исходный оплаченный счёт, отсутствие возврата/спора/отмены и документируйте решение. Не полагайтесь на скриншот покупателя.\nВведите: '+review,review))return fail('cabinet_not_confirmed');
+   const preview=await ledger.previewRecovery(e);if(preview.error)return fail(preview.error);
+   const previewAt=now(),view={...preview,kind:'recovery',decisionId:e.decisionId,previewAt,changesMade:false};
+   report(view);
+   if(preview.duplicate)return {recorded:true,duplicate:true,changesMade:false,accessUntil:preview.accessUntil};
+   if(args.mode!=='--apply-confirmed-payment')return {previewOnly:true,...view};
+   if(!canWrite)return fail('write_disabled');
+   const commit='АКТИВИРОВАТЬ '+e.invoice+' '+e.decisionId;
+   if(!await confirm('Это выдача уже оплаченного доступа, не новое списание.\nВведите: '+commit,commit))return fail('write_not_confirmed');
+   if(now()-previewAt>PREVIEW_TTL||now()<previewAt)return fail('preview_expired');
+   if(!paymentOK(await verifyPayment(e.invoice,'pending'),e.invoice,'pending'))return fail('provider_changed');
+   if(now()-previewAt>PREVIEW_TTL||now()<previewAt)return fail('preview_expired');
+   writeAttempted=true;
+   const result=await ledger.recoverConfirmedPayment(e,preview.version);
+   if(result.error)return fail(result.error);
+   return {...result,changesMade:!result.duplicate};
+  }
   if(!paymentOK(payment,e.invoice)||!refundOK(await verifyRefund(e.requestId,e.amount),e))return fail('provider_not_confirmed');
   // GetState does NOT prove requestId belongs to the invoice. The operator must
   // independently check both in the trusted merchant cabinet, not a customer's screenshot.
@@ -92,7 +117,7 @@ async function main(){
  if(!config||!args){console.error('Configuration or arguments invalid. No request made. See operator runbook.');return 2;}
  if(!process.stdin.isTTY||!process.stdout.isTTY){console.error('Private interactive terminal required. No request made.');return 2;}
  const canWrite=process.env.SLIMSPRINT_OPERATOR_WRITE_ENABLED==='1';
- if(args.mode==='--apply-confirmed-refund'&&!canWrite){console.error('Write disabled. No request made.');return 2;}
+ if(args.mode!=='--live-read-only'&&!canWrite){console.error('Write disabled. No request made.');return 2;}
  const {DynamoDBClient,GetItemCommand,PutItemCommand}=require('../backend/account/auth/node_modules/@aws-sdk/client-dynamodb');
  const {createRepository}=require('../backend/account/auth/ydb');
  const client=new DynamoDBClient({region:'ru-central1',endpoint:config.endpoint,maxAttempts:1,credentials:{accessKeyId:config.accessKeyId,secretAccessKey:config.secretAccessKey},
@@ -108,10 +133,10 @@ async function main(){
   const result=await runOperation({args,ledger,...createProvider(config),canWrite,
    confirm:async(prompt,expected)=>(await readline.question(prompt+'\n> ')).trim()===expected,
    report:r=>{console.log('\nПРЕДВАРИТЕЛЬНЫЙ РАСЧЁТ · деньги не переводятся');
-    console.log('Счёт: '+r.invoice+' · возврат: '+rub(r.refundAmount));
+    console.log('Счёт: '+r.invoice+' · '+(r.kind==='recovery'?'восстановление оплаченного доступа':'возврат: '+rub(r.refundAmount)));
     console.log('Доступ до: '+date(r.accessUntil)+' → '+date(r.afterAccessUntil)+' (на момент расчёта)');
-    console.log('Всего возвращено по заказу: '+rub(r.afterRefundedAmount));
-    console.log('Доступ по заказу: '+(r.afterTerminated?'прекращён':'сохранён'));
+    if(r.kind!=='recovery'){console.log('Всего возвращено по заказу: '+rub(r.afterRefundedAmount));
+    console.log('Доступ по заказу: '+(r.afterTerminated?'прекращён':'сохранён'));}
     console.log('Решение: '+r.decisionId);}});
   console.log(JSON.stringify(result,null,2));return result.error?2:0;
  }finally{readline.close();client.destroy();}

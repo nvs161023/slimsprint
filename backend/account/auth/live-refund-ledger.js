@@ -10,13 +10,15 @@ const operatorId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(s);
 const terminated=o=>Array.isArray(o.refunds)&&o.refunds.some(r=>r.terminateOrder);
 const refunded=o=>(o.refunds||[]).reduce((n,r)=>n+r.amount,0);
 const effective=o=>({start:o.effectiveStart??o.accessUntil-PERIOD,end:o.effectiveEnd??o.accessUntil});
+const validRecovery=e=>e&&validInvoice(e.invoice)&&uuid(e.decisionId)&&operatorId(e.operatorId)&&e.providerConfirmed===true&&e.cabinetVerified===true;
+const validRecoveryRecord=r=>r&&uuid(r.decisionId)&&operatorId(r.operatorId)&&positive(r.recordedAt)&&r.method==='operator_reconciliation';
 const validEntry=r=>r&&uuid(r.requestId)&&uuid(r.decisionId)&&operatorId(r.operatorId)&&Number.isSafeInteger(r.amount)&&r.amount>0&&r.amount<=PRICE&&typeof r.terminateOrder==='boolean'&&positive(r.recordedAt);
 function validateRefundOrders(list){
  if(!Array.isArray(list))return false;
  const seen=new Set(),periods=[];
  for(const o of list){
-  if(o.status==='pending'){if(o.refunds!==undefined||o.effectiveStart!==undefined||o.effectiveEnd!==undefined)return false;continue;}
-  if(o.status!=='paid')return false;
+  if(o.status==='pending'){if(o.recovery!==undefined||o.refunds!==undefined||o.effectiveStart!==undefined||o.effectiveEnd!==undefined)return false;continue;}
+  if(o.status!=='paid'||o.recovery!==undefined&&(!validRecoveryRecord(o.recovery)||o.recovery.recordedAt!==o.paidAt))return false;
   const r=o.refunds===undefined?[]:o.refunds;
   if(!Array.isArray(r)||r.length>MAX_REFUNDS||r.some(x=>!validEntry(x)||x.recordedAt<o.paidAt))return false;
   let amount=0,ended=false,previous=0;
@@ -126,6 +128,42 @@ function createLiveLedger({repo,merchant,now=Date.now}){
    afterRefundedAmount:refunded(plan.account.livePayments.find(o=>o.invoice===e.invoice)),
    afterTerminated:terminated(plan.account.livePayments.find(o=>o.invoice===e.invoice))};
  }
+ // Shared exactly-once transition: the caller must already validate either
+ // the signed ResultURL or the independent provider status and operator review.
+ function settlePlan(r,recovery){
+  if(r.o.status==='paid')return {duplicate:true,account:r.u};
+  const paidAt=now(),previous=r.u.accessUntil;
+  if(!positive(paidAt)||paidAt<r.o.createdAt||previous!=null&&(!Number.isSafeInteger(previous)||previous<0))return {error:'invalid_access_time'};
+  const until=Math.max(paidAt,previous||0)+PERIOD;
+  if(!positive(until))return {error:'invalid_access_time'};
+  const updated={...r.o,status:'paid',paidAt,accessUntil:until,...(recovery?{recovery:{method:'operator_reconciliation',decisionId:recovery.decisionId,operatorId:recovery.operatorId,recordedAt:paidAt}}:{})};
+  const next={...r.u,accessUntil:until,livePayments:r.list.map(o=>o===r.o?updated:o)};
+  if(!orders(next))return {error:'account_or_ledger_invalid'};
+  return {duplicate:false,account:next};
+ }
+ async function settlePayment(invoice,{recovery,expectedVersion}={}){
+  if(recovery&&(!validRecovery(recovery)||recovery.invoice!==invoice||!Number.isSafeInteger(expectedVersion)||expectedVersion<1))return {error:'invalid_recovery'};
+  for(let n=0;n<4;n++){
+   const r=await readInvoice(invoice);if(r.error)return r;
+   // A concurrent callback or an earlier recovery may have already settled this
+   // order, including a subsequently refunded order: never grant a second period.
+   if(r.o.status==='paid')return {recorded:true,duplicate:true,accessUntil:r.u.accessUntil??null};
+   if(recovery&&r.row.version!==expectedVersion)return {error:'preview_stale'};
+   const plan=settlePlan(r,recovery);if(plan.error)return plan;
+   if(await repo.cas(r.b.userKey,r.row.version,plan.account,null))return {recorded:true,duplicate:false,accessUntil:plan.account.accessUntil};
+  }
+  return {error:'conflict'};
+ }
+ async function previewRecovery(e){
+  if(!validRecovery(e))return {error:'invalid_recovery'};
+  const r=await readInvoice(e.invoice);if(r.error)return r;
+  const plan=settlePlan(r,e);if(plan.error)return plan;
+  return {...summary(r),duplicate:plan.duplicate,afterAccessUntil:plan.account.accessUntil??null};
+ }
+ async function recoverConfirmedPayment(e,expectedVersion){
+  if(!validRecovery(e))return {error:'invalid_recovery'};
+  return settlePayment(e.invoice,{recovery:e,expectedVersion});
+ }
  // Privileged internal service function. No public API route; verification of
  // provider evidence and operator identity belongs to a separately authorized runner.
  // Reserve the provider request ID globally; a crash before account CAS is
@@ -157,6 +195,6 @@ function createLiveLedger({repo,merchant,now=Date.now}){
   return {error:'conflict'};
  }
 
- return {binding,orders,inspect,previewConfirmedRefund,recordConfirmedRefund};
+ return {binding,orders,inspect,previewConfirmedRefund,recordConfirmedRefund,settlePayment,previewRecovery,recoverConfirmedPayment};
 }
-module.exports={validEvidence,validateRefundOrders,planRefund,sameRefund,refunded,terminated,createLiveLedger};
+module.exports={validRecovery,validEvidence,validateRefundOrders,planRefund,sameRefund,refunded,terminated,createLiveLedger};

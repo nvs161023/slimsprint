@@ -40,6 +40,8 @@ with sync_playwright() as p:
         if width==390:panel.screenshot(path='/tmp/ss-live-payment-mobile.png')
         current['account']=account('pending')
         page.locator('#livePaymentRefresh').click();page.get_by_text('Ожидаем подтверждение оплаты',exact=True).wait_for()
+        assert 'Счёт № 100000000000000' in page.locator('#livePaymentStateCopy').inner_text()
+        assert 'не повторяйте оплату' in page.locator('#livePaymentStateCopy').inner_text()
         assert page.locator('#livePaymentStart').is_disabled()
         assert page.locator('#liveSavings').is_hidden()
         assert page.locator('#liveRegular').is_hidden()

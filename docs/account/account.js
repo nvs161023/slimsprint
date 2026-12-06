@@ -98,6 +98,8 @@
   try{
    const child=current.contentWindow;if(child.location.href==='about:blank')return;
    const doc=child.document,root=doc.documentElement;
+   // The stage bootstrap may still be loading ordered public dependencies. The existing timer remains active.
+   if(root.dataset.workspaceLoading==='true')return;
    const ready=!!child.SlimSprintWorkspace&&root.classList.contains('account-mode')&&doc.querySelector('main')&&!doc.querySelector('main').hidden&&doc.querySelector('.ss-nav')&&!doc.querySelector('.ss-nav').hidden&&(root.dataset.workspaceProtocol!=='2'||root.dataset.workspaceReady==='true');
    if(!ready){frameFailed(current);return;}
    clearFrameTimer();frameLoading(current,false);status('Личный кабинет открыт.');launchStatus('');
@@ -120,8 +122,10 @@
  function snapshotError(e,id,generation,f){if(account?.id===id&&epoch===generation&&frame?.contentWindow===f&&['auth','account_changed','access'].includes(e.code))lost(e);throw e;}
  function bound(id,generation,f){if(!account||account.id!==id||epoch!==generation||!frame||frame.contentWindow!==f)throw error('Аккаунт изменился. Откройте личное меню снова.','account_changed');}
  function checkWorkspace(r,id){if(r.account!==id||!Number.isSafeInteger(r.revision)||r.revision<0||!('workspace'in r))throw error(messages.account_changed,'account_changed');return r;}
+ function canOpenWorkspace(f){return !!(frame&&frame.contentWindow===f&&account?.workspaceAllowed&&initial&&$('workspaceHealthAck').checked);}
  Object.defineProperty(window,'SlimSprintAccountBridge',{configurable:false,writable:false,value:Object.freeze({
-  open(f){if(!frame||frame.contentWindow!==f||!account||!initial||!$('workspaceHealthAck').checked)throw error(messages.auth,'auth');const id=account.id,generation=epoch;bound(id,generation,f);
+  canOpen(f){return canOpenWorkspace(f);},
+  open(f){if(!canOpenWorkspace(f))throw error(messages.auth,'auth');const id=account.id,generation=epoch;bound(id,generation,f);
    return Object.freeze({initial:structuredClone(initial),
     async pull(){bound(id,generation,f);try{const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);bound(id,generation,f);return r;}catch(e){return snapshotError(e,id,generation,f)}},
     async save(workspace,revision){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,workspace,revision},id);bound(id,generation,f);if(r.account!==id||r.revision!==revision+1)throw error(messages.account_changed,'account_changed');return r;}catch(e){return snapshotError(e,id,generation,f)}},

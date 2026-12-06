@@ -21,16 +21,28 @@ const assert=require('node:assert/strict');const http=require('node:http');const
    for(let i=0;i<3;i++){const start=performance.now();await cachePage.locator('#openHelp').click();await cachePage.locator('#helpDialog').waitFor();samples.push(Math.round(performance.now()-start));await cachePage.locator('#closeHelp').click();await cachePage.locator('#helpDialog').waitFor({state:'hidden'});}
   }finally{await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await cdp.detach();}
   console.log('Account help interaction synthetic 4x CPU ms:',JSON.stringify(samples.sort((a,b)=>a-b)));
-  // A protected direct URL renders no account data, yet exercises actual built asset caching.
-  await cachePage.goto(origin+'/dev/menu/?account=1');await cachePage.getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
+  // The protected direct URL and an unrelated iframe must not request application scripts.
+  const directRequests=[];
+  const onDirect=req=>{const p=new URL(req.url()).pathname;if(p.startsWith('/dev/menu/'))directRequests.push(p);};
+  cachePage.on('request',onDirect);
+  for(let i=0;i<2;i++){
+   await cachePage.goto('about:blank');await cachePage.goto(origin+'/dev/menu/?account=1');
+   await cachePage.getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
+   assert.equal(await cachePage.locator('#profileForm').count(),0);
+   assert.equal(await cachePage.getByRole('link',{name:'Перейти в личный кабинет'}).getAttribute('href'),'../../account/');
+  }
+  assert.equal(directRequests.filter(p=>/\.js$|\.json$|\.webp$/.test(p)).length,0);
   const workspaceAssets=[...cacheRequests.keys()].filter(p=>p.startsWith('/dev/menu/'));
-  assert.equal(workspaceAssets.length,7,'Run build-workspace-static.cjs before the browser regression');
-  assert.ok(workspaceAssets.every(p=>cacheRequests.get(p)===1));
-  assert.equal(await cachePage.locator('#profileForm').count(),0);
-  await cachePage.goto('about:blank');await cachePage.goto(origin+'/dev/menu/?account=1');await cachePage.getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
-  assert.ok(workspaceAssets.every(p=>cacheRequests.get(p)===1),'Repeated workspace navigation must reuse all seven immutable public assets');
-  assert.equal(await cachePage.locator('#profileForm').count(),0);
-  console.log('Workspace immutable cache regression passed: 7 first-visit asset requests, 0 repeat requests.');
+  assert.equal(workspaceAssets.length,1,'Only the cached stylesheet is allowed on direct protected navigation');
+  assert.match(workspaceAssets[0],/account-workspace\.[a-f0-9]{16}\.css$/);
+  assert.equal(cacheRequests.get(workspaceAssets[0]),1);
+  await cachePage.goto(origin+'/account/');await cachePage.locator('#loginForm').waitFor();
+  await cachePage.evaluate(()=>{const frame=document.createElement('iframe');frame.id='unrelatedFrame';frame.src='../dev/menu/?account=1';document.body.append(frame);});
+  await cachePage.frameLocator('#unrelatedFrame').getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
+  assert.equal(directRequests.filter(p=>/\.js$|\.json$|\.webp$/.test(p)).length,0,'Unregistered iframe must not load app resources');
+  await cachePage.locator('#unrelatedFrame').evaluate(el=>el.remove());
+  cachePage.off('request',onDirect);
+  console.log('Protected workspace admission regression passed: 6 script requests avoided on top-level and unrelated iframe visits.');
   // Exercise the new, public, presentation-only index independently of account data.
   const manifestName=fs.readdirSync(path.resolve(__dirname,'../docs/dev/menu')).find(x=>/^recipe-images\.[a-f0-9]{16}\.json$/.test(x));
   assert.ok(manifestName);const manifestPath='/dev/menu/'+manifestName;
@@ -132,6 +144,15 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  }
  const emptyExport=await exportAccount(page,'empty');assert.equal(emptyExport.workspace,null);
  async function open(p){assert.equal(await p.locator('iframe').count(),0);if(!await p.locator('#workspaceHealthAck').isChecked()){assert.equal(await p.locator('#openWorkspace').isEnabled(),false);await p.locator('#workspaceHealthAck').check();}assert.equal(await p.locator('#openWorkspace').isEnabled(),true);await p.locator('#openWorkspace').click();const f=p.frameLocator('iframe');await f.locator('#profileForm').waitFor({state:'attached'});await p.waitForFunction(()=>!!document.querySelector('iframe')?.contentDocument?.querySelector('#startDate')?.value&&document.querySelector('#frameHost').getAttribute('aria-busy')==='false');return f;}
+ // Verify actual authorized loading and repeat reuse, without request interception.
+ const builtHtml=fs.readFileSync(path.resolve(__dirname,'../docs/dev/menu/index.html'),'utf8');
+ const orderedAssets=JSON.parse(builtHtml.match(/<script type="application\/json" id="workspace-assets">([^<]+)<\/script>/)[1]).map(n=>'/dev/menu/'+n.replace(/^\.\//,''));
+ const preceding=new Map(cacheRequests);await open(page);
+ for(const p of orderedAssets)assert.equal(cacheRequests.get(p),(preceding.get(p)||0)+1,'One request per admitted script: '+p);
+ const loadedCounts=new Map(cacheRequests);await page.locator('#closeWorkspace').click();await page.locator('iframe').waitFor({state:'detached'});
+ await open(page);for(const p of orderedAssets)assert.equal(cacheRequests.get(p),loadedCounts.get(p),'Cached script must not be fetched again: '+p);
+ await page.locator('#closeWorkspace').click();await page.locator('iframe').waitFor({state:'detached'});
+ console.log('Authorized workspace cache regression passed: 6 first-visit script requests, 0 repeat script requests.');
  const go=async(frame,tab)=>{const target=frame.locator('[data-tab='+tab+']');if(!await target.isVisible()){await frame.locator('#moreSections').click();assert.ok(await target.isVisible(),'Secondary navigation not visible: '+tab)}await target.click();assert.equal(await target.getAttribute('aria-current'),'true');};
  // A failed or delayed embedded page must never maroon the user in a blank frame.
  const frameRoute='**/dev/menu/?account=1',launchNote=page.locator('#workspaceLaunchStatus'),loader=page.locator('#workspaceLoading');

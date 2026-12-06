@@ -31,6 +31,21 @@
   function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
   const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
   function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate),...(storage.getItem(keys.reminders)?{reminders:JSON.parse(storage.getItem(keys.reminders))}:{})};}
+  const exportButton=document.createElement('button');
+  exportButton.type='button';
+  exportButton.textContent='Скачать профиль, меню и дневник';
+  exportButton.onclick=()=>{
+    if(!started)return;
+    const exportedAt=new Date().toISOString();
+    const data={version:1,exportedAt,workspace:snapshot()};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='SlimSprint-'+exportedAt.slice(0,10)+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  document.querySelector('[data-panel=profile]').append(exportButton);
   function saveOnce(){
     if(inFlight)return inFlight;
     if(pulling)return Promise.reject(Error('Дождитесь загрузки облачных данных.'));

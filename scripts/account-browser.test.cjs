@@ -63,6 +63,14 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  // Closing the cabinet flushes pending edits before the frame disappears.
  await f.locator('[data-tab=home]').click();await setStart('2026-12-05');await page.locator('#closeWorkspace').click();await page.locator('iframe').waitFor({state:'detached'});assert.equal(rows.get(accountKey).value.startDate,'2026-12-05');assert.equal(await page.locator('#workspaceHealthAck').isChecked(),true);await open(page);await f.locator('[data-tab=home]').click();await setStart('2026-12-01');await f.locator('#syncStatus').filter({hasText:'Облачные данные сохранены.'}).waitFor();assert.ok(!JSON.stringify(rows.get(accountKey).value).includes('workspaceHealthAck'));assert.equal(await page.evaluate(()=>localStorage.getItem('workspaceHealthAck')),null);console.log('Autosave and recurring eligibility confirmation passed.');
 
+ await f.locator('[data-tab=profile]').click();
+ const download=page.waitForEvent('download');
+ await f.getByRole('button',{name:'Скачать профиль, меню и дневник'}).click();
+ const exported=JSON.parse(require('node:fs').readFileSync(await (await download).path(),'utf8'));
+ assert.equal(exported.workspace.profile.pa,'35');
+ assert.equal(exported.workspace.diary.plans[0].m,4);
+ assert.equal(exported.workspace.startDate,'2026-12-01');
+ await f.locator('[data-tab=home]').click();
  const stored=[...rows.values()].find(x=>x.value.diary)?.value;assert.equal(stored.profile.pa,'35');assert.equal(stored.diary.plans[0].m,4);assert.equal(stored.diary.plans[0].lunchStyle,'soup');assert.ok([170886,172217,328841,330137,173420,173430].every(id=>stored.diary.plans[0].blocked.includes(id)));assert.equal(stored.startDate,'2026-12-01');console.log('Workspace saved with profile, generated plan and date.');assert.equal(await page.evaluate(()=>localStorage.getItem('slimsprint-dev-diary-v1')),'ANONYMOUS-DIARY');
  await page.reload();await page.locator('#signed').waitFor();const again=await open(page);assert.equal(await again.locator('#pa').inputValue(),'35');assert.equal(await again.locator('#startDate').inputValue(),'2026-12-01');await again.locator('[data-tab=reminders]').click();assert.equal(await again.locator('#remTime0').inputValue(),'09:15');assert.equal(await again.locator('#remWeekly').isChecked(),true);assert.equal(await again.locator('#remWeeklyTime').inputValue(),'18:30');assert.equal(await again.locator('#remEmail').isChecked(),true);assert.equal(await again.locator('#remEmailZone').inputValue(),'Europe/Moscow');
  // Deliberately hold an authenticated A pull response across a switch to B in another tab.

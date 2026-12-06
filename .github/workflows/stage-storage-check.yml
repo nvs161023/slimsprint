@@ -20,10 +20,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install official Yandex Cloud read-only logging SDK
-        run: |
-          python3 -m venv "$RUNNER_TEMP/storage-sdk"
-          "$RUNNER_TEMP/storage-sdk/bin/pip" install --quiet yandexcloud
       - name: Read pinned stage function and database metadata only
         env:
           SA_ID: ajehdpsemtcgt3f4kukq
@@ -47,4 +43,4 @@ jobs:
           token=$(jq -er '.access_token' "$response")
           echo "::add-mask::$token"
           rm -f "$response"
-          YC_IAM_TOKEN="$token" "$RUNNER_TEMP/storage-sdk/bin/python" -B .github/scripts/stage-storage-check.py
+          YC_IAM_TOKEN="$token" python3 -B .github/scripts/stage-storage-check.py

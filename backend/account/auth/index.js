@@ -2,6 +2,7 @@
 const {createHandler,emailOf}=require('./core');
 const notifications=require('./notifications');
 const {configFromEnv}=require('./payments');
+const {liveConfigFromEnv}=require('./live-payments');
 const {createRepository}=require('./ydb');
 // The deployment bundle copies the existing validator; development uses its source unchanged.
 function diaryValidator(){try{return require('./smart-cooking-core').validState;}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;return require('../../smart-cooking/core').validState;}}
@@ -21,7 +22,7 @@ exports.handler=async event=>{
     requestHandler:{connectionTimeout:3000,requestTimeout:5000}});
    const repo=createRepository({client,table:YDB_ACCOUNT_TABLE,GetItemCommand,PutItemCommand});repository=repo;
    scheduler=ACCOUNT_DEMO==='1'&&ACCOUNT_ORIGIN==='https://stage.slimsprint.ru'?()=>notifications.tick({repo,mailer,demo:true,emailOf}):null;
-   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',testPaymentConfig:configFromEnv(process.env),onMailError:()=>console.error('Account mail enqueue failed')});
+   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',testPaymentConfig:configFromEnv(process.env),livePaymentConfig:liveConfigFromEnv(process.env),onMailError:()=>console.error('Account mail enqueue failed')});
   }
   if(scheduler&&!notifications.isHttp(event))return notifications.runTimer({repo:repository,event,tick:scheduler});
   return repository.withinBudget(()=>handler(event));

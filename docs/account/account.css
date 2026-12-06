@@ -81,3 +81,16 @@ body.workspace-open{overflow:hidden}.workspace-open main{padding:0}
 .workspace-launch-status:empty{display:none}
 
 #cancelWorkspaceLaunch{margin-top:8px}
+
+/* Production checkout: no overlays, no forced countdown, mobile-first. */
+.live-payment{margin:18px 0 24px;padding:20px;border:1px solid #c9dbc6;border-radius:20px;background:linear-gradient(145deg,#fff 60%,#f0f6ed);box-shadow:0 10px 24px #153d2410;overflow-wrap:anywhere}
+.live-payment[hidden],.live-payment [hidden]{display:none!important}.live-payment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.live-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#52735b}.live-badge{background:#e5f1e4;color:#245b39;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.live-payment h3{margin:0 0 7px;font-size:22px;letter-spacing:-.6px;line-height:1.25}.live-price{display:flex;gap:9px;align-items:baseline;color:#183d29;flex-wrap:wrap}.live-price strong{font-size:clamp(34px,10vw,44px);line-height:1.2;letter-spacing:-2px}.live-price span{font-size:14px;color:#526b5b}.live-sub{font-size:13px;margin:6px 0 15px}
+.live-state{border-radius:13px;background:#eef3eb;padding:12px 14px;margin:0 0 16px}.live-state strong{display:block;color:#264932;font-size:15px}.live-state p{margin:4px 0 0;font-size:13px;color:#455e4c}.live-state[data-state=pending]{background:#fff5da}.live-state[data-state=pending] strong{color:#684b16}.live-state[data-state=paid]{background:#e4f2e7}
+.live-benefits{display:grid;gap:5px;font-size:13px;color:#34513e;margin-bottom:16px}.live-terms{font-size:13px;border-top:1px solid #dce5d8;border-bottom:1px solid #dce5d8;padding:10px 0;margin:0 0 13px}.live-terms summary,.live-history summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px}.live-terms p{margin:3px 0 5px}
+.live-ack{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;font-weight:500;cursor:pointer;margin:12px 0 16px}.live-ack input{appearance:auto;width:24px;height:24px;min-height:24px;flex:none;margin:0;accent-color:#246344}.live-payment a{color:#245e3d;text-decoration:underline;text-underline-offset:2px}.live-cta{min-height:52px;font-weight:750;font-size:16px}.live-security{margin:9px 0 13px;text-align:center;font-size:12px;line-height:1.5}.live-refresh{width:100%;margin-top:5px;min-height:46px}.live-history{border-top:1px solid #dce5d8;margin-top:12px;font-size:13px}.live-history ul{list-style:none;padding:0;margin:0}.live-history li{border-bottom:1px solid #e1e9df;padding:9px 0;color:#3b5545}.live-help{font-size:12px;margin:13px 0 0}.live-payment button:focus-visible,.live-payment summary:focus-visible{outline:3px solid #67965d;outline-offset:3px}
+@media(max-width:380px){.live-payment{padding:14px;border-radius:16px}.live-price strong{font-size:34px}.live-payment h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.live-payment *{transition:none!important}}
+
+.live-action-status{margin:8px 0 0;font-size:13px;font-weight:600;color:#704d17}.live-action-status:empty{display:none}

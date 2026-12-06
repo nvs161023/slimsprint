@@ -1,0 +1,32 @@
+name: SlimSprint live payment preparation (offline)
+on:
+  push:
+    branches: [robokassa-live-preparation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backend/account/auth/core.test.js backend/account/auth/live-payments.test.js backend/account/payment-core.test.js
+      - run: node --check docs/account/account.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'playwright==1.51.0'
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/test-live-payment-ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-mobile-payment-preview
+          path: /tmp/ss-live-payment-mobile.png
+          if-no-files-found: ignore

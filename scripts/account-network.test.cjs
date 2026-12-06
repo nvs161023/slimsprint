@@ -55,3 +55,22 @@ test('parent vault captures, scopes to authenticated account, and ignores stale 
  const a=await open();const sample={revision:0,workspace:{diary:{fake:'isolated test'},startDate:'2026-12-06'}};activeFrame.contentWindow.SlimSprintWorkspace.recoverySnapshot=()=>sample;activeFrame.contentWindow.SlimSprintWorkspace.dirty=()=>true;
  hold=true;const pending=a.pull().catch(e=>e);await tick();assert.ok(releaseOld);channel.onmessage();assert.equal(activeFrame,null);assert.match(get('status').textContent,/Несохранённая копия доступна в этой вкладке/);let warned=false;listeners.get('beforeunload')({preventDefault(){warned=true}});assert.equal(warned,true);await login(B);const b=await open();assert.equal(b.listTabDrafts().length,0);releaseOld();assert.equal((await pending).code,'account_changed');assert.equal(get('signedEmail').textContent,B.email);assert.ok(activeFrame);await get('logout').onclick();await login(A);const recovered=await open();const records=recovered.listTabDrafts();assert.equal(records.length,1);assert.deepEqual(records[0].workspace,sample.workspace);recovered.removeTabDraft(records[0].id);assert.equal(recovered.listTabDrafts().length,0);
 });
+
+test('account export stops before reading workspace if the current session belongs to someone else',async()=>{
+ let user=A;const calls=[];const app=fixture(async(url,options)=>{calls.push([new URL(url).pathname,options.method,options.headers['X-SS-Account']]);return response({account:user});});
+ await tick();user=B;await app.get('downloadAccountData').onclick();
+ assert.deepEqual(calls,[['/api/session','GET',undefined],['/api/session','GET',A.id]]);
+ assert.equal(app.get('signed').hidden,true);assert.match(app.get('status').textContent,/Аккаунт изменился/);assert.equal(app.get('accountDataStatus').textContent,'');
+});
+test('account export verifies the workspace owner and rechecks the session before creating a file',async()=>{
+ for(const mismatchedWorkspace of [true,false]){
+  let sessions=0;const calls=[];const app=fixture(async(url,options)=>{const path=new URL(url).pathname;calls.push(path);if(path.endsWith('/session'))return response({account:++sessions<=2?A:B});return response({account:mismatchedWorkspace?B.id:A.id,revision:1,workspace:{fake:'isolated test'}});});
+  await tick();await app.get('downloadAccountData').onclick();
+  assert.deepEqual(calls,mismatchedWorkspace?['/api/session','/api/session','/api/workspace']:['/api/session','/api/session','/api/workspace','/api/session']);
+  assert.equal(app.get('signed').hidden,true);assert.match(app.get('status').textContent,/Аккаунт изменился/);assert.equal(app.get('accountDataStatus').textContent,'');
+ }
+});
+test('account export reports connection errors instead of preparing an incomplete file',async()=>{
+ let calls=0;const app=fixture(async()=>{calls++;if(calls===3)throw Error('offline');return response({account:A});});
+ await tick();await app.get('downloadAccountData').onclick();assert.equal(calls,3);assert.equal(app.get('signed').hidden,false);assert.equal(app.get('accountDataStatus').textContent,'Сервис временно недоступен. Попробуйте позже.');
+});

@@ -27,13 +27,13 @@ OPERATOR_EMAIL=nvs16@ya.ru
 OPERATOR_ADDRESS=по запросу на адрес электронной почты оператора
 
 # Document versions
-POLICY_DATE=26.11.2026
-POLICY_VERSION=1.0
+POLICY_DATE=06.12.2026
+POLICY_VERSION=1.1
 CONSENT_DATE=26.11.2026
 CONSENT_VERSION=1.0
 
 # Processing details
 STORAGE_TERM=12 месяцев с момента последнего взаимодействия
-FORM_SERVICE=Яндекс Формы (сервис Яндекс, Российская Федерация)
-HOSTING_PROVIDER=хостинг статических сайтов в Российской Федерации
-ANALYTICS_SERVICES=не подключены
+FORM_SERVICE=Yandex Cloud Functions и Yandex Database (YDB)
+HOSTING_PROVIDER=GitHub Pages (статические страницы)
+ANALYTICS_SERVICES=Яндекс Метрика и Top.Mail.Ru (при согласии)

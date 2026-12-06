@@ -156,8 +156,12 @@
   title.textContent=p.status==='pending'?'Ожидаем подтверждение оплаты':active?'Доступ активен':p.status==='paid'?'Срок доступа закончился':'Доступ ещё не оформлен';
   copy.textContent=p.status==='pending'?'Если вы уже оплатили, не создавайте новый платёж. Нажмите «Проверить статус». '+(active&&until?'Текущий доступ до '+until+'.':''):active?'Ваш доступ до '+until+'. При продлении добавятся 30 дней.':p.status==='paid'?'Можно оформить следующие 30 дней.':'Оплата подтверждается сервером, после чего доступ откроется автоматически.';
   if(!p.available&&p.status!=='pending')copy.textContent+=' Новые платежи пока недоступны.';
+  const showOffer=p.available===true&&p.status!=='pending';
+  $('liveOfferKicker').textContent=showOffer?'Стартовое предложение':'Стоимость доступа';
+  $('liveSavings').hidden=!showOffer;
+  $('liveRegular').hidden=!showOffer;
   $('livePaymentControls').hidden=p.available!==true;
-  button.textContent=busy?'Подождите…':p.status==='pending'?'Продолжить текущий платёж':active?'Продлить на 30 дней · 799 ₽':'Оплатить 799 ₽ →';
+  button.textContent=busy?'Подождите…':p.status==='pending'?'Продолжить текущий платёж':active?'Продлить на 30 дней · 799 ₽':'Получить доступ за 799 ₽ →';
   button.disabled=busy||p.available!==true||!ack.checked;
   $('livePaymentRefresh').disabled=busy;
   const history=Array.isArray(p.history)?p.history.filter(o=>/^\d{1,19}$/.test(o.invoice)&&o.amount===79900&&liveDate(o.paidAt)):[],list=$('liveHistoryList');

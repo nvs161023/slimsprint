@@ -28,6 +28,12 @@ with sync_playwright() as p:
         page.goto(ORIGIN+'/account/')
         panel=page.locator('#livePaymentPanel');panel.wait_for(state='visible')
         assert page.locator('#livePaymentStart').is_disabled()
+        assert page.locator('#liveOfferKicker').inner_text()=='Стартовое предложение'
+        assert page.locator('#liveSavings').inner_text()=='Выгода 1 000 ₽'
+        assert page.locator('#liveRegular').inner_text()=='Обычная цена после акции — 1 799 ₽'
+        assert page.locator('.live-price strong').inner_text()=='799 ₽'
+        assert 'Получить доступ за 799 ₽' in page.locator('#livePaymentStart').inner_text()
+        assert page.locator('#liveOffer').evaluate('(el) => el.scrollWidth <= el.clientWidth')
         page.locator('#livePaymentAck').check();assert page.locator('#livePaymentStart').is_enabled()
         assert page.locator('#lockedAccess').is_hidden()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'overflow {width}'
@@ -35,6 +41,8 @@ with sync_playwright() as p:
         current['account']=account('pending')
         page.locator('#livePaymentRefresh').click();page.get_by_text('Ожидаем подтверждение оплаты',exact=True).wait_for()
         assert page.locator('#livePaymentStart').is_disabled()
+        assert page.locator('#liveSavings').is_hidden()
+        assert page.locator('#liveRegular').is_hidden()
         assert 'Продолжить текущий платёж' in page.locator('#livePaymentStart').inner_text()
         current['account']=account('paid')
         page.locator('#livePaymentRefresh').click();page.get_by_text('Доступ активен',exact=True).first.wait_for()
@@ -42,6 +50,8 @@ with sync_playwright() as p:
         assert 'Продлить' in page.locator('#livePaymentStart').inner_text()
         current['account']=account('paid',False)
         page.locator('#livePaymentRefresh').click();page.locator('#livePaymentControls').wait_for(state='hidden')
+        assert page.locator('#liveSavings').is_hidden()
+        assert page.locator('#liveRegular').is_hidden()
         assert not errors,errors
         print(f'{width}px: initial, consent, pending, paid, disabled passed; no browser JS errors')
         page.close()

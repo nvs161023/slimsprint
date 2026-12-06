@@ -169,3 +169,17 @@ test('leaving the page aborts an in-progress read and a late response cannot res
  app.eventHandlers.get('pagehide')();assert.equal(readSignal.aborted,true);release(response({account:A.id,revision:0,workspace:null}));await pending;
  assert.equal(app.get('signed').hidden,true);assert.equal(app.get('workspacePanel').hidden,true);assert.equal(app.get('workspaceLaunchStatus').textContent,'');
 });
+
+test('confirmed anonymous idle does not poll while explicit recovery does, without weakening no-store',async()=>{
+ let calls=0;
+ const app=fixture(async(url,options)=>{
+  assert.ok(url.endsWith('/session'));assert.equal(options.cache,'no-store');calls++;
+  return response({error:'auth'},false);
+ });
+ await tick();assert.equal(calls,1);assert.equal(app.get('signed').hidden,true);
+ for(let i=0;i<20;i++)await app.intervals[0]();
+ assert.equal(calls,1);
+ app.eventHandlers.get('online')();await tick();assert.equal(calls,2);
+ for(let i=0;i<20;i++)await app.intervals[0]();
+ assert.equal(calls,2);
+});

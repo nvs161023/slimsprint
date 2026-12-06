@@ -21,16 +21,20 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  try{
   const corsPage=await corsContext.newPage();await corsPage.goto(origin+'/cors-test-driver');
   const url='http://localhost:'+corsServer.address().port+'/session';
-  const check=()=>corsPage.evaluate(async endpoint=>{
-   const r=await fetch(endpoint,{credentials:'include',headers:{'X-SS-Request':'1'},cache:'no-store'});
+  const check=(cache='default')=>corsPage.evaluate(async ({endpoint,cache})=>{
+   const r=await fetch(endpoint,{credentials:'include',headers:{'X-SS-Request':'1'},cache});
    return {status:r.status,data:await r.json()};
-  },url);
+  },{endpoint:url,cache});
   assert.deepEqual(await check(),{status:401,data:{error:'auth'}});
   assert.deepEqual(corsCounts,{OPTIONS:1,GET:1});
   await new Promise(resolve=>setTimeout(resolve,6200)); // Beyond the browser default of 5 seconds.
   assert.deepEqual(await check(),{status:401,data:{error:'auth'}});
   assert.deepEqual(corsCounts,{OPTIONS:1,GET:2},'Only permission may be cached; every API read must still reach the server');
-  console.log('Credentialed cross-origin preflight cache regression passed (1 OPTIONS, 2 GETs; no session data cached).');
+  // Chromium deliberately bypasses its preflight cache with the app's stronger no-store mode.
+  // Keep that defense for personal account data; do not pretend the app saves this request.
+  for(let i=0;i<2;i++)assert.deepEqual(await check('no-store'),{status:401,data:{error:'auth'}});
+  assert.deepEqual(corsCounts,{OPTIONS:3,GET:4});
+  console.log('CORS permission cache verified for default fetch; no-store bypass and uncached API reads preserved.');
  }finally{await corsContext.close();corsServer.closeAllConnections();await new Promise(resolve=>corsServer.close(resolve));}
  // Browser-level cache check, using the exact built assets and no request interception.
  const cacheContext=await browser.newContext();try{
@@ -90,6 +94,18 @@ const assert=require('node:assert/strict');const http=require('node:http');const
   console.log('WebP cache regression passed: one initial request, zero repeat requests, one request after version change.');
 
  }finally{await cacheContext.close();}
+ // A confirmed anonymous visitor must not poll the API while idling on the sign-in page.
+ const idleContext=await browser.newContext();
+ try{
+  const idle=await idleContext.newPage();let reads=0;
+  idle.on('request',r=>{if(new URL(r.url()).pathname==='/api/session')reads++;});
+  await idle.clock.install();await idle.goto(origin+'/account/');
+  await idle.locator('#status').filter({hasText:'Войдите или создайте аккаунт.'}).waitFor();assert.equal(reads,1);
+  await idle.clock.runFor(31000);assert.equal(reads,1,'Confirmed anonymous idle must not send periodic API requests');
+  const next=idle.waitForResponse(r=>new URL(r.url()).pathname==='/api/session');
+  await idle.evaluate(()=>window.dispatchEvent(new Event('online')));await next;assert.equal(reads,2,'Explicit connectivity recovery still checks the session');
+  console.log('Anonymous idle session regression passed (0 periodic API reads; recovery remains active).');
+ }finally{await idleContext.close();}
  // A slow session lookup must not block form interaction or reset a selected form.
  const slowContext=await browser.newContext();try{
   const slow=await slowContext.newPage();let finish,entered;const pending=new Promise(resolve=>entered=resolve);

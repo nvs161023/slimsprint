@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test backend/account/auth/core.test.js backend/account/auth/live-payments.test.js backend/account/payment-core.test.js
+      - run: node --test backend/account/auth/core.test.js backend/account/auth/live-payments.test.js backend/account/payment-core.test.js scripts/test-payment-operator.cjs
       - run: node --check docs/account/account.js
       - uses: actions/setup-python@v5
         with:

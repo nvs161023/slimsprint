@@ -16,13 +16,13 @@ Dedicated production ResultURL https://api.slimsprint.ru/payment/result POST and
 ## Launch blockers
 - Production infrastructure / domain and legal page update (currently sales closed).
 - Confirm Robocheki SMZ applies to this merchant, exact receipt payload and responsibility, wording of receipt, email delivery, recording in My Tax; perform controlled reconciliation.
-- Refunds and disputes: the read-only status check and operator runbook are prepared (see below). Internal atomic entitlement adjustment and refund history are implemented and tested offline. Still provision a separately IAM-authorized operator runner that verifies the provider request-to-invoice binding, amount, status and operator decision before calling the internal function; do not expose it through the account API. Confirm NPD receipt correction. No automatic money movement or deployed operator runner.
+- Refunds and disputes: the read-only status check and operator runbook are prepared (see below). Internal atomic entitlement adjustment and refund history are implemented and tested offline. Separate local operator CLI implemented and tested offline; it checks provider payment and refund status twice, obtains explicit manual cabinet binding attestation, previews the ledger and uses revision-bound commit. Still provision a dedicated production YDB operator identity and verify access scope, real provider responses and the supervised workflow. Do not expose it through the account API. Confirm NPD receipt correction. No automatic money movement, real provider execution or provisioned operator credentials.
 - Read-only reconciliation can detect provider/local discrepancies and uncertain state. Still implement safe recovery/expiry with validated provider evidence; never silently create another bill after uncertain payment. Support can review via invoice number, no card information.
 - Production authorization, explicit approval for activation and one controlled actual payment; verify receipt, account entitlement and reconciliation, then enable public sales. Never launch while any blocker remains.
 ## Operator status checks
-See [Russian operator runbook](ROBOKASSA-OPERATOR-RUNBOOK.md). The Python standard-library tool checks OpStateExt and existing refund request status only; it is not connected to the public API or YDB. Live requests require explicit opt-in; no live calls are made in CI.
+See [Russian operator runbook](ROBOKASSA-OPERATOR-RUNBOOK.md). The Python standard-library tool checks OpStateExt and existing refund request status only; it is not connected to the public API or YDB. Live requests require explicit opt-in; no live calls are made in CI. See the runbook for the separate interactive operator CLI (inspection, preview, recording an existing confirmed refund).
 ## Local validation
-node --test backend/account/auth/core.test.js backend/account/auth/live-payments.test.js backend/account/payment-core.test.js
+node --test backend/account/auth/core.test.js backend/account/auth/live-payments.test.js backend/account/payment-core.test.js scripts/test-payment-operator.cjs
 python scripts/test_robokassa_reconcile.py (offline synthetic response fixtures and mocked transport).
 python scripts/test-live-payment-ui.py (Playwright Chromium, all requests intercepted, synthetic account state).
 Official provider references:

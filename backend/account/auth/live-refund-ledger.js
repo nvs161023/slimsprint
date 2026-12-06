@@ -87,4 +87,76 @@ function planRefund(account,list,e,now){
  const kept=next.filter(o=>o.status==='paid'&&!terminated(o));
  return {account:{...account,livePayments:next,accessUntil:kept.length?Math.max(...kept.map(o=>effective(o).end)):null},duplicate:false};
 }
-module.exports={validEvidence,validateRefundOrders,planRefund,sameRefund,refunded,terminated};
+
+// Shared ledger access, independent of Robokassa payment-signing credentials.
+function createLiveLedger({repo,merchant,now=Date.now}){
+ if(!repo||typeof merchant!=='string'||!/^[A-Za-z0-9_.-]{1,80}$/.test(merchant))throw Error('Invalid ledger configuration');
+ const indexKey=id=>'payment:live:'+id;
+ const binding=(x,key,id,invoice)=>x?.mode==='live'&&x.userKey===key&&x.userId===id&&x.invoice===invoice&&x.merchant===merchant&&x.amount===PRICE;
+ const matches=(o,invoice)=>o?.mode==='live'&&o.invoice===invoice&&o.merchant===merchant&&o.amount===PRICE&&o.warningVersion==='live-payment-v1'&&Number.isSafeInteger(o.createdAt)&&o.createdAt>0;
+ function orders(u){
+  const list=u.livePayments===undefined?[]:u.livePayments;
+  if(!Array.isArray(list)||list.length>120||list.some(o=>!validInvoice(o?.invoice)||!matches(o,o.invoice)||!['pending','paid'].includes(o.status)||(o.status==='paid'&&(!Number.isSafeInteger(o.paidAt)||!Number.isSafeInteger(o.accessUntil)||o.accessUntil<o.paidAt+30*DAY)))||
+  new Set(list.map(o=>o.invoice)).size!==list.length||list.filter(o=>o.status==='pending').length>1||!validateRefundOrders(list))return null;
+  return list;
+ }
+
+ async function readInvoice(invoice){
+  if(!validInvoice(invoice))return {error:'invalid_invoice'};
+  const b=(await repo.get(indexKey(invoice)))?.value;
+  if(!b||typeof b.userKey!=='string'||!/^user:[0-9a-f]{64}$/.test(b.userKey)||!binding(b,b.userKey,b.userId,invoice))return {error:'unknown_invoice'};
+  const row=await repo.get(b.userKey),u=row?.value,list=u&&orders(u),o=list?.find(o=>o.invoice===invoice);
+  if(!u||u.id!==b.userId||!u.verified||!o)return {error:'account_or_ledger_invalid'};
+  return {row,u,list,o,b};
+ }
+ function summary(r){
+  return {invoice:r.o.invoice,status:r.o.status,amount:r.o.amount,refundedAmount:refunded(r.o),terminated:terminated(r.o),accessUntil:r.u.accessUntil??null,version:r.row.version};
+ }
+ async function inspect(invoice){
+  const r=await readInvoice(invoice);return r.error?r:summary(r);
+ }
+ async function previewConfirmedRefund(e){
+  if(!validEvidence(e))return {error:'invalid_evidence'};
+  const r=await readInvoice(e.invoice);if(r.error)return r;
+  const plan=planRefund(r.u,r.list,e,now());if(plan.error)return plan;
+  const idx=await repo.get('refund:live:'+e.requestId);
+  if(idx&&(!sameRefund(idx.value,e)||idx.value.mode!=='live-refund'||idx.value.merchant!==merchant||idx.value.userKey!==r.b.userKey||idx.value.userId!==r.b.userId||idx.value.invoice!==e.invoice))return {error:'refund_id_conflict'};
+  if(plan.duplicate&&!idx)return {error:'refund_index_missing'};
+  return {...summary(r),duplicate:plan.duplicate,afterAccessUntil:plan.account.accessUntil??null,
+   afterRefundedAmount:refunded(plan.account.livePayments.find(o=>o.invoice===e.invoice)),
+   afterTerminated:terminated(plan.account.livePayments.find(o=>o.invoice===e.invoice))};
+ }
+ // Privileged internal service function. No public API route; verification of
+ // provider evidence and operator identity belongs to a separately authorized runner.
+ // Reserve the provider request ID globally; a crash before account CAS is
+ // recoverable only with the same bound request. All account changes are atomic.
+ async function recordConfirmedRefund(e,expectedVersion){
+  if(expectedVersion!==undefined&&(!Number.isSafeInteger(expectedVersion)||expectedVersion<1))return {error:'invalid_preview'};
+  if(!validEvidence(e))return {error:'invalid_evidence'};
+  const b=(await repo.get(indexKey(e.invoice)))?.value;
+  if(!b||typeof b.userKey!=='string'||!/^user:[0-9a-f]{64}$/.test(b.userKey)||!binding(b,b.userKey,b.userId,e.invoice))return {error:'unknown_invoice'};
+  const refundKey='refund:live:'+e.requestId;
+  const bound={mode:'live-refund',merchant,userKey:b.userKey,userId:b.userId,invoice:e.invoice,requestId:e.requestId,decisionId:e.decisionId,operatorId:e.operatorId,amount:e.amount,terminateOrder:e.terminateOrder};
+  const equalBinding=x=>x&&x.mode===bound.mode&&x.merchant===merchant&&x.userKey===b.userKey&&x.userId===b.userId&&x.invoice===e.invoice&&sameRefund(x,e);
+  for(let n=0;n<6;n++){
+   const row=await repo.get(b.userKey),u=row?.value,list=u&&orders(u);
+   if(!u||u.id!==b.userId||!u.verified||!list)return {error:'account_or_ledger_invalid'};
+   const plan=planRefund(u,list,e,now());
+   if(plan.error)return plan;
+   if(!plan.duplicate&&expectedVersion!==undefined&&row.version!==expectedVersion)return {error:'preview_stale'};
+   let index=await repo.get(refundKey);
+   if(!index){
+    if(plan.duplicate)return {error:'refund_index_missing'};
+    if(!await repo.cas(refundKey,0,bound,null))continue;
+    index=await repo.get(refundKey);
+   }
+   if(!equalBinding(index?.value))return {error:'refund_id_conflict'};
+   if(plan.duplicate)return {recorded:true,duplicate:true,accessUntil:u.accessUntil};
+   if(await repo.cas(b.userKey,row.version,plan.account,null))return {recorded:true,duplicate:false,accessUntil:plan.account.accessUntil};
+  }
+  return {error:'conflict'};
+ }
+
+ return {binding,orders,inspect,previewConfirmedRefund,recordConfirmedRefund};
+}
+module.exports={validEvidence,validateRefundOrders,planRefund,sameRefund,refunded,terminated,createLiveLedger};

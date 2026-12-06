@@ -14,6 +14,8 @@ jobs:
           node-version: '22'
       - run: node --test docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js
       - run: node scripts/build-account-catalog.cjs --check
+      - run: node scripts/build-account-static.cjs
+      - run: node scripts/build-workspace-static.cjs
       - run: npm install --no-save playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/smart-cooking-browser.test.cjs

@@ -295,3 +295,27 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 .meal-alternatives .replacement-confirm{background:#28603f;color:#fff;text-align:center;border:1px solid #28603f;font-weight:700;width:100%;min-height:44px}
 .meal-alternatives .replacement-cancel{text-align:center;background:transparent;color:#365345;border:1px solid #dce5d8}
 @media(max-width:350px){.replacement-option img{width:48px;height:48px}.meal-alternatives{padding:9px}}
+/* Daily cooking workspace: tasks and accounted leftovers, not a long weekly feed. */
+.cooking-day-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:9px 0 12px}
+.cooking-day-picker button{display:grid;place-items:center;gap:3px;min-width:0;min-height:48px;border-radius:10px;padding:5px 1px;margin:0;background:#fff;color:#315d45;border:1px solid #dce5d8;line-height:1.15}
+.cooking-day-picker button small{font-size:10px;color:inherit}
+.cooking-day-picker button strong{font-size:15px}
+.cooking-day-picker button[aria-pressed=true]{background:#e5f1e2;border-color:#639875}
+.cooking-day-picker button[aria-current=date]{outline:1px solid #639875;outline-offset:-3px}
+.cooking-overview .cooking-facts{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5px}
+.cooking-facts>div{background:white;border:1px solid #dce5d8}
+.cooking-facts strong{font-size:19px}
+.cooking-section{padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important;min-width:0}
+.cooking-card{padding:0!important;margin:0 0 8px!important;min-width:0}
+.cooking-card-detail{margin:0!important;padding:0!important;background:transparent!important;border:0!important;min-width:0}
+.cooking-card .stock-card-summary{flex-wrap:wrap;min-height:64px;padding:10px;gap:8px}
+.cooking-card .stock-card-main{flex:1 1 158px}
+.cooking-card .stock-pill{margin-left:auto;max-width:100%;white-space:normal;text-align:center}
+.cooking-card .stock-pill.is-attention{background:#fff0d4;color:#79501a}
+.cooking-card .stock-pill.is-complete{background:#edf1eb;color:#586e60}
+.cooking-photo{width:53px;height:53px;object-fit:cover;border-radius:9px;flex:none}
+.cooking-quick{min-height:48px;margin:0 10px 10px;padding:8px 10px;line-height:1.35;cursor:pointer}
+.cooking-quick:has(input:disabled){cursor:default;opacity:.76}
+.cooking-note{display:block;color:#526b59;font-size:12px;padding:0 10px 9px;line-height:1.4}
+.cooking-attention{margin:0 10px 10px!important;padding:9px;border-radius:8px;background:#fff3dc;color:#704b1c;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:350px){.cooking-day-picker{gap:3px}.cooking-photo{width:45px;height:45px}.cooking-card .stock-card-main{flex-basis:135px}.cooking-facts>div{padding:6px}.cooking-facts small{font-size:10px}}

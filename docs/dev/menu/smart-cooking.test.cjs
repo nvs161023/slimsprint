@@ -521,3 +521,15 @@ test('replacement and undo protection covers pins, elapsed groups, consumption a
  SC.setPrepared(s,0,g,days,true);assert.equal(SC.replacementLock(s,0,g,days,1),'marked');
  assert.equal(SC.replacementLock(s,1,g,days,1),'missing');
 });
+
+test('cooking task separates actionable, consumed, exhausted, historical and storage-check states',()=>{
+ const s=SC.normalizeState({plans:{0:{people:3}}});const m={recipe:{id:99,ingredients:[[1,100]]},scale:1},days=[[m],[m],[m]],g={start:0,end:2,slot:0,recipe:m.recipe,scale:1,count:3,totalScale:3};const now=Date.parse('2026-12-06T12:00:00Z');
+ const task=(day=1,time=now)=>SC.cookingTask(s,0,g,days,day,time);
+ assert.equal(task().status,'pending');assert.equal(task().pending,3);assert.equal(task(4).status,'past');
+ SC.setConsumed(s,0,0,0,m,true,[g],days);assert.equal(task(2).pending,2);assert.equal(SC.balance(s,0,days,[g],{fromDay:1})[1].planned-SC.balance(s,0,days,[g],{fromDay:1})[1].used,600);
+ SC.setPrepared(s,0,g,days,true,new Date(now).toISOString());assert.equal(task(2).status,'ready');assert.equal(task(2).remaining,2);assert.equal(task(2,now+48*3600000).status,'storage');assert.equal(task(2,now-1).status,'storage');
+ s.restrictions=[1];assert.equal(task(2).status,'excluded');assert.equal(task(2).remaining,2);s.restrictions=[];
+ SC.discard(s,0,g,days,1);SC.discard(s,0,g,days,1);assert.equal(task(2).status,'done');assert.equal(task(2).remaining,0);
+ const key=SC.groupKey(0,g);s.prepared[key]={discarded:0};assert.equal(task(2).status,'storage');delete s.prepared[key];s.restrictions=[1];assert.equal(task(2).status,'excluded');s.restrictions=[];
+ SC.setConsumed(s,0,1,0,m,true,[g],days);SC.setConsumed(s,0,2,0,m,true,[g],days);assert.equal(task(3).status,'done');assert.equal(task(3).pending,0);
+});

@@ -46,6 +46,18 @@
     const discarded=Math.min(g.count,Math.floor(num(record?.discarded)));
     return {record, consumed, discarded, remaining:record?Math.max(0,g.count-consumed-discarded):null};
   }
+  // A prepared record is an accounting fact, not proof that food is safe to eat.
+  // Use the existing conservative 48-hour display limit; unknown timestamps also
+  // require checking storage. Never count exhausted recipes as available portions.
+  function cookingTask(state,week,g,days,currentDay,now=Date.now()) {
+    const p=portionState(state,week,g,days),excluded=isRestricted(state,g.recipe),past=week*7+g.end+1<currentDay;
+    const at=typeof p.record?.at==='string'?Date.parse(p.record.at):NaN;
+    const deadline=Number.isFinite(at)&&at<=now?at+48*3600000:null;
+    let status;
+    if(p.record)status=p.remaining===0?'done':excluded?'excluded':deadline===null||now>=deadline?'storage':'ready';
+    else status=p.consumed>=g.count?'done':past?'past':excluded?'excluded':'pending';
+    return {...p,status,excluded,past,deadline,pending:status==='pending'?Math.max(0,g.count-p.consumed):0};
+  }
   // Replacement and undo share the same live-state protection. Do not edit history,
   // prepared batches, consumed meals or pinned group members.
   function replacementLock(state,week,g,days,currentDay) {
@@ -180,5 +192,5 @@
     const label=String(id)==='171287'?'≈ '+Math.ceil(grams/50)+' шт.':grams>=1000?(grams/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' кг':grams+' г';
     return {grams,label};
   }
-  return {replacementLock,lockedPlanDays,mergeFutureDays,restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+  return {cookingTask,replacementLock,lockedPlanDays,mergeFutureDays,restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
 });

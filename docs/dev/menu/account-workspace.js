@@ -104,6 +104,9 @@
   function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
   const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;queueDraft();if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
   function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate),...(storage.getItem(keys.reminders)?{reminders:JSON.parse(storage.getItem(keys.reminders))}:{})};}
+  // Compare JSON values without treating a different object key order as a conflict.
+  function sameSnapshot(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameSnapshot(a[k],b[k]));}
+  const recoverySnapshot=()=>started&&dirty()?{revision,workspace:snapshot()}:null;
   const recoveryButton=document.createElement('button');
   recoveryButton.type='button';recoveryButton.textContent='Скачать текущие данные (резервная копия)';
   recoveryButton.onclick=()=>downloadSnapshot();
@@ -123,8 +126,9 @@
   recoveryLabel.append(recoverySwitch,document.createTextNode('Защита от сбоя на этом устройстве'));
   const detail=document.createElement('small');detail.textContent='Только для личного устройства: несохранённые данные шифруются и остаются в браузере до сохранения или удаления. Копии старше 24 часов удаляются при следующем открытии кабинета. Не включайте на общем компьютере.';
   draftStatus.id='crashRecoveryStatus';draftStatus.setAttribute('role','status');draftStatus.setAttribute('aria-live','polite');draftList.id='crashRecoveryList';
-  recoveryBox.append(recoveryLabel,detail,draftStatus,draftList);sync.append(recoveryBox);
-  let draftStore,draftEnabled=false,draftId,draftKey,draftQueue=Promise.resolve(),draftGeneration=0,draftReady=false,restoring=false;
+  const tabList=document.createElement('div'),tabNote=document.createElement('p');tabList.id='tabRecoveryList';tabNote.id='tabRecoveryStatus';tabNote.setAttribute('role','status');tabNote.setAttribute('aria-live','polite');
+  recoveryBox.append(tabNote,tabList,recoveryLabel,detail,draftStatus,draftList);sync.append(recoveryBox);
+  let draftStore,draftEnabled=false,draftId,draftKey,draftQueue=Promise.resolve(),draftGeneration=0,draftReady=false,restoring=false,tabExpiryTimer=null;
   function draftNote(message){draftStatus.textContent=message;}
   function queueDraft(){
    if(!draftReady||!draftEnabled||!started)return;
@@ -139,12 +143,39 @@
     if(generation===draftGeneration)draftNote(stored?'Локальная копия сохранена.':'Локальное сохранение отключено в другой вкладке.');
    }).catch(()=>{draftNote('Не удалось сохранить локальную копию. Скачайте данные вручную.');sync.open=true;});
   }
+  function showTabDrafts(){
+   if(tabExpiryTimer!==null){clearTimeout(tabExpiryTimer);tabExpiryTimer=null;}tabList.replaceChildren();let records;try{records=bridge.listTabDrafts?.()||[];}catch{return;}
+   for(const record of records){
+    // If a committed write was only missing its acknowledgement, no recovery is needed.
+    if(initial.workspace&&revision===initial.revision&&sameSnapshot(initial.workspace,record.workspace)){bridge.removeTabDraft(record.id);continue;}
+    const box=document.createElement('div'),description=document.createElement('p'),restore=document.createElement('button'),download=document.createElement('button'),discard=document.createElement('button');
+    box.className='crash-draft';description.textContent='Временная копия в этой вкладке · '+new Date(record.at).toLocaleTimeString('ru-RU')+(record.revision===revision?'':' · облачная версия уже изменилась');
+    restore.type=download.type=discard.type='button';restore.textContent='Восстановить временную копию';download.textContent='Скачать временную копию';discard.textContent='Удалить временную копию';restore.disabled=record.revision!==revision;
+    restore.onclick=async()=>{
+     if(restoring||dirty()||inFlight||pulling||record.revision!==revision){tabNote.textContent='Сначала завершите текущие изменения. Более свежие облачные данные не перезаписываются.';return;}
+     if(!confirm('Сохранить временную копию в облаке? Облачная версия будет заменена только если она не изменилась.'))return;
+     restoring=true;const main=document.querySelector('main'),nav=document.querySelector('.ss-nav');main.inert=nav.inert=true;tabNote.textContent='Восстанавливаем временную копию…';
+     try{if(!bridge.hasTabDraft(record.id))throw Error('Копия устарела');const result=await bridge.save(record.workspace,record.revision);bridge.removeTabDraft(record.id);bridge.replace({...initial,revision:result.revision,workspace:record.workspace});}
+     catch(e){tabNote.textContent=e.code==='conflict'?'Облачные данные изменились. Копию можно скачать, но не перезаписать новые данные.':'Не удалось восстановить временную копию. Проверьте подключение и срок хранения.';if(e.code==='conflict')restore.disabled=true;}
+     finally{restoring=false;main.inert=nav.inert=false;}
+    };
+    download.onclick=()=>{try{if(!bridge.hasTabDraft(record.id)){box.remove();tabNote.textContent='Временная копия устарела.';return;}bridge.downloadWorkspace({version:1,exportedAt:new Date(record.at).toISOString(),workspace:record.workspace});}catch{tabNote.textContent='Не удалось скачать временную копию.';}};
+    discard.onclick=()=>{if(!confirm('Удалить временную копию? Облачные данные не изменятся.'))return;try{bridge.removeTabDraft(record.id);showTabDrafts();}catch{tabNote.textContent='Не удалось удалить копию.';}};
+    box.append(description,restore,download,discard);tabList.append(box);sync.open=true;
+   }
+   tabNote.textContent=tabList.children.length?'Найдены временные копии. Они хранятся до 30 минут только в этой вкладке. Если нужно, скачайте их до закрытия страницы.':'';
+   if(tabList.children.length)tabExpiryTimer=setTimeout(showTabDrafts,Math.max(1,Math.min(...records.map(r=>r.at+30*60*1000))-Date.now()+1));
+  }
   async function showDrafts(){
    draftList.replaceChildren();
    const records=await draftStore.list();
    for(const record of records){
     if(record.id===draftId)continue;
     let workspace;try{workspace=await unsealDraft(record,initial.account);}catch{draftNote('Одна из локальных копий не читается. Её можно удалить отключением защиты.');continue;}
+    if(initial.workspace&&revision===initial.revision&&sameSnapshot(initial.workspace,workspace)){await draftStore.remove(record.id);continue;}
+    // Prefer the existing opt-in encrypted copy when both sources hold identical data.
+    for(const temp of bridge.listTabDrafts?.()||[])if(temp.revision===record.revision&&sameSnapshot(temp.workspace,workspace))bridge.removeTabDraft(temp.id);
+    showTabDrafts();
     const box=document.createElement('div'),description=document.createElement('p'),restore=document.createElement('button'),download=document.createElement('button'),discard=document.createElement('button');
     box.className='crash-draft';description.textContent='Несохранённая копия от '+new Date(record.at).toLocaleString('ru-RU')+(record.revision===revision?'':' · облачная версия уже изменилась');
     restore.type=download.type=discard.type='button';restore.textContent='Восстановить и сохранить';download.textContent='Скачать копию';discard.textContent='Удалить копию';
@@ -186,8 +217,13 @@
     clearTimer();const version=mutations,workspace=snapshot();let failed=false;
     note('Сохраняем в облаке…');
     inFlight=(async()=>{
-      try{const result=await bridge.save(workspace,revision);revision=result.revision;savedMutations=version;retries=0;queueDraft();note(dirty()?'Есть новые изменения, сохраняем…':'Облачные данные сохранены.');return !dirty();}
-      catch(e){failed=true;if(retryable(e)){retries++;note('Не удалось сохранить. Изменения пока в этом окне. '+(retries<=3?'Повторяем автоматически…':'Нажмите «Сохранить сейчас».'));}else{blockedError=e;note(e.code==='conflict'?'Данные изменились на другом устройстве. Ваши изменения не перезаписаны. Загрузите облачную версию, если готовы отказаться от изменений в этом окне.':e.message+' Изменения пока не сохранены.');}throw e;}
+      try{let result;const base=revision;
+       try{result=await bridge.save(workspace,base);}catch(e){if(e.code!=='conflict')throw e;
+        // A dropped PUT response can leave the exact snapshot in the cloud. Never overwrite on conflict.
+        let remote;try{remote=await bridge.pull();}catch{throw e;}if(remote.revision!==base+1||!sameSnapshot(remote.workspace,workspace))throw e;result=remote;
+       }
+       revision=result.revision;savedMutations=version;retries=0;queueDraft();note(dirty()?'Есть новые изменения, сохраняем…':'Облачные данные сохранены.');return !dirty();}
+      catch(e){failed=true;if(retryable(e)){retries++;note('Не удалось сохранить. Изменения пока в этом окне. '+(retries<=3?'Повторяем автоматически…':'Нажмите «Сохранить сейчас».'));}else{blockedError=e;note(e.code==='conflict'?'Данные изменились на другом устройстве. Ваши изменения не перезаписаны. Можно загрузить облачную версию, сохранив временную копию текущих изменений.':e.message+' Изменения пока не сохранены.');}throw e;}
       finally{inFlight=null;if(failed){if(!blockedError&&retries<=3)schedule(2000*2**(retries-1));}else if(dirty())schedule();}
     })();return inFlight;
   }
@@ -204,7 +240,8 @@
     notificationInfo:initial.notifications?structuredClone(initial.notifications):null,
     saveNotifications:preferences=>bridge.saveNotifications(preferences),
     healthChanged:changed=>bridge.healthChanged?.(changed),
-    start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;void initRecovery();},
+    start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;showTabDrafts();void initRecovery();},
+    recoverySnapshot,
     push:flush,
     async pull(){clearTimer();pulling=true;const version=mutations;try{
       // Do not discard writes already in flight; even an error may mean a server commit.
@@ -212,9 +249,13 @@
       const result=await bridge.pull();
       if(mutations!==version)throw Error('После начала загрузки данные изменились. Повторите операцию.');
       if(result.workspace===null)return false;
-      if(draftReady&&draftEnabled){++draftGeneration;await draftQueue;if(mutations!==version){queueDraft();throw Error('После начала загрузки данные изменились. Повторите операцию.');}await draftStore.remove(draftId);if(mutations!==version){queueDraft();throw Error('После начала загрузки данные изменились. Повторите операцию.');}}bridge.replace(result);started=false;return true;
+      if(dirty()){
+       // Retain a temporary account-bound copy even on shared devices with disk recovery off.
+       if(!bridge.keepTabDraft?.(recoverySnapshot()))throw Error('Не удалось сохранить временную копию. Скачайте данные перед загрузкой.');
+       if(draftReady&&draftEnabled){queueDraft();await draftQueue;if(mutations!==version){queueDraft();throw Error('После начала загрузки данные изменились. Повторите операцию.');}}
+      }bridge.replace(result);started=false;return true;
     }finally{pulling=false;if(dirty()&&!blockedError)schedule();}},
-    stop(){clearTimer();started=false;}
+    stop(){clearTimer();if(tabExpiryTimer!==null)clearTimeout(tabExpiryTimer);started=false;}
   });
   root.addEventListener('online',()=>{if(dirty()&&!blockedError){retries=0;schedule(0);}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty()&&!blockedError&&!pulling)void saveOnce().catch(()=>{});});

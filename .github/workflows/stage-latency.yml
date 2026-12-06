@@ -1,0 +1,21 @@
+name: Measure SlimSprint stage latency
+on:
+  push:
+    branches: [account-authentication]
+    paths:
+      - '.github/workflows/stage-latency.yml'
+      - '.github/scripts/stage-latency.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sample public stage endpoints (no authenticated traffic)
+        run: python3 .github/scripts/stage-latency.py --samples 5

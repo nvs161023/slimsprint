@@ -132,3 +132,60 @@ test('CORS caches only successful allowed-origin preflights for five minutes wit
  assert.equal(session.headers['Access-Control-Max-Age'],undefined);
  assert.equal(f.repo.rows.size,0,'Anonymous checks must not modify storage');
 });
+
+function storageFixture(client,limits={}){
+ class Get{constructor(input){this.input=input}}
+ class Put{constructor(input){this.input=input}}
+ return createRepository({client,table:'Account',GetItemCommand:Get,PutItemCommand:Put,...limits});
+}
+test('storage deadline covers even a hung credential provider or SDK and aborts once',async()=>{
+ let calls=0,signal;
+ const repo=storageFixture({send:(_,{abortSignal})=>{calls++;signal=abortSignal;return new Promise(()=>{});}},{operationTimeoutMs:25});
+ await assert.rejects(repo.get('synthetic'),{name:'StorageFailure',kind:'timeout',phase:'before_transport'});
+ assert.equal(calls,1);assert.equal(signal.aborted,true);
+});
+test('a late conditional write cannot report false success or false revision conflict',async()=>{
+ let release,signal,calls=0,committed=false;
+ const repo=storageFixture({send:(cmd,{abortSignal})=>{
+  calls++;if(cmd.input.Item){signal=abortSignal;return new Promise(resolve=>{release=()=>{committed=true;resolve({});};});}
+  return Promise.resolve(committed?{Item:{revision:{N:'1'},payload:{S:'{"saved":true}'}}}:{});
+ }},{operationTimeoutMs:25});
+ await assert.rejects(repo.cas('synthetic',0,{saved:true},null),{name:'StorageFailure',kind:'timeout',writeOutcome:'unknown'});
+ assert.equal(calls,1);assert.equal(signal.aborted,true);release();
+ assert.deepEqual(await repo.get('synthetic'),{version:1,value:{saved:true}});
+});
+test('storage phase and kind expose only fixed categories, never raw SDK data',async()=>{
+ let middleware;const {storageFailureInfo}=require('./ydb');
+ let error=Object.assign(new Error('private credential data'),{name:'CredentialsProviderError'}),enter=false;
+ const repo=storageFixture({middlewareStack:{add(fn){middleware=fn;}},async send(){if(!enter)throw error;return middleware(async()=>{throw error;})({});}});
+ await assert.rejects(repo.get('synthetic'),e=>{assert.deepEqual(storageFailureInfo(e),{kind:'credentials',phase:'before_transport'});assert.equal(e.message,'Storage operation unavailable');return true;});
+ enter=true;error=Object.assign(new Error('private network data'),{name:'TimeoutError',message:'Socket timed out without establishing a connection private-address'});
+ await assert.rejects(repo.get('synthetic'),{kind:'connect_timeout',phase:'transport_pipeline'});
+ error=Object.assign(new Error('private response'),{$metadata:{httpStatusCode:403}});
+ await assert.rejects(repo.get('synthetic'),{kind:'permission',phase:'transport_pipeline'});
+ assert.deepEqual(storageFailureInfo(new Error('private')),{kind:'unknown',phase:'unknown'});
+});
+test('one request storage budget is not shared across unrelated invocations',async()=>{
+ let time=0,calls=0;
+ const repo=storageFixture({async send(){calls++;return {};}},{clock:()=>time,requestBudgetMs:100});
+ await repo.withinBudget(async()=>{assert.equal(await repo.get('a'),null);time=101;await assert.rejects(repo.get('b'),{kind:'timeout',phase:'budget'});});
+ assert.equal(await repo.get('c'),null);assert.equal(calls,2);
+});
+test('malformed storage results cannot masquerade as absent rows',async()=>{
+ let response;const repo=storageFixture({async send(){return response;}});
+ for(response of [null,{Item:null},{Item:{revision:{N:'0'},payload:{S:'{}'}}},{Item:{revision:{N:'1'},payload:{S:'invalid'}}}]){
+  await assert.rejects(repo.get('synthetic'),{kind:'invalid_response',phase:'response'});
+ }
+ response=null;await assert.rejects(repo.cas('synthetic',0,{},null),{kind:'invalid_response',writeOutcome:'unknown'});
+ response={};assert.equal(await repo.get('synthetic'),null);
+});
+test('database unavailable: stage diagnostics are sanitized and session is not invalidated',async()=>{
+ const {StorageFailure}=require('./ydb'),f=fixture(),hdr={'X-SS-Diagnostics':'reminder-heartbeat'};
+ f.repo.get=async()=>{throw new StorageFailure('timeout','transport_pipeline','read');};
+ const r=await f.call('GET','/session',null,null,null,hdr);
+ assert.equal(r.statusCode,401);assert.equal(r.data.scheduler.storageReadable,false);
+ assert.deepEqual(r.data.scheduler.storageFailure,{kind:'timeout',phase:'transport_pipeline'});
+ assert.deepEqual((await f.call('GET','/session')).data,{error:'auth'});
+ const authenticated=await f.call('GET','/session',null,'__Host-ss_session='+'a'.repeat(43));
+ assert.equal(authenticated.statusCode,503);assert.equal(authenticated.headers['Cache-Control'],'no-store');assert.equal(authenticated.cookie,undefined);
+});

@@ -179,20 +179,40 @@ def smoke(diagnostics=False):
     try:
         urllib.request.urlopen(req, timeout=30).close()
     except urllib.error.HTTPError as exc:
+        if diagnostics and exc.code in (429, 502, 503, 504):
+            print(f"Stage storage verification unavailable: HTTP {exc.code}", flush=True)
+            return {"storageReadable": False, "active": False, "healthy": False}
+        require(exc.code == 401 and exc.headers.get("Access-Control-Allow-Origin") == ORIGIN,
+                "Stage API smoke check failed")
         data = json.load(exc)
-        require(exc.code == 401 and exc.headers.get("Access-Control-Allow-Origin") == ORIGIN
-                and data.get("error") == "auth", "Stage API smoke check failed")
+        require(isinstance(data, dict) and data.get("error") == "auth", "Stage API smoke check failed")
         print("Stage API smoke: expected 401 auth + stage CORS", flush=True)
         if diagnostics:
-            scheduler = data.get("scheduler") or {}
+            scheduler = data.get("scheduler")
+            require(isinstance(scheduler, dict), "Stage storage diagnostic missing")
+            readable = scheduler.get("storageReadable") is True
             active = scheduler.get("active") is True
             healthy = scheduler.get("healthy") is True
             at = scheduler.get("lastTick")
+            failure = scheduler.get("storageFailure")
             # Whitelist the diagnostic fields, never log response bodies.
             timestamp = at if isinstance(at, str) and len(at) == 24 and at.endswith("Z") and all(c in "0123456789-T:.Z" for c in at) else "none"
+            if not readable:
+                if isinstance(failure, dict):
+                    kind, phase = failure.get("kind"), failure.get("phase")
+                else:
+                    kind, phase = None, None
+                kind = kind if kind in ("timeout", "connect_timeout", "credentials", "permission", "throttled", "network", "not_found", "service", "invalid_response", "unknown") else "unknown"
+                phase = phase if phase in ("before_transport", "transport_pipeline", "response", "budget", "unknown") else "unknown"
+                print(f"Stage storage unreadable: kind={kind}, phase={phase}", flush=True)
             print(f"Stage reminder timer: active={active}, healthy={healthy}, latest_tick_utc={timestamp}", flush=True)
-            return active and healthy
+            return {"storageReadable": readable, "active": active, "healthy": healthy}
         return
+    except (TimeoutError, urllib.error.URLError, OSError):
+        if diagnostics:
+            print("Stage storage verification unavailable: request failed", flush=True)
+            return {"storageReadable": False, "active": False, "healthy": False}
+        raise DeployError("Stage API smoke request failed")
     raise DeployError("Stage API unexpectedly accepted unauthenticated request")
 
 
@@ -243,13 +263,24 @@ def main():
         print(f"Rollback source for {f['name']}: {old['id']}", flush=True)
         create_version(old, {"content": base64.b64encode(archive).decode()},
                        description, token)
+    # Do not mark the deployment verified on an HTTP 401 alone.
+    for attempt in range(3):
+        state = smoke(diagnostics=True)
+        if state["storageReadable"]:
+            break
+        if attempt < 2:
+            time.sleep(5)
+    else:
+        raise DeployError("Stage database read not verified after three attempts")
     # Read-only verification of the actual scheduled invocation; never invoke the timer manually.
     # Up to six minutes covers one full five-minute timer interval plus propagation.
     for attempt in range(13):
-        if smoke(diagnostics=True):
+        if state["active"] and state["healthy"]:
             break
         if attempt < 12:
             time.sleep(30)
+            state = smoke(diagnostics=True)
+            require(state["storageReadable"], "Stage storage became unavailable")
     else:
         print("Stage reminder timer is not yet verified; inspect trigger and function logs.", flush=True)
 

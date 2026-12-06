@@ -1,4 +1,8 @@
 import copy
+import io
+import json
+import urllib.error
+from contextlib import redirect_stdout
 import importlib.util
 import pathlib
 import unittest
@@ -81,6 +85,39 @@ class StageTests(unittest.TestCase):
         with patch.object(d, "request", return_value={"done": True, "response": new}), \
                 patch.object(d, "latest", return_value=new), self.assertRaises(d.DeployError):
             d.create_version(self.version, {"content": "dGVzdA=="}, "release", "fake-token")
+
+
+class StageSmokeTests(unittest.TestCase):
+    def response(self, code, body, origin=d.ORIGIN):
+        return urllib.error.HTTPError(d.API, code, "test", {"Access-Control-Allow-Origin": origin},
+                                      io.BytesIO(json.dumps(body).encode()))
+
+    def test_sanitized_storage_failure(self):
+        for kind, expected in [("connect_timeout", "connect_timeout"), ("secret-data", "unknown")]:
+            error = self.response(401, {"error": "auth", "scheduler": {
+                "storageReadable": False, "storageFailure": {"kind": kind, "phase": "transport_pipeline"}}})
+            output = io.StringIO()
+            with patch.object(d.urllib.request, "urlopen", side_effect=error), redirect_stdout(output):
+                self.assertEqual(d.smoke(True), {"storageReadable": False, "active": False, "healthy": False})
+            self.assertIn(f"kind={expected}, phase=transport_pipeline", output.getvalue())
+            self.assertNotIn("secret-data", output.getvalue())
+
+    def test_valid_storage_and_unauthenticated_check(self):
+        body = {"error": "auth", "scheduler": {"storageReadable": True, "active": True, "healthy": True}}
+        with patch.object(d.urllib.request, "urlopen", side_effect=self.response(401, body)):
+            self.assertEqual(d.smoke(True), {"storageReadable": True, "active": True, "healthy": True})
+        with patch.object(d.urllib.request, "urlopen", side_effect=self.response(401, {"error": "auth"})):
+            self.assertIsNone(d.smoke())
+
+    def test_fail_closed_and_retryable_gateway_error(self):
+        for code in (429, 502, 503, 504):
+            with patch.object(d.urllib.request, "urlopen", side_effect=self.response(code, {})):
+                self.assertFalse(d.smoke(True)["storageReadable"])
+        with patch.object(d.urllib.request, "urlopen", side_effect=TimeoutError()):
+            self.assertFalse(d.smoke(True)["storageReadable"])
+        for error in (self.response(401, {"error": "auth"}), self.response(401, {"error": "auth", "scheduler": {}}, "https://other.invalid"), self.response(403, {})):
+            with patch.object(d.urllib.request, "urlopen", side_effect=error), self.assertRaises(d.DeployError):
+                d.smoke(True)
 
 
 if __name__ == "__main__":

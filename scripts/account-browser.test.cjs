@@ -3,11 +3,35 @@ const assert=require('node:assert/strict');const http=require('node:http');const
 (async()=>{
  const rows=new Map(),mail=[],cacheRequests=new Map(),photoRequests=new Map();const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
  const server=http.createServer(async(req,res)=>{const u=new URL(req.url,origin),p=u.pathname;if(p.startsWith('/api/')){let body='';for await(const chunk of req)body+=chunk;const result=await handler({httpMethod:req.method,path:p.slice(4),headers:req.headers,body,requestContext:{identity:{sourceIp:'127.0.0.1'}}});res.writeHead(result.statusCode,result.headers);res.end(result.body);return;}
+  if(p==='/cors-test-driver'){res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end('<!doctype html><title>CORS fixture</title>');return;}
   if(p==='/account/config.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end("window.SLIMSPRINT_ACCOUNT_API='/api';");return;}
   const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json; charset=utf-8'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/(?:account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/recipe-images\.[a-f0-9]{16}\.json$/.test(p);const photo=/^\/dev\/menu\/images\/recipe-[1-9][0-9]*\.webp$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);if(photo)photoRequests.set(p+u.search,(photoRequests.get(p+u.search)||0)+1);const compressed=/^(text\/|application\/json)/.test(type)&&/\bgzip\b/.test(req.headers['accept-encoding']||'');const wire=compressed?gzipSync(data):data;res.writeHead(200,{'Content-Type':type,'Content-Length':wire.length,'Vary':'Accept-Encoding',...(compressed?{'Content-Encoding':'gzip'}:{}),'Cache-Control':versioned?'public, max-age=31536000, immutable':photo?'public, max-age=3600, must-revalidate':'no-store'});res.end(wire);}catch{res.writeHead(404);res.end();}});
  try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://localhost:${server.address().port}`;handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:true,notificationsEnabled:true});await repo.cas('notifications:heartbeat:v1',0,{at:Date.now()},null);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const errors=[];const watch=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());};watch(page);
+ // Browser preflight cache: real distinct local origins and credentialed fetches, no interception.
+ const corsCounts={OPTIONS:0,GET:0};
+ const corsServer=http.createServer(async(req,res)=>{
+  assert.ok(Object.hasOwn(corsCounts,req.method));corsCounts[req.method]++;
+  const result=await handler({httpMethod:req.method,path:'/session',headers:req.headers,requestContext:{identity:{sourceIp:'127.0.0.1'}}});
+  res.writeHead(result.statusCode,result.headers);res.end(result.statusCode===204?undefined:result.body);
+ });
+ await new Promise(resolve=>corsServer.listen(0,'127.0.0.1',resolve));
+ const corsContext=await browser.newContext();
+ try{
+  const corsPage=await corsContext.newPage();await corsPage.goto(origin+'/cors-test-driver');
+  const url='http://localhost:'+corsServer.address().port+'/session';
+  const check=()=>corsPage.evaluate(async endpoint=>{
+   const r=await fetch(endpoint,{credentials:'include',headers:{'X-SS-Request':'1'},cache:'no-store'});
+   return {status:r.status,data:await r.json()};
+  },url);
+  assert.deepEqual(await check(),{status:401,data:{error:'auth'}});
+  assert.deepEqual(corsCounts,{OPTIONS:1,GET:1});
+  await new Promise(resolve=>setTimeout(resolve,6200)); // Beyond the browser default of 5 seconds.
+  assert.deepEqual(await check(),{status:401,data:{error:'auth'}});
+  assert.deepEqual(corsCounts,{OPTIONS:1,GET:2},'Only permission may be cached; every API read must still reach the server');
+  console.log('Credentialed cross-origin preflight cache regression passed (1 OPTIONS, 2 GETs; no session data cached).');
+ }finally{await corsContext.close();corsServer.closeAllConnections();await new Promise(resolve=>corsServer.close(resolve));}
  // Browser-level cache check, using the exact built assets and no request interception.
  const cacheContext=await browser.newContext();try{
   const cachePage=await cacheContext.newPage();await cachePage.goto(origin+'/account/');await cachePage.locator('#status').filter({hasText:'Войдите или создайте аккаунт.'}).waitFor();

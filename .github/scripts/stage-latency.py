@@ -21,7 +21,13 @@ TARGETS = {
     "session": (API + "/session", 401, [
         "--header", ORIGIN, "--header", "X-SS-Request: 1",
     ]),
+    "deniedPreflight": (API + "/session", 403, [
+        "--request", "OPTIONS", "--header", "Origin: https://untrusted.example",
+        "--header", "Access-Control-Request-Method: GET",
+        "--header", "Access-Control-Request-Headers: x-ss-request",
+    ]),
 }
+BENCHMARK_TARGETS = ("html", "config", "preflight", "session")
 
 
 def ms(value):
@@ -74,6 +80,9 @@ def probe(names, mode):
                 "totalMs": ms(result["time_total"]),
                 "wireBytes": result["size_download"],
                 "preflightMaxAge": int(age) if age.isascii() and age.isdecimal() and len(age) <= 8 else None,
+                "noStore": "no-store" in [v.strip().lower() for v in fields.get("cache-control", "").split(",")],
+                "originMatches": fields.get("access-control-allow-origin") == STAGE,
+                "credentialsAllowed": fields.get("access-control-allow-credentials") == "true",
             }
             print("LATENCY_SAMPLE " + json.dumps(row, separators=(",", ":")), flush=True)
             rows.append(row)
@@ -83,19 +92,32 @@ def probe(names, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", type=int, default=5, choices=range(2, 8))
+    parser.add_argument("--verify-cors", action="store_true", help="Verify successful stage preflight caching and uncached API data")
     args = parser.parse_args()
+    if args.verify_cors:
+        allowed, read, denied = probe(["preflight", "session", "deniedPreflight"], "verification")
+        ok = (all(r["exitCode"] == 0 and r["status"] == TARGETS[r["target"]][1] and r["noStore"]
+                  for r in (allowed, read, denied))
+              and allowed["preflightMaxAge"] == 300
+              and allowed["originMatches"] and allowed["credentialsAllowed"]
+              and read["originMatches"] and read["credentialsAllowed"]
+              and read["preflightMaxAge"] is None and denied["preflightMaxAge"] is None)
+        print("CORS_STAGE_VERIFIED " + str(ok), flush=True)
+        return 0 if ok else 1
     rows = []
     for _ in range(args.samples):
-        for name in TARGETS:
+        for name in BENCHMARK_TARGETS:
             rows += probe([name], "fresh-process")
     # Repeat within one host, preserving order of the browser-style OPTIONS/GET pair.
     for names in [["html", "config", "html", "config"],
                   ["preflight", "session", "preflight", "session"]]:
         rows += probe(names, "shared-process")
     failed = [r for r in rows if r["exitCode"] or r["status"] != TARGETS[r["target"]][1]]
-    for mode in ("fresh-process", "shared-process"):
-        for name in TARGETS:
-            matching = [r for r in rows if r["mode"] == mode and r["target"] == name and r not in failed]
+    for mode in ("fresh-process", "shared-process", "reused-connection"):
+        for name in BENCHMARK_TARGETS:
+            matching = [r for r in rows if (r["mode"] == mode or
+                        (mode == "reused-connection" and r["newConnections"] == 0))
+                        and r["target"] == name and r not in failed]
             if matching:
                 summary = {"mode": mode, "target": name, "samples": len(matching),
                            "newConnections": sum(r["newConnections"] for r in matching)}

@@ -105,7 +105,10 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
   const h=Object.fromEntries(Object.entries(event.headers||{}).map(([k,v])=>[k.toLowerCase(),v]));if(event.cookies&&Array.isArray(event.cookies)&&!h.cookie)h.cookie=event.cookies.join('; ');
   const method=event.httpMethod||event.requestContext?.http?.method, path=(event.path||event.rawPath||'').replace(/\/$/,'');
   if(h.origin&&h.origin!==origin)return reply(403,{error:'origin'});
-  if(method==='OPTIONS')return h.origin===origin?reply(204,{}):reply(403,{error:'origin'});
+  // Cache only the browser's successful CORS permission check, never API data.
+  if(method==='OPTIONS')return h.origin===origin?reply(204,{},{
+   'Access-Control-Max-Age':'300','Vary':'Origin, Access-Control-Request-Method, Access-Control-Request-Headers'
+  }):reply(403,{error:'origin'});
   // The custom header triggers preflight for cross-origin JS; forms and images cannot forge it.
   if(h['x-ss-request']!=='1'||(method!=='GET'&&h.origin!==origin))return reply(403,{error:'csrf'});
   const ip=event.requestContext?.identity?.sourceIp||event.requestContext?.http?.sourceIp||'unknown';

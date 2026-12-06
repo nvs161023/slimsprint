@@ -110,3 +110,25 @@ test('history transition protects elapsed days and recorded meals even if dates 
  const batch=structuredClone(old);delete batch.diary.prepared['[0,5,6,0,1,1,2]'];batch.diary.plans[0].days[6][0]={id:2,scale:1};assert.equal(validHistoryTransition(old,batch,now),false);
  const undo=structuredClone(old);delete undo.diary.prepared['[0,5,6,0,1,1,2]'];assert.equal(validHistoryTransition(old,undo,now),true);
 });
+
+test('CORS caches only successful allowed-origin preflights for five minutes without caching data or relaxing CSRF',async()=>{
+ const f=fixture(),preflight=await f.call('OPTIONS','/session',null,null,null,{'Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'x-ss-request'});
+ assert.equal(preflight.statusCode,204);
+ assert.equal(preflight.headers['Access-Control-Max-Age'],'300');
+ assert.equal(preflight.headers['Vary'],'Origin, Access-Control-Request-Method, Access-Control-Request-Headers');
+ assert.equal(preflight.headers['Access-Control-Allow-Origin'],ORIGIN);
+ assert.equal(preflight.headers['Access-Control-Allow-Credentials'],'true');
+ assert.equal(preflight.headers['Cache-Control'],'no-store');
+ for(const Origin of ['https://untrusted.example','']){
+  const denied=await f.call('OPTIONS','/session',null,null,null,{Origin});
+  assert.equal(denied.statusCode,403);assert.equal(denied.headers['Access-Control-Max-Age'],undefined);
+ }
+ const denied=await f.call('POST','/logout',{},null,null,{Origin:'https://untrusted.example'});
+ assert.equal(denied.statusCode,403);
+ const missing=await f.call('POST','/logout',{},null,null,{'X-SS-Request':''});
+ assert.equal(missing.statusCode,403);
+ const session=await f.call('GET','/session');
+ assert.equal(session.statusCode,401);assert.equal(session.headers['Cache-Control'],'no-store');
+ assert.equal(session.headers['Access-Control-Max-Age'],undefined);
+ assert.equal(f.repo.rows.size,0,'Anonymous checks must not modify storage');
+});

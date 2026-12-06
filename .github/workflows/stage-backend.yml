@@ -91,3 +91,12 @@ jobs:
           rm -f "$response"
           echo "OIDC exchange succeeded"
           YC_IAM_TOKEN="$token" python3 scripts/deploy-stage-backend.py "$RUNNER_TEMP/bundle/slimsprint-account-stage.zip"
+      - name: Verify CORS preflight cache and uncached anonymous API responses
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if python3 .github/scripts/stage-latency.py --verify-cors; then exit 0; fi
+            sleep 6
+          done
+          exit 1

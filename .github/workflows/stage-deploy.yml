@@ -133,7 +133,8 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
-          files=(docs/account/account.*.css docs/account/account.*.js docs/dev/menu/account-workspace.*.css docs/dev/menu/account-workspace.*.js docs/dev/menu/smart-cooking.*.js docs/dev/menu/recipe-instructions.*.js docs/dev/menu/smart-cooking-sync.*.js docs/dev/menu/reminders-core.*.js docs/dev/menu/recipe-images.*.json docs/dev/menu/workspace-bundle.*.js docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
+          files=(docs/account/account.*.css docs/account/account.*.js docs/dev/menu/account-workspace.*.css docs/dev/menu/account-workspace.*.js docs/dev/menu/smart-cooking.*.js docs/dev/menu/recipe-instructions.*.js docs/dev/menu/smart-cooking-sync.*.js docs/dev/menu/reminders-core.*.js docs/dev/menu/recipe-images.*.json docs/dev/menu/workspace-bundle.*.js docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js)
+          source scripts/stage-cache-policy.sh
           publish_file() (
             set -euo pipefail
             file=$1
@@ -150,14 +151,8 @@ jobs:
               *) exit 1 ;;
             esac
             url="$base/${file#docs/}"
-            cache='no-cache'
-            if [[ "$file" =~ ^docs/account/account\.[a-f0-9]{16}\.(css|js)$ || "$file" =~ ^docs/dev/menu/(account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(css|js)$ || "$file" =~ ^docs/dev/menu/recipe-images\.[a-f0-9]{16}\.json$ ]]; then
-              cache='public, max-age=31536000, immutable'
-            fi
-            cache_ok() {
-              if [[ "$cache" == 'no-cache' ]]; then return 0; fi
-              grep -i '^cache-control:' "$headers" | grep -qi 'max-age=31536000' && grep -i '^cache-control:' "$headers" | grep -qi 'immutable'
-            }
+            cache=$(stage_cache_for "$file")
+            cache_ok() { stage_cache_ok "$cache" "$headers"; }
             # Skip identical objects to minimize writes and bucket storage use.
             if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -D "$headers" -o "$verify" "$url" && cmp -s "$file" "$verify" && cache_ok; then
               echo "Unchanged: ${file#docs/}"
@@ -176,9 +171,12 @@ jobs:
           for file in "${files[@]}"; do
             publish_file "$file"
           done
-          export -f publish_file
+          export -f publish_file stage_cache_for stage_cache_normalize stage_cache_ok
           export base token
           printf '%s\0' docs/dev/menu/images/recipe-*.webp | xargs -0 -P 8 -n 1 bash -c 'publish_file "$1"' _
           publish_file docs/dev/menu/recipe-images.json
+          # Publish entry documents only after their referenced photos are verified.
+          publish_file docs/dev/menu/index.html
+          publish_file docs/account/index.html
           # Deliberately never overwrite account/config.js or delete objects.
           echo 'Stage account publication verified against bucket contents.' >> "$GITHUB_STEP_SUMMARY"

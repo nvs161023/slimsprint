@@ -1,10 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {chromium}=require('playwright');const {createHandler}=require('../backend/account/auth/core');const {validState}=require('../backend/smart-cooking/core');
 (async()=>{
- const rows=new Map(),mail=[],cacheRequests=new Map();const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
+ const rows=new Map(),mail=[],cacheRequests=new Map(),photoRequests=new Map();const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
  const server=http.createServer(async(req,res)=>{const u=new URL(req.url,origin),p=u.pathname;if(p.startsWith('/api/')){let body='';for await(const chunk of req)body+=chunk;const result=await handler({httpMethod:req.method,path:p.slice(4),headers:req.headers,body,requestContext:{identity:{sourceIp:'127.0.0.1'}}});res.writeHead(result.statusCode,result.headers);res.end(result.body);return;}
   if(p==='/account/config.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end("window.SLIMSPRINT_ACCOUNT_API='/api';");return;}
-  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json; charset=utf-8'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/(?:account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/recipe-images\.[a-f0-9]{16}\.json$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);res.writeHead(200,{'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
+  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json; charset=utf-8'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/(?:account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/recipe-images\.[a-f0-9]{16}\.json$/.test(p);const photo=/^\/dev\/menu\/images\/recipe-[1-9][0-9]*\.webp$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);if(photo)photoRequests.set(p+u.search,(photoRequests.get(p+u.search)||0)+1);res.writeHead(200,{'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':photo?'public, max-age=3600, must-revalidate':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
  try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://localhost:${server.address().port}`;handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:true,notificationsEnabled:true});await repo.cas('notifications:heartbeat:v1',0,{at:Date.now()},null);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const errors=[];const watch=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());};watch(page);
@@ -35,13 +35,23 @@ const assert=require('node:assert/strict');const http=require('node:http');const
   const manifestName=fs.readdirSync(path.resolve(__dirname,'../docs/dev/menu')).find(x=>/^recipe-images\.[a-f0-9]{16}\.json$/.test(x));
   assert.ok(manifestName);const manifestPath='/dev/menu/'+manifestName;
   assert.equal(cacheRequests.has(manifestPath),false,'Protected direct URL must not load the image index');
+  let photoPath,revision;
+  const loadPhoto=async url=>cachePage.evaluate(async src=>{const img=new Image();img.src=src;await img.decode();return img.naturalWidth>0&&img.naturalHeight>0;},url);
   for(let i=0;i<2;i++){
    const index=await cachePage.evaluate(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Image index unavailable');return r.json();},manifestPath);
+   assert.match(index.imageVersion,/^[a-f0-9]{40}$/);
    assert.ok(index.recipes.length>0&&index.recipes.every(x=>Object.keys(x).sort().join(',')==='id,image'&&x.image==='images/recipe-'+x.id+'.webp'));
    assert.equal(cacheRequests.get(manifestPath),1,'A second document must reuse the immutable image index');
+   revision=index.imageVersion;photoPath='/dev/menu/'+index.recipes[0].image+'?v='+revision;
+   assert.ok(await loadPhoto(photoPath));
+   assert.equal(photoRequests.get(photoPath),1,'A second document must reuse the same public WebP');
    if(i===0){await cachePage.goto('about:blank');await cachePage.goto(origin+'/dev/menu/?account=1');}
   }
   console.log('Public image-index cache regression passed: one initial request, zero repeat requests.');
+  const newPath=photoPath.replace(revision,revision==='0'.repeat(40)?'1'.repeat(40):'0'.repeat(40));
+  assert.ok(await loadPhoto(newPath));assert.equal(photoRequests.get(newPath),1,'A changed catalogue URL must request the new image version');
+  assert.equal(photoRequests.get(photoPath),1);
+  console.log('WebP cache regression passed: one initial request, zero repeat requests, one request after version change.');
 
  }finally{await cacheContext.close();}
  // A slow session lookup must not block form interaction or reset a selected form.

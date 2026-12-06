@@ -511,3 +511,13 @@ test('shopping ignores expired batches, keeps active batch requirements and pres
  rows=SC.balance(s,0,days,gs,{fromDay:7});assert.equal(rows[1].used,600);assert.equal(rows[2].toBuy,0);
  assert.equal(SC.balance(s,0,days,gs,{fromDay:0})[2].toBuy,260);
 });
+
+test('replacement and undo protection covers pins, elapsed groups, consumption and preparation',()=>{
+ const s=SC.normalizeState({plans:{0:{pins:[]}}});const m={recipe:{id:99,ingredients:[[1,100]]},scale:1},days=[[m],[m]],g={start:0,end:1,slot:0,recipe:m.recipe,scale:1,count:2,totalScale:2};
+ assert.equal(SC.replacementLock(s,0,g,days,1),'');
+ assert.equal(SC.replacementLock(s,0,g,days,2),'past');
+ s.plans[0].pins=['1/0'];assert.equal(SC.replacementLock(s,0,g,days,1),'pinned');s.plans[0].pins=[];
+ s.checks[SC.mealKey(0,1,0,m)]=true;assert.equal(SC.replacementLock(s,0,g,days,1),'marked');delete s.checks[SC.mealKey(0,1,0,m)];
+ SC.setPrepared(s,0,g,days,true);assert.equal(SC.replacementLock(s,0,g,days,1),'marked');
+ assert.equal(SC.replacementLock(s,1,g,days,1),'missing');
+});

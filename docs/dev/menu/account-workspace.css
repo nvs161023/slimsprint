@@ -127,7 +127,6 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 .meal-alternatives{display:grid;gap:7px;border:1px solid #dce5d8;background:#f5f7f3;padding:11px;border-radius:12px;margin:10px 0}
 .meal-alternatives p{font-size:14px;font-weight:650;margin:0}
 .meal-alternatives button{text-align:left;white-space:normal;font-size:13px;line-height:1.4;min-height:44px;margin:0;padding:9px 11px;background:#fff;color:#245e41;border:1px solid #dce5d8}
-.meal-alternatives button:last-child{background:transparent;border:0;text-align:center}
 @media(min-width:761px){.stock-facts{grid-template-columns:repeat(4,minmax(0,1fr))}.stock-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-field{grid-template-columns:minmax(0,1fr) 120px}.stock-name{font-size:16px}}
 @media(max-width:350px){.stock-pill{font-size:10px;padding:4px 5px}.stock-card-summary{gap:5px;padding:9px}.stock-quick{width:34px}.stock-field{grid-template-columns:1fr 78px}.stock-name{font-size:13px}}
 .stock-section #shopping{columns:1;column-count:1}
@@ -266,3 +265,33 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 .stock-empty button{display:block;margin-top:8px}
 .stock-section #shopping .stock-empty[hidden],.stock-section .stock-undo[hidden]{display:none!important}
 @media(max-width:350px){.stock-quick{width:44px}}
+/* Replacement chooser: preview before committing, consistent touch targets. */
+.meal-alternatives{gap:10px;padding:12px;min-width:0}
+.meal-alternatives h4{font-size:15px;margin:0;color:#254c35;line-height:1.35}
+.meal-alternatives .replacement-scope{font-weight:500;line-height:1.45;color:#42634d}
+.replacement-tabs,.replacement-paging{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:center}
+.meal-alternatives .replacement-tabs button{border:1px solid #dce5d8;background:#fff;text-align:center;padding:8px 5px}
+.meal-alternatives .replacement-tabs button[aria-pressed=true]{background:#e5f1e2;border-color:#639875;font-weight:700}
+.replacement-search{display:grid;gap:8px;min-width:0}
+.replacement-search[hidden],.replacement-preview[hidden]{display:none!important}
+.replacement-search input[type=search]{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;margin:0}
+.replacement-favorites{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-size:13px}
+.replacement-favorites input{appearance:auto;width:20px;height:20px;accent-color:#246344;margin:0}
+.meal-alternatives .replacement-result{font-size:12px;font-weight:500;color:#526b59}
+.meal-options{display:grid;gap:6px;min-width:0}
+.meal-alternatives .replacement-option{display:flex;gap:9px;align-items:center;min-height:64px;width:100%;padding:8px;border:1px solid #dce5d8;background:#fff;text-align:left;border-radius:10px;overflow-wrap:anywhere}
+.meal-alternatives .replacement-option[aria-pressed=true]{border:2px solid #4d9565;background:#eaf4e8;padding:7px}
+.replacement-option img{width:60px;height:60px;object-fit:cover;border-radius:8px;flex:none}
+.replacement-option-info{display:grid;min-width:0;gap:4px;line-height:1.35}
+.replacement-option-info small{color:#526b59;font-size:12px;line-height:1.35}
+.replacement-paging{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.meal-alternatives .replacement-paging button{border:1px solid #dce5d8;background:#fff;text-align:center}
+.replacement-preview{display:grid;gap:8px;min-width:0;padding:12px;background:#fff;border:1px solid #bdd4bd;border-radius:11px;overflow-wrap:anywhere}
+.replacement-before{font-size:12px;color:#526b59}
+.replacement-after{font-size:15px;color:#254c35}
+.meal-alternatives .replacement-preview p{font-weight:400;font-size:13px;line-height:1.45}
+.replacement-ingredients{font-size:13px}
+.replacement-ingredients ul{padding-left:20px}
+.meal-alternatives .replacement-confirm{background:#28603f;color:#fff;text-align:center;border:1px solid #28603f;font-weight:700;width:100%;min-height:44px}
+.meal-alternatives .replacement-cancel{text-align:center;background:transparent;color:#365345;border:1px solid #dce5d8}
+@media(max-width:350px){.replacement-option img{width:48px;height:48px}.meal-alternatives{padding:9px}}

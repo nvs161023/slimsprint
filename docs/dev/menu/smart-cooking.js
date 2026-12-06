@@ -46,6 +46,16 @@
     const discarded=Math.min(g.count,Math.floor(num(record?.discarded)));
     return {record, consumed, discarded, remaining:record?Math.max(0,g.count-consumed-discarded):null};
   }
+  // Replacement and undo share the same live-state protection. Do not edit history,
+  // prepared batches, consumed meals or pinned group members.
+  function replacementLock(state,week,g,days,currentDay) {
+    if(!g||!state.plans?.[week])return 'missing';
+    const pins=new Set(state.plans[week].pins||[]);
+    for(let i=g.start;i<=g.end;i++)if(pins.has(i+'/'+g.slot))return 'pinned';
+    if(week*7+g.start+1<currentDay)return 'past';
+    if(state.prepared[groupKey(week,g)]||groupMeals(week,g,days).some(k=>state.checks[k]))return 'marked';
+    return '';
+  }
   function setPrepared(state,week,g,days,value,at=new Date().toISOString()) {
     const key=groupKey(week,g), p=portionState(state,week,g,days);
     if (!!p.record===value) return;
@@ -170,5 +180,5 @@
     const label=String(id)==='171287'?'≈ '+Math.ceil(grams/50)+' шт.':grams>=1000?(grams/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' кг':grams+' г';
     return {grams,label};
   }
-  return {lockedPlanDays,mergeFutureDays,restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+  return {replacementLock,lockedPlanDays,mergeFutureDays,restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
 });

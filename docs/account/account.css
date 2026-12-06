@@ -65,3 +65,17 @@ body.workspace-open{overflow:hidden}.workspace-open main{padding:0}
 @media(max-width:350px){.site-header .home-link{font-size:11px}.site-header .brand{gap:3px}.site-header .help-trigger{font-size:12px;padding:7px}.workspace-actions .secondary{padding:8px 7px;font-size:12px}.workspace-header .workspace-brand{font-size:16px}.workspace-header .workspace-brand svg{width:20px;height:20px}}
 
 @media(max-width:350px){.site-header{gap:6px}.site-header .home-link{white-space:nowrap}.site-header .brand{font-size:18px}.site-header .brand svg{width:24px;height:24px}.workspace-header .workspace-actions .secondary{padding:8px 7px;font-size:12px}}
+
+/* Keep the account return action available while the embedded interface loads. */
+#frameHost{position:relative}
+#frameHost[aria-busy=true] iframe{visibility:hidden;pointer-events:none}
+.workspace-loading{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:16px;background:var(--paper)}
+.workspace-loading-card{max-width:380px;width:100%;padding:24px;text-align:center;background:var(--white);border:1px solid var(--line);border-radius:20px}
+.workspace-loading-card h2{margin:13px 0 8px;font-size:21px}
+.workspace-loading-card p{font-size:14px;margin-bottom:10px}
+.workspace-loading-card .loading-hint{font-size:12px;margin:0}
+.loading-indicator{display:inline-block;width:28px;height:28px;border:3px solid #d5e4d1;border-top-color:var(--green);border-radius:50%;animation:workspace-wait .9s linear infinite}
+@keyframes workspace-wait{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading-indicator{animation:none}}
+.workspace-launch-status{margin:10px 0 0;color:var(--green-dark);font-size:13px;line-height:1.55}
+.workspace-launch-status:empty{display:none}

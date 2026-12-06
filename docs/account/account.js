@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id), status=text=>{$('status').textContent=text;};
- let account=null,epoch=0,frame=null,initial=null,link=null,busy=false,sessionPending=true,linkNotice=null;
+ let account=null,epoch=0,frame=null,initial=null,link=null,busy=false,sessionPending=true,linkNotice=null,sessionRequest=0,sessionInFlight=null,frameTimer=null;
  let sessionChannel;try{sessionChannel=new BroadcastChannel('slimsprint-account-session-v1')}catch{}
  const announceSessionChange=()=>sessionChannel?.postMessage('changed');
  const messages={email:'Проверьте адрес электронной почты.',password:'Используйте пароль из 12–128 символов.',invalid_link:'Ссылка недействительна или истекла. Запросите новую.',credentials:'Неверная почта или пароль. Подтвердите адрес, если ещё не сделали этого.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия истекла. Войдите снова.',account_changed:'Аккаунт изменился в другой вкладке. Войдите в нужный аккаунт.',conflict:'Данные изменились на другом устройстве. Загрузите актуальную версию перед сохранением.',history_protected:'Изменение затрагивает сохранённую историю. Загрузите актуальное меню и измените только будущие блюда.',access:'Доступ к марафону не активирован.',schema:'Не удалось проверить данные. Обновите профиль и меню.',name:'Проверьте имя.',unavailable:'Сервис временно недоступен. Попробуйте позже.'};
@@ -79,12 +79,44 @@
  function updateHealthGate(){const ok=$('workspaceHealthAck').checked;$('openWorkspace').disabled=!account?.workspaceAllowed||!ok;$('workspaceHealthWarning').hidden=ok;$('healthConfirmed').hidden=!ok;}
  function resetHealthGate(){healthChanged=false;$('workspaceHealthAck').checked=false;$('paymentHealthAck').checked=false;updateHealthGate();}
  $('workspaceHealthAck').addEventListener('change',updateHealthGate);$('recheckHealth').onclick=resetHealthGate;resetHealthGate();
- function closeFrame(reset=true,preserve=false){const kept=preserve&&captureFrame();try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset||healthChanged)resetHealthGate();return kept;}
- function invalidate(preserve=true){epoch++;sessionPending=false;const kept=closeFrame(true,preserve);account=null;document.body.classList.remove('authenticated');$('signed').hidden=true;$('openWorkspace').hidden=true;$('features').hidden=false;$('accessStatus').textContent='Войдите, чтобы проверить доступ.'; $('signedEmail').textContent='';$('profileForm').reset();if($('accountData')){$('accountData').open=false;$('accountDataStatus').textContent='';}return kept;}
+ function launchStatus(text){const note=$('workspaceLaunchStatus');if(note)note.textContent=text;}
+ function clearFrameTimer(){if(frameTimer!==null){clearTimeout(frameTimer);frameTimer=null;}}
+ function frameLoading(current,loading){
+  if(current!==frame)return;
+  $('frameHost').setAttribute('aria-busy',String(loading));if($('workspaceLoading'))$('workspaceLoading').hidden=!loading;current.inert=loading;
+ }
+ function focusAccount(){setTimeout(()=>{if(!account||frame||helpDialog?.open)return;const target=account.workspaceAllowed&&$('workspaceHealthAck').checked?$('openWorkspace'):$('profileForm').elements.name;target?.focus?.({preventScroll:false});},0);}
+ function frameFailed(current){
+  if(current!==frame)return;const kept=closeFrame(false,true),message='Не удалось загрузить интерфейс кабинета. Проверьте подключение и откройте кабинет снова.'+recoveryMessage(kept);
+  launchStatus(message);status(message);focusAccount();
+ }
+ function watchFrame(current){
+  clearFrameTimer();frameLoading(current,true);frameTimer=setTimeout(()=>frameFailed(current),25000);
+ }
+ function checkFrameReady(current){
+  if(current!==frame)return;
+  try{
+   const child=current.contentWindow;if(child.location.href==='about:blank')return;
+   const doc=child.document,root=doc.documentElement;
+   const ready=!!child.SlimSprintWorkspace&&root.classList.contains('account-mode')&&doc.querySelector('main')&&!doc.querySelector('main').hidden&&doc.querySelector('.ss-nav')&&!doc.querySelector('.ss-nav').hidden&&(root.dataset.workspaceProtocol!=='2'||root.dataset.workspaceReady==='true');
+   if(!ready){frameFailed(current);return;}
+   clearFrameTimer();frameLoading(current,false);status('Личный кабинет открыт.');launchStatus('');
+  }catch{frameFailed(current);}
+ }
+ window.addEventListener('message',e=>{if(frame&&e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='slimsprint-workspace-ready-v2')checkFrameReady(frame);});
+ function closeFrame(reset=true,preserve=false){clearFrameTimer();$('frameHost').setAttribute('aria-busy','false');if($('workspaceLoading'))$('workspaceLoading').hidden=true;const kept=preserve&&captureFrame();try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset||healthChanged)resetHealthGate();return kept;}
+ function invalidate(preserve=true){epoch++;sessionRequest++;sessionPending=false;const kept=closeFrame(true,preserve);account=null;document.body.classList.remove('authenticated');$('signed').hidden=true;$('openWorkspace').hidden=true;$('features').hidden=false;$('accessStatus').textContent='Войдите, чтобы проверить доступ.'; $('signedEmail').textContent='';$('profileForm').reset();if($('accountData')){$('accountData').open=false;$('accountDataStatus').textContent='';}launchStatus('');return kept;}
  if(sessionChannel)sessionChannel.onmessage=()=>{if(account){const kept=invalidate();showForm('login');status(messages.account_changed+recoveryMessage(kept));}};
  function showForm(name){$('entry').hidden=false;$('forgotTab').hidden=name!=='login';document.querySelector('.tabs').hidden=name==='link';for(const f of ['login','register','forgot','link']){$(f+'Form').hidden=f!==name;if(f!=='link')$(f+'Tab').setAttribute('aria-current',String(f===name));}if(name!=='link')link=null;}
- function setAccount(next){if(!next||typeof next.id!=='string'||typeof next.email!=='string')throw error(messages.unavailable,'unavailable');if(account&&account.id!==next.id)invalidate();account=next;sessionPending=false;document.body.classList.add('authenticated');$('accountGreeting').textContent=next.name?'Здравствуйте, '+next.name+'!':'Добро пожаловать!';$('workspaceLaunch').hidden=!next.workspaceAllowed;$('lockedAccess').hidden=!!next.workspaceAllowed;$('entry').hidden=true;$('signed').hidden=false;$('signedEmail').textContent=next.email;$('profileForm').elements.name.value=next.name||'';$('demo').hidden=!next.demo;$('openWorkspace').hidden=!next.workspaceAllowed;$('features').hidden=!!next.workspaceAllowed;$('accessStatus').textContent=next.workspaceAllowed?(next.demo?'Доступ на тестовом стенде':'Доступ активен'):'Доступ к марафону будет открыт после оплаты.';if(!next.workspaceAllowed)closeFrame(true,true);updateHealthGate();}
- function lost(e){let kept=false;if(['auth','account_changed','access'].includes(e.code)){kept=invalidate();showForm('login');}status(e.message+recoveryMessage(kept));}
+ function applyAccess(allowed,demo=account?.demo){
+  if(!account)return false;const wasAllowed=account.workspaceAllowed;let kept=false;
+  if(!allowed&&(wasAllowed||frame))kept=closeFrame(true,true);
+  account.workspaceAllowed=!!allowed;account.demo=!!demo;
+  $('workspaceLaunch').hidden=!allowed;$('lockedAccess').hidden=!!allowed;$('openWorkspace').hidden=!allowed;$('features').hidden=!!allowed;$('demo').hidden=!demo;$('accessStatus').textContent=allowed?(demo?'Доступ на тестовом стенде':'Доступ активен'):'Доступ к марафону не активен.';
+  if(!allowed)launchStatus('');updateHealthGate();return kept;
+ }
+ function setAccount(next){if(!next||typeof next.id!=='string'||typeof next.email!=='string')throw error(messages.unavailable,'unavailable');if(account&&account.id!==next.id)invalidate();account=next;sessionPending=false;document.body.classList.add('authenticated');$('accountGreeting').textContent=next.name?'Здравствуйте, '+next.name+'!':'Добро пожаловать!';$('entry').hidden=true;$('signed').hidden=false;$('signedEmail').textContent=next.email;$('profileForm').elements.name.value=next.name||'';applyAccess(next.workspaceAllowed,next.demo);}
+ function lost(e){let kept=false;if(e.code==='access'&&account){kept=applyAccess(false);focusAccount();}else if(['auth','account_changed'].includes(e.code)){kept=invalidate();showForm('login');}status(e.message+recoveryMessage(kept));}
  function snapshotError(e,id,generation,f){if(account?.id===id&&epoch===generation&&frame?.contentWindow===f&&['auth','account_changed','access'].includes(e.code))lost(e);throw e;}
  function bound(id,generation,f){if(!account||account.id!==id||epoch!==generation||!frame||frame.contentWindow!==f)throw error('Аккаунт изменился. Откройте личное меню снова.','account_changed');}
  function checkWorkspace(r,id){if(r.account!==id||!Number.isSafeInteger(r.revision)||r.revision<0||!('workspace'in r))throw error(messages.account_changed,'account_changed');return r;}
@@ -103,21 +135,21 @@
      downloadJSON(data,'SlimSprint-'+data.exportedAt.slice(0,10)+'.json');
     },
     healthChanged(changed){bound(id,generation,f);healthChanged=changed===true;},
-    replace(result){bound(id,generation,f);if(healthChanged)throw Error('Для указанных условий автоматическая программа не предусмотрена. Закройте кабинет и обратитесь к специалисту.');initial=structuredClone(checkWorkspace(result,id));frame.contentWindow.location.reload();}
+    replace(result){bound(id,generation,f);if(healthChanged)throw Error('Для указанных условий автоматическая программа не предусмотрена. Закройте кабинет и обратитесь к специалисту.');initial=structuredClone(checkWorkspace(result,id));watchFrame(frame);frame.contentWindow.location.reload();}
    });
   }
  })});
  async function refreshSession(initialCheck=false){
-  if(!endpoint||busy)return;const generation=epoch,expected=account?.id,resolving=initialCheck||sessionPending;
-  try{const r=await request('/session');if(generation!==epoch||busy)return;
+  if(!endpoint||busy||sessionInFlight===sessionRequest)return;const generation=epoch,sequence=++sessionRequest,expected=account?.id,resolving=initialCheck||sessionPending;sessionInFlight=sequence;
+  try{const r=await request('/session');if(generation!==epoch||sequence!==sessionRequest||busy)return;
    if(!r.account||typeof r.account.id!=='string'||typeof r.account.email!=='string')throw error(messages.unavailable,'unavailable');
    sessionPending=false;
    if(expected&&expected!==r.account.id){const kept=invalidate();showForm('login');status(messages.account_changed+recoveryMessage(kept));return;}
    if(resolving){if(!link){setAccount(r.account);status(linkNotice||'Вы вошли в личный кабинет.');linkNotice=null;}}
-   else if(account){if(!r.account.workspaceAllowed&&frame){const kept=closeFrame(true,true);status(messages.access+recoveryMessage(kept));}account.workspaceAllowed=r.account.workspaceAllowed;$('openWorkspace').hidden=!r.account.workspaceAllowed;$('workspaceLaunch').hidden=!r.account.workspaceAllowed;$('lockedAccess').hidden=!!r.account.workspaceAllowed;$('features').hidden=!!r.account.workspaceAllowed;updateHealthGate();}
-  }catch(e){if(generation!==epoch||busy)return;if(e.code==='auth'){sessionPending=false;if(account){const kept=invalidate();showForm('login');status(messages.auth+recoveryMessage(kept));}else if(initialCheck){showForm(link?'link':'login');status(linkNotice||'Войдите или создайте аккаунт.');linkNotice=null;}else if(resolving&&!link){status(linkNotice||'Подключение восстановлено. Войдите или создайте аккаунт.');linkNotice=null;}}else if(resolving){sessionPending=true;if(initialCheck)showForm(link?'link':'login');status(linkNotice?linkNotice+' '+messages.unavailable:messages.unavailable);}else if(account){status('Не удалось проверить сессию. Проверьте подключение к интернету.');}}
+   else if(account){const before=account.workspaceAllowed,kept=applyAccess(r.account.workspaceAllowed,r.account.demo);account.accessUntil=r.account.accessUntil;if(before&&!r.account.workspaceAllowed){status(messages.access+recoveryMessage(kept));focusAccount();}else if(!before&&r.account.workspaceAllowed)status('Доступ к кабинету восстановлен.');}
+  }catch(e){if(generation!==epoch||sequence!==sessionRequest||busy)return;if(e.code==='auth'){sessionPending=false;if(account){const kept=invalidate();showForm('login');status(messages.auth+recoveryMessage(kept));}else if(initialCheck){showForm(link?'link':'login');status(linkNotice||'Войдите или создайте аккаунт.');linkNotice=null;}else if(resolving&&!link){status(linkNotice||'Подключение восстановлено. Войдите или создайте аккаунт.');linkNotice=null;}}else if(resolving){sessionPending=true;if(initialCheck)showForm(link?'link':'login');status(linkNotice?linkNotice+' '+messages.unavailable:messages.unavailable);}else if(account){status('Не удалось проверить сессию. Проверьте подключение к интернету.');}}finally{if(sessionInFlight===sequence)sessionInFlight=null;}
  }
- async function action(fn){if(busy)return;busy=true;linkNotice=null;const controls=Array.from(document.querySelectorAll('button:not(:disabled):not(#openHelp):not(#workspaceHelp):not(#closeHelp):not(#clearHelpSearch)'));controls.forEach(b=>b.disabled=true);try{await fn();}catch(e){lost(e);}finally{busy=false;controls.forEach(b=>b.disabled=false);updateHealthGate();}}
+ async function action(fn){if(busy)return;busy=true;sessionRequest++;linkNotice=null;const controls=Array.from(document.querySelectorAll('button:not(:disabled):not(#openHelp):not(#workspaceHelp):not(#closeHelp):not(#clearHelpSearch)'));controls.forEach(b=>b.disabled=true);try{await fn();}catch(e){lost(e);}finally{busy=false;controls.forEach(b=>b.disabled=false);updateHealthGate();}}
  for(const name of ['login','register','forgot'])$(name+'Tab').onclick=()=>showForm(name);
  for(const toggle of document.querySelectorAll('.password-toggle'))toggle.onclick=()=>{const input=toggle.previousElementSibling,show=input.type==='password';input.type=show?'text':'password';toggle.textContent=show?'Скрыть':'Показать';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');};
  $('loginForm').onsubmit=e=>{e.preventDefault();const fields=e.currentTarget.elements,email=fields.email.value,password=fields.password.value;fields.password.value='';action(async()=>{const r=await request('/login','POST',{email,password});invalidate();setAccount(r.account);announceSessionChange();status('Вы вошли в личный кабинет.');});};
@@ -144,8 +176,16 @@
    note.textContent=workspaceStatus==='not_available'?'Файл аккаунта подготовлен. Данные закрытого кабинета можно запросить у оператора.':'Файл подготовлен. Проверьте загрузки браузера.';
   }catch(e){if(!same())return;note.textContent=e.message;if(['auth','account_changed'].includes(e.code))lost(e);}
  });
- $('openWorkspace').onclick=()=>action(async()=>{if(!account?.workspaceAllowed||!$('workspaceHealthAck').checked||!await allowClose())return;const id=account.id,g=epoch;closeFrame(false);const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);if(g!==epoch||account?.id!==id)throw error(messages.account_changed,'account_changed');if(!$('workspaceHealthAck').checked)return;initial=r;frame=document.createElement('iframe');frame.title='Персональное меню и дневник';frame.src='../dev/menu/?account=1';$('frameHost').append(frame);$('workspacePanel').hidden=false;document.body.classList.add('workspace-open');$('closeWorkspace').focus();status('Личное меню открыто.');});
- $('closeWorkspace').onclick=()=>action(async()=>{if(await allowClose()){const kept=closeFrame(false,true);if(kept)status('Кабинет закрыт.'+recoveryMessage(true));}});
+ $('openWorkspace').onclick=()=>action(async()=>{
+  if(!account?.workspaceAllowed||!$('workspaceHealthAck').checked||!await allowClose())return;const id=account.id,g=epoch;closeFrame(false);launchStatus('Загружаем данные кабинета…');
+  try{
+   const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);if(g!==epoch||account?.id!==id)return;if(!$('workspaceHealthAck').checked){launchStatus('');return;}
+   initial=r;const current=document.createElement('iframe');frame=current;current.title='Персональное меню и дневник';current.src='../dev/menu/?account=1';current.addEventListener('load',()=>checkFrameReady(current));
+   watchFrame(current);$('frameHost').append(current);$('workspacePanel').hidden=false;document.body.classList.add('workspace-open');status('Загружаем интерфейс кабинета…');setTimeout(()=>{if(frame===current&&!helpDialog?.open)$('closeWorkspace').focus?.();},0);
+  }catch(e){if(g!==epoch||account?.id!==id)return;launchStatus(e.message);lost(e);}
+ });
+ $('closeWorkspace').onclick=()=>action(async()=>{if(await allowClose()){const kept=closeFrame(false,true);launchStatus('');status('Кабинет закрыт.'+recoveryMessage(kept));focusAccount();}});
+
  function openChallenge(){const fragment=new URLSearchParams(location.hash.slice(1));if(!fragment.has('token')&&!['verify','reset'].includes(fragment.get('action')))return;history.replaceState(null,'',location.pathname+location.search);if(!endpoint||!['verify','reset'].includes(fragment.get('action'))||!fragment.get('email')||!/^[A-Za-z0-9_-]{43}$/.test(fragment.get('token')||'')){linkNotice='Ссылка недействительна или повреждена. Запросите новое письмо.';if(!account)showForm('login');status(linkNotice);return;}linkNotice=null;invalidate();link={action:fragment.get('action'),email:fragment.get('email'),token:fragment.get('token')};$('linkTitle').textContent=link.action==='verify'?'Подтвердите почту и задайте пароль':'Задайте новый пароль';showForm('link');status('Проверьте ссылку и задайте новый пароль.');}
  openChallenge();window.addEventListener('hashchange',openChallenge);
  if(endpoint){refreshSession(true);setInterval(()=>refreshSession(),15000);window.addEventListener('online',()=>refreshSession());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSession();});window.addEventListener('pagehide',()=>{tabDrafts.clear();invalidate(false);});window.addEventListener('pageshow',e=>{if(e.persisted)refreshSession(true);});}

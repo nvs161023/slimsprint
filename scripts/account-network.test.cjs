@@ -74,3 +74,36 @@ test('account export reports connection errors instead of preparing an incomplet
  let calls=0;const app=fixture(async()=>{calls++;if(calls===3)throw Error('offline');return response({account:A});});
  await tick();await app.get('downloadAccountData').onclick();assert.equal(calls,3);assert.equal(app.get('signed').hidden,false);assert.equal(app.get('accountDataStatus').textContent,'Сервис временно недоступен. Попробуйте позже.');
 });
+
+test('overlapping session checks share one request instead of racing or starving each other',async()=>{
+ let calls=0,release;
+ const app=fixture(async()=>{calls++;if(calls!==2)return response({account:{...A}});return new Promise(resolve=>release=resolve);});
+ await tick();const pending=app.intervals[0]();await tick();await app.intervals[0]();app.eventHandlers.get('online')();await tick();
+ assert.equal(calls,2);release(response({account:{...A}}));await pending;await app.intervals[0]();
+ assert.equal(calls,3);assert.equal(app.get('signed').hidden,false);assert.equal(app.get('signedEmail').textContent,A.email);
+});
+test('a pending session response cannot undo a later successful profile action',async()=>{
+ let sessions=0,resolveOlder;
+ const app=fixture(async(url,options)=>{
+  if(url.endsWith('/session')){if(++sessions===1)return response({account:{...A}});return new Promise(resolve=>resolveOlder=resolve);}
+  assert.ok(url.endsWith('/profile'));assert.equal(options.method,'PUT');return response({account:{...A,name:'Новое имя'}});
+ });
+ await tick();const older=app.intervals[0]();await tick();
+ const profile=app.get('profileForm');profile.elements.name.value='Новое имя';profile.onsubmit({preventDefault(){},currentTarget:profile});await tick();
+ assert.equal(app.get('accountGreeting').textContent,'Здравствуйте, Новое имя!');
+ resolveOlder(response({error:'auth'},false));await older;
+ assert.equal(app.get('signed').hidden,false);assert.equal(app.get('status').textContent,'Профиль сохранён.');
+});
+test('workspace access rejection preserves sign-in, resets the existing gate, and allows access restoration',async()=>{
+ let allowed=true,workspaceReads=0;
+ const app=fixture(async(url,options)=>{if(url.endsWith('/session'))return response({account:{...A,workspaceAllowed:allowed}});assert.ok(url.endsWith('/workspace'));workspaceReads++;assert.equal(options.headers['X-SS-Account'],A.id);return response({error:'access'},false);});
+ await tick();app.get('workspaceHealthAck').checked=true;allowed=false;await app.get('openWorkspace').onclick();
+ assert.equal(workspaceReads,1);assert.equal(app.get('signed').hidden,false);assert.equal(app.get('entry').hidden,true);assert.equal(app.get('signedEmail').textContent,A.email);assert.equal(app.get('lockedAccess').hidden,false);assert.equal(app.get('openWorkspace').hidden,true);assert.equal(app.get('workspaceHealthAck').checked,false);
+ assert.equal(app.get('status').textContent,'Доступ к марафону не активирован.');
+ allowed=true;await app.intervals[0]();assert.equal(app.get('signed').hidden,false);assert.equal(app.get('lockedAccess').hidden,true);assert.equal(app.get('openWorkspace').hidden,false);assert.equal(app.get('openWorkspace').disabled,true);assert.equal(app.get('status').textContent,'Доступ к кабинету восстановлен.');
+});
+test('access change discovered by session refresh resets the gate without discarding the account',async()=>{
+ let allowed=true;const app=fixture(async()=>response({account:{...A,workspaceAllowed:allowed}}));await tick();
+ app.get('workspaceHealthAck').checked=true;allowed=false;await app.intervals[0]();
+ assert.equal(app.get('signed').hidden,false);assert.equal(app.get('lockedAccess').hidden,false);assert.equal(app.get('workspaceHealthAck').checked,false);assert.match(app.get('status').textContent,/Доступ к марафону не активирован/);
+});

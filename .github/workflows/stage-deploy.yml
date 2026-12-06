@@ -133,7 +133,7 @@ jobs:
           rm -f "$response"
           echo 'Yandex IAM exchange succeeded'
           base=https://storage.yandexcloud.net/stage.slimsprint.ru
-          files=(docs/account/account.*.css docs/account/account.*.js docs/dev/menu/account-workspace.*.css docs/dev/menu/account-workspace.*.js docs/dev/menu/smart-cooking.*.js docs/dev/menu/recipe-instructions.*.js docs/dev/menu/smart-cooking-sync.*.js docs/dev/menu/reminders-core.*.js docs/dev/menu/workspace-bundle.*.js docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
+          files=(docs/account/account.*.css docs/account/account.*.js docs/dev/menu/account-workspace.*.css docs/dev/menu/account-workspace.*.js docs/dev/menu/smart-cooking.*.js docs/dev/menu/recipe-instructions.*.js docs/dev/menu/smart-cooking-sync.*.js docs/dev/menu/reminders-core.*.js docs/dev/menu/recipe-images.*.json docs/dev/menu/workspace-bundle.*.js docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js docs/dev/menu/index.html docs/account/index.html)
           publish_file() (
             set -euo pipefail
             file=$1
@@ -151,7 +151,7 @@ jobs:
             esac
             url="$base/${file#docs/}"
             cache='no-cache'
-            if [[ "$file" =~ ^docs/account/account\.[a-f0-9]{16}\.(css|js)$ || "$file" =~ ^docs/dev/menu/(account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(css|js)$ ]]; then
+            if [[ "$file" =~ ^docs/account/account\.[a-f0-9]{16}\.(css|js)$ || "$file" =~ ^docs/dev/menu/(account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(css|js)$ || "$file" =~ ^docs/dev/menu/recipe-images\.[a-f0-9]{16}\.json$ ]]; then
               cache='public, max-age=31536000, immutable'
             fi
             cache_ok() {

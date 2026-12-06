@@ -28,7 +28,7 @@ with sync_playwright() as p:
         page.goto(ORIGIN+'/account/')
         panel=page.locator('#livePaymentPanel');panel.wait_for(state='visible')
         assert page.locator('#livePaymentStart').is_disabled()
-        assert page.locator('#liveOfferKicker').inner_text()=='Стартовое предложение'
+        assert page.locator('#liveOfferKicker').text_content()=='Стартовое предложение'
         assert page.locator('#liveSavings').inner_text()=='Выгода 1 000 ₽'
         assert page.locator('#liveRegular').inner_text()=='Обычная цена после акции — 1 799 ₽'
         assert page.locator('.live-price strong').inner_text()=='799 ₽'

@@ -434,3 +434,16 @@ test('120 menu scenarios preserve calories, exclusions, preparation time and coo
   }
  }
 });
+
+test('household portions scale demand and use without multiplying pantry or purchases',()=>{
+ const state=SC.normalizeState({plans:{0:{people:3}}});
+ state.pantry[SC.foodKey(0,1)]=100;
+ SC.registerPurchase(state,0,1,200);
+ const initial=SC.balance(state,0,days,groups)[1];
+ assert.equal(initial.planned,900);
+ assert.equal(initial.remaining,300);
+ assert.equal(initial.toBuy,600);
+ SC.setPrepared(state,0,g,days,true);
+ assert.equal(SC.balance(state,0,days,groups)[1].used,900);
+ assert.equal(SC.householdSize({}),1);
+});

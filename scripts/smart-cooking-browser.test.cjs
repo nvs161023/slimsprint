@@ -15,7 +15,18 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   assert.ok(await photoCard.evaluate(el=>el.getBoundingClientRect().right<=window.innerWidth));
   await page.locator('#librarySearch').fill('Говядина с гречкой и перцем');await page.locator('[data-recipe-id="230"] .library-photo').waitFor();
   await page.waitForFunction(()=>{const img=document.querySelector('[data-recipe-id="230"] .library-photo');return img?.complete&&img.naturalWidth>0});
-  await page.locator('#librarySearch').fill('Чечевичный болоньезе');const newRecipe=page.locator('#libraryList .library-card');assert.equal(await newRecipe.count(),1);assert.equal(await newRecipe.locator('.library-photo').getAttribute('src'),'images/recipe-608.webp');await newRecipe.locator('summary').click();await newRecipe.locator('.recipe-step:visible').first().waitFor();assert.equal(await newRecipe.locator('.recipe-step:visible').count(),3);await page.locator('#libraryTime').selectOption('15');assert.equal(await page.locator('#libraryList .library-card').count(),0);
+  await page.locator('#librarySearch').fill('Чечевичный болоньезе');const newRecipe=page.locator('#libraryList .library-card');assert.equal(await newRecipe.count(),1);assert.equal(await newRecipe.locator('.library-photo').getAttribute('src'),'images/recipe-608.webp');await newRecipe.locator('summary').click();await newRecipe.locator('.recipe-step:visible').first().waitFor();assert.equal(await newRecipe.locator('.recipe-step:visible').count(),3);
+  const ingredients=newRecipe.locator('.library-ingredients li').first();
+  const grams=async()=>Number((await ingredients.textContent()).match(/([0-9]+) г$/)[1]);
+  const one=await grams();await newRecipe.getByLabel('Порций для готовки').selectOption('3');
+  assert.equal(await grams(),one*3);
+  await newRecipe.getByRole('button',{name:'В избранное',exact:true}).click();
+  await page.locator('#libraryFavorites').check();
+  assert.equal(await page.locator('#libraryList .library-card').count(),1);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('slimsprint-dev-diary-v1')).favorites),[608]);
+  await page.locator('#libraryFavorites').uncheck();
+
+await page.locator('#libraryTime').selectOption('15');assert.equal(await page.locator('#libraryList .library-card').count(),0);
   await tab('Моё меню');await page.locator('#cooking').selectOption('3');await page.locator('#generate').click();await page.locator('#days section').first().waitFor();
   assert.equal(await page.locator('#days section').count(),1);assert.equal(await page.locator('#menuSettings').evaluate(x=>x.open),false);assert.equal(await page.locator('#menuDayPicker button').count(),7);assert.equal(await page.locator('#k').getAttribute('min'),'1500');
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('slimsprint-dev-diary-v1')));
@@ -24,6 +35,22 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   const calories=await breakfast.locator('.meal-metric strong').first().textContent();await breakfast.getByRole('button',{name:'Заменить блюдо',exact:true}).click();
   const options=breakfast.locator('[data-alternatives] button');assert.ok(await options.count()>=2);await options.first().click();
   const replacement=(await read()).plans[0].days[0][0];assert.notEqual(replacement.id,previous.id);assert.equal(await breakfast.locator('.meal-metric strong').first().textContent(),calories);
+  await breakfast.getByRole('button',{name:'Выбрать вручную'}).click();
+  const searchRecipe=breakfast.getByRole('searchbox');
+  const firstOption=breakfast.locator('.meal-options button').first();
+  const dish=(await firstOption.textContent()).split(' · ')[0];
+  await searchRecipe.fill(dish);await firstOption.click();
+  const chosen=(await read()).plans[0].days[0][0];
+  await breakfast.getByRole('button',{name:'Закрепить',exact:true}).click();
+  await page.locator('#menuSettings > summary').click();await page.locator('#generate').click();
+  assert.equal((await read()).plans[0].days[0][0].id,chosen.id);
+  await breakfast.getByRole('button',{name:'Заменить блюдо',exact:true}).click();
+  assert.match(await breakfast.locator('.meal-replace-status').textContent(),/закрепление/);
+  await breakfast.getByRole('button',{name:'Открепить'}).click();
+  await tab('Покупки');await page.locator('#stockShoppingTab').click();
+  const people=page.locator('#shoppingPeople');await people.selectOption('3');
+  assert.equal((await read()).plans[0].people,3);
+  await people.selectOption('1');
   await tab('Покупки');await page.locator('#stockCookingTab').click();const batch=page.locator('#cookingPlan details').filter({hasText:/· [23] порц\./}).first();await batch.locator(':scope > summary').click();assert.ok(await batch.locator('.recipe-step:visible').count()>=3);assert.ok(await batch.locator('.recipe-guide-note').isVisible());const group=await batch.getAttribute('data-group');const parts=JSON.parse(group);
   await batch.getByRole('checkbox',{name:/Приготовлено/}).check();assert.ok((await read()).prepared[group]);
   assert.match(await batch.innerText(),/Предел хранения в холодильнике/);
@@ -49,7 +76,7 @@ const { chromium }=require('playwright');const {spawn}=require('node:child_proce
   assert.equal(await page.locator('#shoppingPrintSheet').count(),0);
   assert.ok(await page.locator('#shopping [data-stock-heading="vegetables"]').isVisible());assert.ok(await page.locator('#shopping [data-stock-heading="pantry"]').isVisible());const categories=page.locator('#shopping details[data-stock-heading]');assert.equal(await page.locator('#shopping details[data-stock-heading][open]').count(),0);assert.equal(await page.locator('#shopping [data-food]:visible').count(),0);const category=categories.first(),summary=category.locator(':scope > summary');await summary.click();assert.equal(await category.evaluate(x=>x.open),true);assert.ok(await category.locator('[data-food]').first().isVisible());await summary.click();assert.equal(await category.evaluate(x=>x.open),false);const search=page.locator('#shoppingSearch'),name=await category.locator('.stock-name').first().textContent();await search.fill(name);assert.equal(await category.evaluate(x=>x.open),true);assert.ok(await category.locator('[data-food]').first().isVisible());await search.clear();assert.equal(await category.evaluate(x=>x.open),false);await search.fill('zzzz-not-found');assert.equal(await page.locator('#shopping [data-stock-heading]:visible').count(),0);assert.ok(await page.locator('#shopping [data-search-empty]').isVisible());await search.clear();assert.ok(await page.locator('#shopping [data-stock-heading="vegetables"]').isVisible());await summary.click();const foodId=await page.locator('#shopping [data-food]').first().getAttribute('data-food');const food=page.locator('#shopping [data-food="'+foodId+'"]');await food.locator('.stock-product > summary').click();const opening=food.locator('input[type=number]').first();await opening.fill('25');await opening.press('Tab');assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal(await category.evaluate(x=>x.open),true);assert.ok(await food.locator('.stock-details').isVisible());
   const missing=food.getByRole('checkbox',{name:/Куплено недостающее количество/});if(await missing.isEnabled()){const exact=+(await food.locator('.stock-meta').filter({hasText:/Не хватает/}).textContent()).match(/\d+/)[0];const suggested=+(await food.getByRole('spinbutton',{name:'Фактический приход, г'}).inputValue());assert.ok(suggested>=exact);await missing.check();const purchased=(await read()).purchases[JSON.stringify([0,foodId])];assert.equal(purchased.length,1);assert.equal(purchased[0].grams,suggested);await page.locator('#shopping [data-food="'+foodId+'"]').getByRole('button',{name:'Отменить последнюю покупку'}).click();assert.equal((await read()).purchases[JSON.stringify([0,foodId])],undefined)}
-  await page.reload();await confirmHealth();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal((await read()).plans[0].days[0][0].id,replacement.id);
+  await page.reload();await confirmHealth();await tab('Покупки');assert.ok((await read()).prepared[group]);assert.equal((await read()).pantry[JSON.stringify([0,foodId])],25);assert.equal((await read()).plans[0].days[0][0].id,chosen.id);
   await tab('Моё меню');await page.locator('#week').selectOption('1');
   const pref=page.locator('#weekPreferences'),fish=pref.getByRole('checkbox',{name:'Рыба',exact:true}),beef=pref.getByRole('checkbox',{name:'Говядина',exact:true});
   assert.equal(await page.locator('#pref').inputValue(),'');

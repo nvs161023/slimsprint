@@ -15,6 +15,7 @@
     if (!x || typeof x !== 'object') x={};
     const map=k=>x[k] && typeof x[k]==='object' && !Array.isArray(x[k]) ? x[k] : {};
     const state={checks:map('checks'),weights:Array.isArray(x.weights)?x.weights:[],plans:map('plans'),ratings:map('ratings'),prepared:map('prepared'),pantry:map('pantry'),purchased:map('purchased'),purchases:map('purchases'),version:2};
+    if(Array.isArray(x.favorites))state.favorites=[...new Set(x.favorites.filter(id=>Number.isInteger(id)&&id>=1&&id<=1000))];
     // Legacy checkbox quantities are not an event log: retain only the largest marked quantity per week/product.
     if (x.version!==2) {
       for (const [k,v] of Object.entries(state.purchased)) {
@@ -59,13 +60,18 @@
     const k=foodKey(week,id);state.purchases[k]=[...(state.purchases[k]||[]),{grams,at}];
   }
   function undoPurchase(state,week,id) { const k=foodKey(week,id); const entries=state.purchases[k]||[];if(entries.length<2)delete state.purchases[k];else state.purchases[k]=entries.slice(0,-1); }
+  function householdSize(plan){
+    const count=plan?.people;
+    return Number.isInteger(count)&&count>=1&&count<=12?count:1;
+  }
   function balance(state,week,days,groups) {
+    const people=householdSize(state.plans?.[week]);
     const rows={}; const get=id=>rows[id]??={planned:0,used:0,opening:0,purchased:0,remaining:0,shortage:0,toBuy:0};
-    for (const row of days) for (const m of row) if(!m.free) for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale;
+    for (const row of days) for (const m of row) if(!m.free) for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale*people;
     for (const g of groups) {
       const p=portionState(state,week,g,days);
       const used=p.record?g.count:p.consumed;
-      for (const [id,grams] of g.recipe.ingredients) get(id).used+=grams*g.scale*used;
+      for (const [id,grams] of g.recipe.ingredients) get(id).used+=grams*g.scale*used*people;
     }
     for (const k of [...Object.keys(state.pantry),...Object.keys(state.purchases)]) {
       const [w,id]=readKey(k); if(w===week&&/^\d+$/.test(id))get(id);
@@ -111,5 +117,5 @@
     const label=String(id)==='171287'?'≈ '+Math.ceil(grams/50)+' шт.':grams>=1000?(grams/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' кг':grams+' г';
     return {grams,label};
   }
-  return {shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+  return {householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
 });

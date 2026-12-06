@@ -1,21 +1,22 @@
 'use strict';
 // Run after npm install --no-save playwright && npx playwright install chromium
-const { chromium }=require('playwright');const {spawn}=require('node:child_process');const assert=require('node:assert/strict');
+const { chromium }=require('playwright');const {spawn}=require('node:child_process');const assert=require('node:assert/strict');const {imageRevision}=require('./build-workspace-static.cjs');
 (async()=>{
  const server=spawn(process.execPath,['scripts/serve.mjs','8089'],{stdio:['ignore','pipe','inherit']});let browser;
  try {
   await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',()=>reject(Error('server stopped')))});
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const photoVersion='?v='+imageRevision();
   await page.goto('http://127.0.0.1:8089/dev/menu/');const confirmHealth=async()=>{await page.locator('#demoHealthGate').waitFor();assert.equal(await page.locator('#demoHealthContinue').isEnabled(),false);assert.equal(await page.locator('main').isVisible(),false);assert.equal(await page.locator('.ss-nav').isVisible(),false);await page.locator('#demoHealthAck').check();await page.locator('#demoHealthContinue').click();assert.ok(await page.locator('main').isVisible());assert.equal(await page.locator('#healthNotice').isVisible(),false);};await confirmHealth();const tab=name=>page.getByRole('button',{name,exact:true}).first().click();
   await tab('Библиотека рецептов');assert.equal(await page.locator('#libraryTotal').textContent(),'1000');assert.equal(await page.locator('#libraryList .library-card').count(),18);await page.locator('#libraryNext').click();assert.equal(await page.locator('#libraryPage').textContent(),'2 / 56');
   await page.locator('#librarySearch').fill('Фриттата с цветной капустой и фетой');const photoCard=page.locator('#libraryList .library-card[data-recipe-id="989"]');
   await photoCard.locator('.library-photo').waitFor();await page.waitForFunction(()=>{const img=document.querySelector('[data-recipe-id="989"] .library-photo');return img?.complete&&img.naturalWidth>0});
-  assert.equal(await photoCard.locator('.library-photo').getAttribute('src'),'images/recipe-989.webp');
+  assert.equal(await photoCard.locator('.library-photo').getAttribute('src'),'images/recipe-989.webp'+photoVersion);
   await photoCard.locator('summary').click();await photoCard.locator('.recipe-step:visible').first().waitFor();assert.equal(await photoCard.locator('.recipe-step:visible').count(),3);
   assert.ok(await photoCard.evaluate(el=>el.getBoundingClientRect().right<=window.innerWidth));
   await page.locator('#librarySearch').fill('Говядина с гречкой и перцем');await page.locator('[data-recipe-id="230"] .library-photo').waitFor();
   await page.waitForFunction(()=>{const img=document.querySelector('[data-recipe-id="230"] .library-photo');return img?.complete&&img.naturalWidth>0});
-  await page.locator('#librarySearch').fill('Чечевичный болоньезе');const newRecipe=page.locator('#libraryList .library-card');assert.equal(await newRecipe.count(),1);assert.equal(await newRecipe.locator('.library-photo').getAttribute('src'),'images/recipe-608.webp');await newRecipe.locator('summary').click();await newRecipe.locator('.recipe-step:visible').first().waitFor();assert.equal(await newRecipe.locator('.recipe-step:visible').count(),3);
+  await page.locator('#librarySearch').fill('Чечевичный болоньезе');const newRecipe=page.locator('#libraryList .library-card');assert.equal(await newRecipe.count(),1);assert.equal(await newRecipe.locator('.library-photo').getAttribute('src'),'images/recipe-608.webp'+photoVersion);await newRecipe.locator('summary').click();await newRecipe.locator('.recipe-step:visible').first().waitFor();assert.equal(await newRecipe.locator('.recipe-step:visible').count(),3);
   const ingredients=newRecipe.locator('.library-ingredients li').first();
   const grams=async()=>Number((await ingredients.textContent()).match(/([0-9]+) г$/)[1]);
   const one=await grams();await newRecipe.getByLabel('Порций для готовки').selectOption('3');

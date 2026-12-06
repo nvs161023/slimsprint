@@ -7,7 +7,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../docs/accoun
 const member={id:'isolated-test-account',email:'account@example.test',workspaceAllowed:true,demo:true};
 const response=(data,ok=true)=>({ok,json:async()=>data});
 // Isolated front-end fixture: no real accounts, browser storage, or network.
-function fixture(fetchImpl,hash=''){
+function fixture(fetchImpl,hash='',timers={setTimeout,clearTimeout}){
  const nodes=new Map(),eventHandlers=new Map(),intervals=[];
  const element=()=>({hidden:false,disabled:false,checked:false,textContent:'',value:'',elements:{name:{value:''}},classList:{add(){},remove(){}},addEventListener(){},setAttribute(){},reset(){},remove(){}});
  const get=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
@@ -16,7 +16,7 @@ function fixture(fetchImpl,hash=''){
  const location={origin:'https://stage.slimsprint.ru',pathname:'/account/',search:'',hash};
  const window={SLIMSPRINT_ACCOUNT_API:'/api',addEventListener:(name,fn)=>eventHandlers.set(name,fn)};
  const history={replaceState(){location.hash='';}};
- vm.runInNewContext(source,{window,document,URL,URLSearchParams,location,history,fetch:fetchImpl,AbortController,setInterval:fn=>intervals.push(fn),setTimeout,clearTimeout,confirm:()=>true});
+ vm.runInNewContext(source,{window,document,URL,URLSearchParams,location,history,fetch:fetchImpl,AbortController,setInterval:fn=>intervals.push(fn),...timers,confirm:()=>true});
  return {get,intervals,eventHandlers,location};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -119,4 +119,53 @@ test('a failed initial connectivity check also keeps the selected form',async()=
  let fail;const app=fixture(()=>new Promise((resolve,reject)=>fail=reject));
  assert.equal(app.get('loginForm').hidden,false);app.get('forgotTab').onclick();
  fail(Error('offline'));await tick();assert.equal(app.get('forgotForm').hidden,false);assert.equal(app.get('loginForm').hidden,true);assert.match(app.get('status').textContent,/временно недоступен/);
+});
+
+test('canceling an outstanding GET aborts the transport, preserves the session and restores controls',async()=>{
+ let readSignal,reads=0;
+ const app=fixture(async(url,options)=>{
+  if(url.endsWith('/session'))return response({account:A});
+  assert.ok(url.endsWith('/workspace'));assert.equal(options.method,'GET');reads++;readSignal=options.signal;
+  return new Promise((resolve,reject)=>readSignal.addEventListener('abort',()=>reject(Error('aborted')),{once:true}));
+ });
+ await tick();app.get('workspaceHealthAck').checked=true;
+ const pending=app.get('openWorkspace').onclick();await tick();
+ assert.equal(app.get('cancelWorkspaceLaunch').hidden,false);assert.equal(app.get('cancelWorkspaceLaunch').disabled,false);
+ app.get('cancelWorkspaceLaunch').onclick();await pending;
+ assert.equal(readSignal.aborted,true);assert.equal(app.get('cancelWorkspaceLaunch').hidden,true);
+ assert.match(app.get('workspaceLaunchStatus').textContent,/Открытие отменено/);assert.equal(app.get('signed').hidden,false);
+ assert.equal(app.get('openWorkspace').disabled,false);assert.equal(reads,1);
+});
+test('a late response after canceled launch cannot mount the workspace',async()=>{
+ let release;
+ const app=fixture(async(url)=>url.endsWith('/session')?response({account:A}):new Promise(resolve=>release=resolve));
+ await tick();app.get('workspaceHealthAck').checked=true;
+ const pending=app.get('openWorkspace').onclick();await tick();app.get('cancelWorkspaceLaunch').onclick();
+ release(response({account:A.id,revision:0,workspace:null}));await pending;
+ assert.equal(app.get('workspacePanel').hidden,true);assert.match(app.get('workspaceLaunchStatus').textContent,/Открытие отменено/);
+ assert.equal(app.get('openWorkspace').disabled,false);
+});
+test('a slow read announces waiting and the 20-second transport timeout leaves a recoverable account',async()=>{
+ const tasks=new Map(),timers={setTimeout(fn,ms){const id=Symbol();tasks.set(id,{fn,ms});return id;},clearTimeout(id){tasks.delete(id);}};
+ const run=ms=>{const task=[...tasks.entries()].find(([,t])=>t.ms===ms);assert.ok(task);tasks.delete(task[0]);task[1].fn();};
+ let readSignal;
+ const app=fixture(async(url,options)=>{
+  if(url.endsWith('/session'))return response({account:A});
+  readSignal=options.signal;return new Promise((resolve,reject)=>readSignal.addEventListener('abort',()=>reject(Error('timeout')),{once:true}));
+ },'',timers);
+ await tick();app.get('workspaceHealthAck').checked=true;const pending=app.get('openWorkspace').onclick();await tick();
+ run(2500);assert.match(app.get('workspaceLaunchStatus').textContent,/Подключение медленное/);
+ run(20000);await pending;
+ assert.equal(readSignal.aborted,true);assert.match(app.get('workspaceLaunchStatus').textContent,/Сервис временно недоступен/);
+ assert.equal(app.get('cancelWorkspaceLaunch').hidden,true);assert.equal(app.get('openWorkspace').disabled,false);assert.equal(app.get('signed').hidden,false);
+});
+test('leaving the page aborts an in-progress read and a late response cannot restore the account',async()=>{
+ let release,readSignal;
+ const app=fixture(async(url,options)=>{
+  if(url.endsWith('/session'))return response({account:A});
+  readSignal=options.signal;return new Promise(resolve=>release=resolve);
+ });
+ await tick();app.get('workspaceHealthAck').checked=true;const pending=app.get('openWorkspace').onclick();await tick();
+ app.eventHandlers.get('pagehide')();assert.equal(readSignal.aborted,true);release(response({account:A.id,revision:0,workspace:null}));await pending;
+ assert.equal(app.get('signed').hidden,true);assert.equal(app.get('workspacePanel').hidden,true);assert.equal(app.get('workspaceLaunchStatus').textContent,'');
 });

@@ -79,3 +79,5 @@ body.workspace-open{overflow:hidden}.workspace-open main{padding:0}
 @media(prefers-reduced-motion:reduce){.loading-indicator{animation:none}}
 .workspace-launch-status{margin:10px 0 0;color:var(--green-dark);font-size:13px;line-height:1.55}
 .workspace-launch-status:empty{display:none}
+
+#cancelWorkspaceLaunch{margin-top:8px}

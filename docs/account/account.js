@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id), status=text=>{$('status').textContent=text;};
- let account=null,epoch=0,frame=null,initial=null,link=null,busy=false,sessionPending=true,linkNotice=null,sessionRequest=0,sessionInFlight=null,frameTimer=null;
+ let account=null,epoch=0,frame=null,initial=null,link=null,busy=false,sessionPending=true,linkNotice=null,sessionRequest=0,sessionInFlight=null,frameTimer=null,pendingLaunch=null;
  let sessionChannel;try{sessionChannel=new BroadcastChannel('slimsprint-account-session-v1')}catch{}
  const announceSessionChange=()=>sessionChannel?.postMessage('changed');
  const messages={email:'Проверьте адрес электронной почты.',password:'Используйте пароль из 12–128 символов.',invalid_link:'Ссылка недействительна или истекла. Запросите новую.',credentials:'Неверная почта или пароль. Подтвердите адрес, если ещё не сделали этого.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия истекла. Войдите снова.',account_changed:'Аккаунт изменился в другой вкладке. Войдите в нужный аккаунт.',conflict:'Данные изменились на другом устройстве. Загрузите актуальную версию перед сохранением.',history_protected:'Изменение затрагивает сохранённую историю. Загрузите актуальное меню и измените только будущие блюда.',access:'Доступ к марафону не активирован.',schema:'Не удалось проверить данные. Обновите профиль и меню.',name:'Проверьте имя.',unavailable:'Сервис временно недоступен. Попробуйте позже.'};
@@ -9,17 +9,18 @@
  let endpoint;
  try{if(!value)throw Error();const u=new URL(value,location.origin);if(u.origin!==location.origin&&(u.protocol!=='https:'||!u.hostname.endsWith('.slimsprint.ru'))||u.username||u.password||u.search||u.hash)throw Error();endpoint=u.href.replace(/\/$/,'');}catch{status('Личный кабинет пока не подключён к серверу.');}
  function error(text,code){return Object.assign(Error(text),{code});}
- async function request(path,method='GET',body,expected){
+ async function request(path,method='GET',body,expected,signal){
   const headers={'X-SS-Request':'1',...(body?{'Content-Type':'application/json'}:{}),...(expected?{'X-SS-Account':expected}:{})};
   // Normalize transport errors and support browsers without AbortSignal.timeout.
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  const abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
   try{
    let response;try{response=await fetch(endpoint+path,{method,headers,body:body&&JSON.stringify(body),credentials:'include',cache:'no-store',signal:controller.signal});}catch{throw error(messages.unavailable,'unavailable');}
    let data;try{data=await response.json();}catch{throw error(messages.unavailable,'unavailable');}
    if(!data||typeof data!=='object')throw error(messages.unavailable,'unavailable');
    if(!response.ok){const code=typeof data.error==='string'?data.error:'unavailable';throw error(Object.hasOwn(messages,code)?messages[code]:messages.unavailable,code);}
    return data;
-  }finally{clearTimeout(timeout);}
+  }finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort);}
  }
  const helpDialog=$('helpDialog'),helpSearch=$('helpSearch');let helpTrigger=null;
  function filterHelp(){
@@ -80,6 +81,9 @@
  function resetHealthGate(){healthChanged=false;$('workspaceHealthAck').checked=false;$('paymentHealthAck').checked=false;updateHealthGate();}
  $('workspaceHealthAck').addEventListener('change',updateHealthGate);$('recheckHealth').onclick=resetHealthGate;resetHealthGate();
  function launchStatus(text){const note=$('workspaceLaunchStatus');if(note)note.textContent=text;}
+ function finishLaunch(launch){if(pendingLaunch!==launch)return;clearTimeout(launch.timer);pendingLaunch=null;const cancel=$('cancelWorkspaceLaunch');cancel.hidden=true;cancel.disabled=true;}
+ function cancelLaunch(){const launch=pendingLaunch;if(!launch)return;finishLaunch(launch);launch.controller.abort();}
+ $('cancelWorkspaceLaunch').onclick=()=>{if(!pendingLaunch)return;pendingLaunch.userCancelled=true;cancelLaunch();launchStatus('Открытие отменено. Вы можете попробовать снова.');};
  function clearFrameTimer(){if(frameTimer!==null){clearTimeout(frameTimer);frameTimer=null;}}
  function frameLoading(current,loading){
   if(current!==frame)return;
@@ -106,7 +110,7 @@
   }catch{frameFailed(current);}
  }
  window.addEventListener('message',e=>{if(frame&&e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='slimsprint-workspace-ready-v2')checkFrameReady(frame);});
- function closeFrame(reset=true,preserve=false){clearFrameTimer();$('frameHost').setAttribute('aria-busy','false');if($('workspaceLoading'))$('workspaceLoading').hidden=true;const kept=preserve&&captureFrame();try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset||healthChanged)resetHealthGate();return kept;}
+ function closeFrame(reset=true,preserve=false){cancelLaunch();clearFrameTimer();$('frameHost').setAttribute('aria-busy','false');if($('workspaceLoading'))$('workspaceLoading').hidden=true;const kept=preserve&&captureFrame();try{frame?.contentWindow?.SlimSprintWorkspace?.stop?.()}catch{}frame?.remove();frame=null;initial=null;$('workspacePanel').hidden=true;document.body.classList.remove('workspace-open');if(reset||healthChanged)resetHealthGate();return kept;}
  function invalidate(preserve=true){epoch++;sessionRequest++;sessionPending=false;const kept=closeFrame(true,preserve);account=null;document.body.classList.remove('authenticated');$('signed').hidden=true;$('openWorkspace').hidden=true;$('features').hidden=false;$('accessStatus').textContent='Войдите, чтобы проверить доступ.'; $('signedEmail').textContent='';$('profileForm').reset();if($('accountData')){$('accountData').open=false;$('accountDataStatus').textContent='';}launchStatus('');return kept;}
  if(sessionChannel)sessionChannel.onmessage=()=>{if(account){const kept=invalidate();showForm('login');status(messages.account_changed+recoveryMessage(kept));}};
  function showForm(name){$('entry').hidden=false;$('forgotTab').hidden=name!=='login';document.querySelector('.tabs').hidden=name==='link';for(const f of ['login','register','forgot','link']){$(f+'Form').hidden=f!==name;if(f!=='link')$(f+'Tab').setAttribute('aria-current',String(f===name));}if(name!=='link')link=null;}
@@ -182,11 +186,17 @@
  });
  $('openWorkspace').onclick=()=>action(async()=>{
   if(!account?.workspaceAllowed||!$('workspaceHealthAck').checked||!await allowClose())return;const id=account.id,g=epoch;closeFrame(false);launchStatus('Загружаем данные кабинета…');
+  const launch={controller:new AbortController(),timer:null,userCancelled:false};pendingLaunch=launch;
+  const cancel=$('cancelWorkspaceLaunch');cancel.hidden=false;cancel.disabled=false;
+  launch.timer=setTimeout(()=>{if(pendingLaunch===launch)launchStatus('Подключение медленное. Можно подождать или отменить открытие.');},2500);
   try{
-   const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);if(g!==epoch||account?.id!==id)return;if(!$('workspaceHealthAck').checked){launchStatus('');return;}
+   const r=checkWorkspace(await request('/workspace','GET',undefined,id,launch.controller.signal),id);
+   if(pendingLaunch!==launch||launch.controller.signal.aborted||g!==epoch||account?.id!==id)return;
+   finishLaunch(launch);if(!$('workspaceHealthAck').checked){launchStatus('');return;}
    initial=r;const current=document.createElement('iframe');frame=current;current.title='Персональное меню и дневник';current.src='../dev/menu/?account=1';current.addEventListener('load',()=>checkFrameReady(current));
    watchFrame(current);$('frameHost').append(current);$('workspacePanel').hidden=false;document.body.classList.add('workspace-open');status('Загружаем интерфейс кабинета…');setTimeout(()=>{if(frame===current&&!helpDialog?.open)$('closeWorkspace').focus?.();},0);
-  }catch(e){if(g!==epoch||account?.id!==id)return;launchStatus(e.message);lost(e);}
+  }catch(e){if(launch.controller.signal.aborted||g!==epoch||account?.id!==id)return;launchStatus(e.message);lost(e);}
+  finally{finishLaunch(launch);if(launch.userCancelled&&g===epoch&&account?.id===id)focusAccount();}
  });
  $('closeWorkspace').onclick=()=>action(async()=>{if(await allowClose()){const kept=closeFrame(false,true);launchStatus('');status('Кабинет закрыт.'+recoveryMessage(kept));focusAccount();}});
 

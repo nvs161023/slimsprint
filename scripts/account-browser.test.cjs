@@ -1,10 +1,10 @@
 'use strict';
-const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {chromium}=require('playwright');const {createHandler}=require('../backend/account/auth/core');const {validState}=require('../backend/smart-cooking/core');
+const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {gzipSync}=require('node:zlib');const {chromium}=require('playwright');const {createHandler}=require('../backend/account/auth/core');const {validState}=require('../backend/smart-cooking/core');
 (async()=>{
  const rows=new Map(),mail=[],cacheRequests=new Map(),photoRequests=new Map();const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
  const server=http.createServer(async(req,res)=>{const u=new URL(req.url,origin),p=u.pathname;if(p.startsWith('/api/')){let body='';for await(const chunk of req)body+=chunk;const result=await handler({httpMethod:req.method,path:p.slice(4),headers:req.headers,body,requestContext:{identity:{sourceIp:'127.0.0.1'}}});res.writeHead(result.statusCode,result.headers);res.end(result.body);return;}
   if(p==='/account/config.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end("window.SLIMSPRINT_ACCOUNT_API='/api';");return;}
-  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json; charset=utf-8'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/(?:account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/recipe-images\.[a-f0-9]{16}\.json$/.test(p);const photo=/^\/dev\/menu\/images\/recipe-[1-9][0-9]*\.webp$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);if(photo)photoRequests.set(p+u.search,(photoRequests.get(p+u.search)||0)+1);res.writeHead(200,{'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':photo?'public, max-age=3600, must-revalidate':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
+  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json; charset=utf-8'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/(?:account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/recipe-images\.[a-f0-9]{16}\.json$/.test(p);const photo=/^\/dev\/menu\/images\/recipe-[1-9][0-9]*\.webp$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);if(photo)photoRequests.set(p+u.search,(photoRequests.get(p+u.search)||0)+1);const compressed=/^(text\/|application\/json)/.test(type)&&/\bgzip\b/.test(req.headers['accept-encoding']||'');const wire=compressed?gzipSync(data):data;res.writeHead(200,{'Content-Type':type,'Content-Length':wire.length,'Vary':'Accept-Encoding',...(compressed?{'Content-Encoding':'gzip'}:{}),'Cache-Control':versioned?'public, max-age=31536000, immutable':photo?'public, max-age=3600, must-revalidate':'no-store'});res.end(wire);}catch{res.writeHead(404);res.end();}});
  try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://localhost:${server.address().port}`;handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:true,notificationsEnabled:true});await repo.cas('notifications:heartbeat:v1',0,{at:Date.now()},null);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const errors=[];const watch=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());};watch(page);
@@ -147,6 +147,32 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  // Verify actual authorized loading and repeat reuse, without request interception.
  const builtHtml=fs.readFileSync(path.resolve(__dirname,'../docs/dev/menu/index.html'),'utf8');
  const orderedAssets=JSON.parse(builtHtml.match(/<script type="application\/json" id="workspace-assets">([^<]+)<\/script>/)[1]).map(n=>'/dev/menu/'+n.replace(/^\.\//,''));
+ // Repeatable synthetic slow-network sample with stage-like text compression and real HTTP cache.
+ // This is a lab observation, not production CWV or a promise for every device/network.
+ const networkContext=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const slow=await networkContext.newPage();watch(slow);const cdp=await networkContext.newCDPSession(slow);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:75000,connectionType:'cellular3g'});
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  const elapsed=async fn=>{const t=performance.now();await fn();return Math.round(performance.now()-t);};
+  const formMs=await elapsed(async()=>{await slow.goto(origin+'/account/',{waitUntil:'domcontentloaded'});await slow.locator('#loginForm').waitFor();await slow.locator('#loginForm button[type=submit]').waitFor();assert.ok(await slow.locator('#loginForm button[type=submit]').isEnabled());});
+  await networkContext.addCookies(await context.cookies());
+  await slow.goto(origin+'/account/',{waitUntil:'domcontentloaded'});await slow.locator('#signed').waitFor();
+  await slow.locator('#workspaceHealthAck').check();
+  const before=new Map(cacheRequests),coldMs=await elapsed(()=>open(slow));
+  for(const path of orderedAssets)assert.equal(cacheRequests.get(path),(before.get(path)||0)+1);
+  const loaded=new Map(cacheRequests);
+  await slow.locator('#closeWorkspace').click();await slow.locator('iframe').waitFor({state:'detached'});
+  const warmMs=await elapsed(()=>open(slow));
+  for(const path of orderedAssets)assert.equal(cacheRequests.get(path),loaded.get(path));
+  console.log('Synthetic network sample (150ms RTT, 1.6 Mbps down, 0.6 Mbps up, CPU 4x, gzip): '+JSON.stringify({formMs,coldMs,warmMs}));
+  // Generous regression ceilings; timings are not field measurements.
+  assert.ok(formMs<=4000,'Slow-network login form budget: '+formMs+'ms');
+  assert.ok(coldMs<=12000,'Slow-network first authorized shell budget: '+coldMs+'ms');
+  assert.ok(warmMs<=6500,'Slow-network repeat shell budget: '+warmMs+'ms');
+  await slow.locator('#closeWorkspace').click();
+ }finally{await networkContext.close();}
  const preceding=new Map(cacheRequests);await open(page);
  for(const p of orderedAssets)assert.equal(cacheRequests.get(p),(preceding.get(p)||0)+1,'One request per admitted script: '+p);
  const loadedCounts=new Map(cacheRequests);await page.locator('#closeWorkspace').click();await page.locator('iframe').waitFor({state:'detached'});
@@ -157,6 +183,19 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  // A failed or delayed embedded page must never maroon the user in a blank frame.
  const frameRoute='**/dev/menu/?account=1',launchNote=page.locator('#workspaceLaunchStatus'),loader=page.locator('#workspaceLoading');
  await page.locator('#workspaceHealthAck').check();
+ // Cancel a slow read before the iframe exists, then reopen successfully.
+ const workspaceRoute='**/api/workspace';let releaseRead,readEntered;
+ const readStarted=new Promise(resolve=>readEntered=resolve);
+ const delayedRead=async route=>{readEntered();await new Promise(resolve=>releaseRead=resolve);await route.continue().catch(()=>{});};
+ await page.route(workspaceRoute,delayedRead);await page.locator('#openWorkspace').click();await readStarted;
+ const cancelLaunch=page.locator('#cancelWorkspaceLaunch');
+ assert.ok(await cancelLaunch.isEnabled());assert.equal(await page.locator('iframe').count(),0);
+ await launchNote.filter({hasText:'Подключение медленное'}).waitFor();
+ await cancelLaunch.click();await launchNote.filter({hasText:'Открытие отменено'}).waitFor();await cancelLaunch.waitFor({state:'hidden'});
+ await page.waitForFunction(()=>document.activeElement?.id==='openWorkspace');assert.ok(await page.locator('#openWorkspace').isEnabled());
+ releaseRead();await page.unroute(workspaceRoute,delayedRead);assert.equal(await page.locator('iframe').count(),0);
+ await open(page);await page.locator('#closeWorkspace').click();await page.locator('iframe').waitFor({state:'detached'});
+ console.log('Slow workspace read cancellation and explicit retry passed.');
  const brokenFrame=route=>route.fulfill({status:503,contentType:'text/html',body:'<p>Unavailable</p>'});
  await page.route(frameRoute,brokenFrame);await page.locator('#openWorkspace').click();
  await launchNote.filter({hasText:'Не удалось загрузить интерфейс кабинета'}).waitFor();assert.equal(await page.locator('iframe').count(),0);assert.ok(await page.locator('#signed').isVisible());assert.ok(await page.locator('#openWorkspace').isEnabled());await page.unroute(frameRoute,brokenFrame);

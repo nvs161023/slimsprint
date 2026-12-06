@@ -219,7 +219,7 @@ test('all 1000 recipes have distinct, ingredient-aware numbered instructions and
  const puree=DATA.recipes.find(r=>r.id===595);
  assert.match(R.instructions(puree).steps.map(s=>s.text).join(' '),/погружным блендером/);
  assert.match(html,/renderRecipeSteps\(m\.recipe,m\.scale\)/);
- assert.match(html,/renderRecipeSteps\(g\.recipe,g\.totalScale\)/);
+ assert.match(html,/renderRecipeSteps\(g\.recipe,g\.totalScale\*people\)/);
 });
 test('expanded recipe metadata and server IDs are aligned, and new recipes use known products',()=>{
  const images=require('./recipe-images.json').recipes,server=require('../../../backend/account/auth/catalog.json');

@@ -99,3 +99,14 @@ test('permanent restrictions preserve old meals, reject new incompatible meals a
  assert.deepEqual((await f.call('GET','/workspace',null,c,account)).data.workspace.diary.restrictions,[]);
  for(const restrictions of [[id,id],['bad'],[0],Array.from({length:251},(_,i)=>i+1)])assert.equal(validState({...diary(),restrictions}),false);
 });
+
+test('history transition protects elapsed days and recorded meals even if dates or marks are edited',()=>{
+ const {validHistoryTransition}=require('./core'),old=workspace(),now=Date.parse('2026-12-04T15:00:00Z');
+ old.diary.plans[0]={people:1,cooking:'2',days:Array.from({length:7},()=>[{id:1,scale:1}])};
+ old.diary.checks['0:4:0:1:1.00000']=true;old.diary.prepared['[0,5,6,0,1,1,2]']={at:'2026-12-01',discarded:0};
+ const next=structuredClone(old);next.diary.plans[0].days[3][0]={id:2,scale:1};assert.equal(validHistoryTransition(old,next,now),true);
+ const past=structuredClone(old);past.diary.plans[0].days[0][0]={id:2,scale:1};past.startDate='2026-12-15';assert.equal(validHistoryTransition(old,past,now),false);
+ const checked=structuredClone(old);delete checked.diary.checks['0:4:0:1:1.00000'];checked.diary.plans[0].days[4][0]={id:2,scale:1};assert.equal(validHistoryTransition(old,checked,now),false);
+ const batch=structuredClone(old);delete batch.diary.prepared['[0,5,6,0,1,1,2]'];batch.diary.plans[0].days[6][0]={id:2,scale:1};assert.equal(validHistoryTransition(old,batch,now),false);
+ const undo=structuredClone(old);delete undo.diary.prepared['[0,5,6,0,1,1,2]'];assert.equal(validHistoryTransition(old,undo,now),true);
+});

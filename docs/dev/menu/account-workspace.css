@@ -252,3 +252,6 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 .recipe-library .library-photo{width:100px;height:80px;flex:0 0 100px;object-fit:cover;border-radius:10px;background:#edf3e6;display:block}
 .recipe-library .library-card-head{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.recipe-library .library-photo{width:72px;height:72px;flex-basis:72px}.recipe-library .library-card-summary{padding:10px;gap:8px}.recipe-library .library-card-time{padding:4px 6px}}
+
+/* Opt-in crash recovery controls. */
+.account-mode .crash-recovery{border-top:1px solid var(--ss-border);padding:10px 12px;display:grid;gap:7px;min-width:0}.crash-recovery label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}.crash-recovery input{width:18px;height:18px;flex:none}.crash-recovery small,.crash-recovery p{font-size:12px;line-height:1.45;margin:0;color:#526b59;overflow-wrap:anywhere}.crash-draft{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--ss-border);border-radius:8px;padding:8px;margin-top:8px}.crash-draft p{flex-basis:100%}.crash-draft button{flex:1;min-width:105px;background:#edf3e9;color:#295d40}.crash-draft button:first-of-type:not(:disabled){background:var(--ss-green);color:white}

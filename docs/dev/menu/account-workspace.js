@@ -1,6 +1,46 @@
 /* Authenticated account workspace uses volatile storage, never the demo's localStorage. */
 (function(root){
  'use strict';
+ // Opt-in, account-bound crash drafts. Never use the demo's localStorage or persist session secrets.
+ const DRAFT_DB='slimsprint-account-recovery-v1',DRAFT_TTL=24*60*60*1000;
+ function recoveryStore(account){
+  const open=new Promise((resolve,reject)=>{
+   const request=indexedDB.open(DRAFT_DB,1);
+   request.onupgradeneeded=()=>{const db=request.result;db.createObjectStore('prefs',{keyPath:'account'});db.createObjectStore('drafts',{keyPath:'id'}).createIndex('account','account');};
+   request.onsuccess=()=>{request.result.onversionchange=()=>request.result.close();resolve(request.result);};request.onerror=()=>reject(request.error);request.onblocked=()=>reject(Error('Хранилище занято'));
+  });
+  async function tx(names,mode,run){
+   const db=await open;
+   return new Promise((resolve,reject)=>{
+    const t=db.transaction(names,mode);let value;
+    t.oncomplete=()=>resolve(value);t.onabort=()=>reject(t.error||Error('Хранилище недоступно'));t.onerror=()=>reject(t.error);
+    try{run(t,v=>{value=v;});}catch(e){try{t.abort()}catch{}reject(e);}
+   });
+  }
+  const pref=()=>tx(['prefs'],'readonly',(t,done)=>{const a=t.objectStore('prefs').get(account);a.onsuccess=()=>done(a.result?.enabled===true);});
+  const enable=value=>tx(['prefs','drafts'],'readwrite',(t,done)=>{
+   const p=t.objectStore('prefs');if(value)p.put({account,enabled:true});else{p.delete(account);const c=t.objectStore('drafts').index('account').openCursor(account);c.onsuccess=()=>{const cursor=c.result;if(cursor){cursor.delete();cursor.continue();}}}
+   done(value);
+  });
+  const put=record=>tx(['prefs','drafts'],'readwrite',(t,done)=>{const r=t.objectStore('prefs').get(account);r.onsuccess=()=>{if(r.result?.enabled===true){t.objectStore('drafts').put(record);done(true);}else done(false);};});
+  const remove=id=>tx(['drafts'],'readwrite',(t,done)=>{const store=t.objectStore('drafts'),r=store.get(id);r.onsuccess=()=>{if(r.result?.account===account)store.delete(id);done(true);};});
+  const list=()=>tx(['drafts'],'readwrite',(t,done)=>{const found=[],r=t.objectStore('drafts').index('account').openCursor(account);r.onsuccess=()=>{const c=r.result;if(!c){done(found.sort((a,b)=>b.at-a.at));return;}if(!Number.isFinite(c.value.at)||Date.now()-c.value.at>DRAFT_TTL)c.delete();else found.push(c.value);c.continue();};});
+  const stillPresent=id=>tx(['prefs','drafts'],'readonly',(t,done)=>{const a=t.objectStore('prefs').get(account);a.onsuccess=()=>{if(a.result?.enabled!==true){done(false);return;}const r=t.objectStore('drafts').get(id);r.onsuccess=()=>done(r.result?.account===account&&Date.now()-r.result.at<=DRAFT_TTL);};});
+  return {pref,enable,put,remove,list,stillPresent};
+ }
+ const draftAAD=(account,id,revision,at)=>new TextEncoder().encode(JSON.stringify([account,id,revision,at]));
+ async function sealDraft(account,id,revision,workspace,key){
+  const at=Date.now(),iv=crypto.getRandomValues(new Uint8Array(12));
+  key=key||await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:draftAAD(account,id,revision,at)},key,new TextEncoder().encode(JSON.stringify(workspace)));
+  return {account,id,revision,at,key,iv,data};
+ }
+ async function unsealDraft(record,account){
+  if(record.account!==account||Date.now()-record.at>DRAFT_TTL||!Number.isSafeInteger(record.revision)||record.revision<0)throw Error('Копия устарела');
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData:draftAAD(account,record.id,record.revision,record.at)},record.key,record.data);
+  const workspace=JSON.parse(new TextDecoder().decode(bytes));if(!workspace||typeof workspace!=='object'||!workspace.diary||!workspace.startDate)throw Error('Копия повреждена');
+  return workspace;
+ }
  const accountMode=new URLSearchParams(location.search).get('account')==='1';
  if(!accountMode){root.SlimSprintWorkspace=null;return;}
  try{
@@ -30,7 +70,7 @@
   const clearTimer=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
   const retryable=e=>!e.code||e.code==='unavailable'||e.code==='rate';
   function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
-  const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
+  const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;queueDraft();if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
   function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate),...(storage.getItem(keys.reminders)?{reminders:JSON.parse(storage.getItem(keys.reminders))}:{})};}
   const recoveryButton=document.createElement('button');
   recoveryButton.type='button';recoveryButton.textContent='Скачать текущие данные (резервная копия)';
@@ -45,6 +85,67 @@
   exportButton.textContent='Скачать профиль, меню и дневник';
   exportButton.onclick=downloadSnapshot;
   document.querySelector('[data-panel=profile]').append(exportButton);
+  // The key stays non-exportable but any script on this origin can use it. Enable only on a trusted device.
+  const recoveryBox=document.createElement('div'),recoveryLabel=document.createElement('label'),recoverySwitch=document.createElement('input'),draftStatus=document.createElement('p'),draftList=document.createElement('div');
+  recoveryBox.className='crash-recovery';recoverySwitch.type='checkbox';recoverySwitch.id='crashRecovery';recoverySwitch.disabled=true;
+  recoveryLabel.append(recoverySwitch,document.createTextNode('Защита от сбоя на этом устройстве'));
+  const detail=document.createElement('small');detail.textContent='Только для личного устройства: несохранённые данные шифруются и остаются в браузере до сохранения или удаления. Копии старше 24 часов удаляются при следующем открытии кабинета. Не включайте на общем компьютере.';
+  draftStatus.id='crashRecoveryStatus';draftStatus.setAttribute('role','status');draftStatus.setAttribute('aria-live','polite');draftList.id='crashRecoveryList';
+  recoveryBox.append(recoveryLabel,detail,draftStatus,draftList);sync.append(recoveryBox);
+  let draftStore,draftEnabled=false,draftId,draftKey,draftQueue=Promise.resolve(),draftGeneration=0,draftReady=false,restoring=false;
+  function draftNote(message){draftStatus.textContent=message;}
+  function queueDraft(){
+   if(!draftReady||!draftEnabled||!started)return;
+   const generation=++draftGeneration,version=mutations,base=revision,workspace=dirty()?snapshot():null;
+   if(workspace)draftNote('Сохраняем локальную копию…');
+   draftQueue=draftQueue.catch(()=>{}).then(async()=>{
+    if(generation!==draftGeneration||!draftEnabled)return;
+    if(!workspace){await draftStore.remove(draftId);if(generation===draftGeneration)draftNote('Защита включена. Несохранённых данных нет.');return;}
+    const record=await sealDraft(initial.account,draftId,base,workspace,draftKey);draftKey=record.key;
+    if(generation!==draftGeneration||!draftEnabled||version<=savedMutations)return;
+    const stored=await draftStore.put(record);
+    if(generation===draftGeneration)draftNote(stored?'Локальная копия сохранена.':'Локальное сохранение отключено в другой вкладке.');
+   }).catch(()=>{draftNote('Не удалось сохранить локальную копию. Скачайте данные вручную.');sync.open=true;});
+  }
+  async function showDrafts(){
+   draftList.replaceChildren();
+   const records=await draftStore.list();
+   for(const record of records){
+    if(record.id===draftId)continue;
+    let workspace;try{workspace=await unsealDraft(record,initial.account);}catch{draftNote('Одна из локальных копий не читается. Её можно удалить отключением защиты.');continue;}
+    const box=document.createElement('div'),description=document.createElement('p'),restore=document.createElement('button'),download=document.createElement('button'),discard=document.createElement('button');
+    box.className='crash-draft';description.textContent='Несохранённая копия от '+new Date(record.at).toLocaleString('ru-RU')+(record.revision===revision?'':' · облачная версия уже изменилась');
+    restore.type=download.type=discard.type='button';restore.textContent='Восстановить и сохранить';download.textContent='Скачать копию';discard.textContent='Удалить копию';
+    restore.disabled=record.revision!==revision;
+    restore.onclick=async()=>{
+     if(restoring||dirty()||inFlight||pulling||record.revision!==revision){draftNote('Сначала завершите текущие изменения. Более свежие облачные данные не перезаписываются.');return;}
+     if(!confirm('Сохранить найденную копию в облаке? Текущая облачная версия будет заменена только если она не изменилась.'))return;
+     restoring=true;const main=document.querySelector('main'),nav=document.querySelector('.ss-nav');main.inert=nav.inert=true;draftNote('Восстанавливаем копию…');
+     try{if(!await draftStore.stillPresent(record.id))throw Error('Копия удалена');const result=await bridge.save(workspace,record.revision);await draftStore.remove(record.id).catch(()=>{});bridge.replace({...initial,revision:result.revision,workspace});}
+     catch(e){draftNote(e.code==='conflict'?'Облачные данные изменились. Копия сохранена на устройстве; её можно скачать.':'Не удалось восстановить копию. Она сохранена на устройстве.');if(e.code==='conflict')restore.disabled=true;}
+     finally{restoring=false;main.inert=nav.inert=false;}
+    };
+    download.onclick=async()=>{try{if(!await draftStore.stillPresent(record.id)){box.remove();draftNote('Копия удалена или устарела.');return;}bridge.downloadWorkspace({version:1,exportedAt:new Date(record.at).toISOString(),workspace});}catch{draftNote('Не удалось скачать копию.');}};
+    discard.onclick=async()=>{if(!confirm('Удалить эту локальную копию? Облачные данные останутся без изменений.'))return;try{await draftStore.remove(record.id);box.remove();}catch{draftNote('Не удалось удалить копию. Попробуйте снова.');}};
+    box.append(description,restore,download,discard);draftList.append(box);sync.open=true;
+   }
+  }
+  async function initRecovery(){
+   try{
+    if(!root.indexedDB||!crypto.subtle||typeof initial.account!=='string')throw Error('Unavailable');
+    draftId=crypto.randomUUID();draftStore=recoveryStore(initial.account);draftEnabled=await draftStore.pref();draftReady=true;
+    recoverySwitch.checked=draftEnabled;recoverySwitch.disabled=false;draftNote(draftEnabled?'Защита включена.':'Локальная защита выключена.');
+    await showDrafts();if(dirty())queueDraft();
+   }catch{draftNote('Локальное хранилище недоступно. Используйте скачивание резервной копии.');recoverySwitch.disabled=true;}
+  }
+  recoverySwitch.onchange=async()=>{
+   const value=recoverySwitch.checked;
+   if(!value&&!confirm('Отключить защиту и удалить локальные копии этого аккаунта?')){recoverySwitch.checked=true;return;}
+   recoverySwitch.disabled=true;
+   try{++draftGeneration;await draftQueue;draftEnabled=await draftStore.enable(value);if(value){draftNote('Защита включена.');queueDraft();await showDrafts();}else{draftList.replaceChildren();draftNote('Локальные копии удалены, защита выключена.');}}
+   catch{recoverySwitch.checked=draftEnabled;draftNote('Не удалось изменить настройку.');}
+   finally{recoverySwitch.disabled=false;}
+  };
   function saveOnce(){
     if(inFlight)return inFlight;
     if(pulling)return Promise.reject(Error('Дождитесь загрузки облачных данных.'));
@@ -53,7 +154,7 @@
     clearTimer();const version=mutations,workspace=snapshot();let failed=false;
     note('Сохраняем в облаке…');
     inFlight=(async()=>{
-      try{const result=await bridge.save(workspace,revision);revision=result.revision;savedMutations=version;retries=0;note(dirty()?'Есть новые изменения, сохраняем…':'Облачные данные сохранены.');return !dirty();}
+      try{const result=await bridge.save(workspace,revision);revision=result.revision;savedMutations=version;retries=0;queueDraft();note(dirty()?'Есть новые изменения, сохраняем…':'Облачные данные сохранены.');return !dirty();}
       catch(e){failed=true;if(retryable(e)){retries++;note('Не удалось сохранить. Изменения пока в этом окне. '+(retries<=3?'Повторяем автоматически…':'Нажмите «Сохранить сейчас».'));}else{blockedError=e;note(e.code==='conflict'?'Данные изменились на другом устройстве. Ваши изменения не перезаписаны. Загрузите облачную версию, если готовы отказаться от изменений в этом окне.':e.message+' Изменения пока не сохранены.');}throw e;}
       finally{inFlight=null;if(failed){if(!blockedError&&retries<=3)schedule(2000*2**(retries-1));}else if(dirty())schedule();}
     })();return inFlight;
@@ -71,7 +172,7 @@
     notificationInfo:initial.notifications?structuredClone(initial.notifications):null,
     saveNotifications:preferences=>bridge.saveNotifications(preferences),
     healthChanged:changed=>bridge.healthChanged?.(changed),
-    start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;},
+    start(state){if(started)return;memory.set(keys.diary,JSON.stringify(state));started=true;void initRecovery();},
     push:flush,
     async pull(){clearTimer();pulling=true;const version=mutations;try{
       // Do not discard writes already in flight; even an error may mean a server commit.
@@ -79,7 +180,7 @@
       const result=await bridge.pull();
       if(mutations!==version)throw Error('После начала загрузки данные изменились. Повторите операцию.');
       if(result.workspace===null)return false;
-      bridge.replace(result);started=false;return true;
+      if(draftReady&&draftEnabled){++draftGeneration;await draftQueue;if(mutations!==version){queueDraft();throw Error('После начала загрузки данные изменились. Повторите операцию.');}await draftStore.remove(draftId);if(mutations!==version){queueDraft();throw Error('После начала загрузки данные изменились. Повторите операцию.');}}bridge.replace(result);started=false;return true;
     }finally{pulling=false;if(dirty()&&!blockedError)schedule();}},
     stop(){clearTimer();started=false;}
   });

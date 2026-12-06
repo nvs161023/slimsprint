@@ -477,3 +477,21 @@ test('shopping preserves historical use while excluding future demand for restri
  s.prepared[SC.groupKey(0,gs[0])]={at:'2026-12-01',discarded:0};
  rows=SC.balance(s,0,days,gs);assert.equal(rows[1].used,100);assert.equal(rows[1].planned,100);assert.equal(rows[1].toBuy,0);assert.equal(rows[2].toBuy,100);
 });
+
+test('future regeneration preserves elapsed days, checked rows, pinned days and prepared group boundaries',()=>{
+ const s=SC.normalizeState({plans:{0:{pins:['4/0']}}}),mk=(id,scale=1)=>({recipe:{id,ingredients:[[1,100]]},scale});
+ const old=Array.from({length:7},(_,i)=>[mk(i===2||i===3?20:i+1)]);
+ const proposed=Array.from({length:7},(_,i)=>[mk(100+i)]);
+ const groups=rows=>{const out=[];for(let i=0;i<rows.length;i++){const m=rows[i][0],g=out.at(-1);if(g&&g.recipe.id===m.recipe.id&&g.count<3){g.end=i;g.count++;g.totalScale++;}else out.push({start:i,end:i,slot:0,recipe:m.recipe,scale:1,count:1,totalScale:1});}return out;};
+ const prepared=groups(old).find(g=>g.recipe.id===20),key=SC.groupKey(0,prepared);s.prepared[key]={at:'2026-12-01',discarded:0};s.checks[SC.mealKey(0,5,0,old[5][0])]=true;
+ const result=SC.mergeFutureDays(s,0,old,proposed,groups(old),groups,2);
+ assert.deepEqual([...result.locked].sort(),[0,1,2,3,4,5]);assert.deepEqual(result.days.slice(0,6),old.slice(0,6));assert.deepEqual(result.days[6],proposed[6]);assert.ok(groups(result.days).some(g=>SC.groupKey(0,g)===key));
+});
+test('future regeneration avoids extending a previously prepared group',()=>{
+ const s=SC.normalizeState({}),r=id=>({recipe:{id,ingredients:[[1,100]]},scale:1});
+ const old=[[r(1)],[r(1)],[r(2)],[r(3)]],proposed=[[r(4)],[r(4)],[r(1)],[r(5)]];
+ const groups=rows=>{const out=[];for(let i=0;i<rows.length;i++){const m=rows[i][0],g=out.at(-1);if(g&&g.recipe.id===m.recipe.id&&g.count<3){g.end=i;g.count++;g.totalScale++;}else out.push({start:i,end:i,slot:0,recipe:m.recipe,scale:1,count:1,totalScale:1});}return out;};
+ const key=SC.groupKey(0,groups(old)[0]);s.prepared[key]={at:'2026-12-01',discarded:0};
+ const merged=SC.mergeFutureDays(s,0,old,proposed,groups(old),groups,0);
+ assert.deepEqual([...merged.locked],[0,1,2]);assert.equal(merged.days[3][0].recipe.id,5);assert.ok(groups(merged.days).some(g=>SC.groupKey(0,g)===key));
+});

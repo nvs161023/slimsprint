@@ -63,6 +63,28 @@ function validRestrictionTransition(previous,next){
  }
  return true;
 }
+// A client may edit a mistaken diary mark, but may not replace its underlying meal
+// in the same write. Independently protect dates already past in every time zone.
+function validHistoryTransition(previous,next,now){
+ if(!previous)return true;
+ const old=previous.diary,d=next.diary,earliest=Math.floor((now-12*3600000-Date.parse(previous.startDate+'T00:00:00Z'))/DAY)+1;
+ const same=(a,b)=>!!a&&!!b&&(a.free===true?b.free===true&&a.k===b.k:!b.free&&a.id===b.id&&a.scale===b.scale);
+ const get=(diary,w,i,j)=>diary.plans[w]?.days?.[i]?.[j];
+ for(const [w,p] of Object.entries(old.plans))for(const [i,row] of p.days.entries()){
+  if(+w*7+i+1<earliest&&(!d.plans[w]?.days?.[i]||row.length!==d.plans[w].days[i].length||row.some((x,j)=>!same(x,get(d,w,i,j)))))return false;
+  for(const [j,x] of row.entries()){
+   const key=[w,i,j,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');
+   if(old.checks[key]&&!same(x,get(d,w,i,j)))return false;
+  }
+ }
+ for(const key of Object.keys(old.prepared)){
+  const [w,start,end,j,id,scale]=JSON.parse(key),slots=Array.from({length:end-start+1},(_,i)=>start+i);
+  if(!slots.every(i=>same({id,scale},get(old,w,i,j))))continue; // tolerate old orphaned ledger records
+  if(slots.some(i=>!same(get(old,w,i,j),get(d,w,i,j))))return false;
+  if((old.plans[w]?.people||1)!==(d.plans[w]?.people||1)||(old.plans[w]?.cooking||'1')!==(d.plans[w]?.cooking||'1'))return false;
+ }
+ return true;
+}
 function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru'}){
  if(!repo||!mailer||!validDiary||typeof secret!=='string'||Buffer.byteLength(secret)<32)throw Error('Missing configuration');
  if(new URL(origin).origin!==origin||demo&&origin==='https://slimsprint.ru')throw Error('Invalid origin or demo configuration');
@@ -136,11 +158,12 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
     if(!('reminders' in next)&&previous?.value.reminders)next={...next,reminders:previous.value.reminders};
     if(!('restrictions' in next.diary))next={...next,diary:{...next.diary,restrictions:[...new Set([...notifications.restrictionsOf(previous?.value.diary),...notifications.restrictionsOf(next.diary)])].sort((a,b)=>a-b)}};
     if(!validWorkspace(next,validDiary)||!validRestrictionTransition(previous?.value,next))return reply(400,{error:'schema'});
+    if(!validHistoryTransition(previous?.value,next,now()))return reply(409,{error:'history_protected'});
     if(!await repo.cas(key,b.revision,next,null))return reply(409,{error:'conflict'});return reply(200,{account:u.id,revision:b.revision+1});
    }
    return reply(404,{error:'route'});
   }catch{return reply(503,{error:'unavailable'});}
  };
 }
-module.exports={validRestrictionTransition,createHandler,hashPassword,verifyPassword,profileFloor,validWorkspace,emailOf};
+module.exports={validHistoryTransition,validRestrictionTransition,createHandler,hashPassword,verifyPassword,profileFloor,validWorkspace,emailOf};
 

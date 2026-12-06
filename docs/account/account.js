@@ -4,7 +4,7 @@
  let account=null,epoch=0,frame=null,initial=null,link=null,busy=false;
  let sessionChannel;try{sessionChannel=new BroadcastChannel('slimsprint-account-session-v1')}catch{}
  const announceSessionChange=()=>sessionChannel?.postMessage('changed');
- const messages={email:'Проверьте адрес электронной почты.',password:'Используйте пароль из 12–128 символов.',invalid_link:'Ссылка недействительна или истекла. Запросите новую.',credentials:'Неверная почта или пароль. Подтвердите адрес, если ещё не сделали этого.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия истекла. Войдите снова.',account_changed:'Аккаунт изменился в другой вкладке. Войдите в нужный аккаунт.',conflict:'Данные изменились на другом устройстве. Загрузите актуальную версию перед сохранением.',access:'Доступ к марафону не активирован.',schema:'Не удалось проверить данные. Обновите профиль и меню.',name:'Проверьте имя.',unavailable:'Сервис временно недоступен. Попробуйте позже.'};
+ const messages={email:'Проверьте адрес электронной почты.',password:'Используйте пароль из 12–128 символов.',invalid_link:'Ссылка недействительна или истекла. Запросите новую.',credentials:'Неверная почта или пароль. Подтвердите адрес, если ещё не сделали этого.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия истекла. Войдите снова.',account_changed:'Аккаунт изменился в другой вкладке. Войдите в нужный аккаунт.',conflict:'Данные изменились на другом устройстве. Загрузите актуальную версию перед сохранением.',history_protected:'Изменение затрагивает сохранённую историю. Загрузите актуальное меню и измените только будущие блюда.',access:'Доступ к марафону не активирован.',schema:'Не удалось проверить данные. Обновите профиль и меню.',name:'Проверьте имя.',unavailable:'Сервис временно недоступен. Попробуйте позже.'};
  const value=window.SLIMSPRINT_ACCOUNT_API;
  let endpoint;
  try{if(!value)throw Error();const u=new URL(value,location.origin);if(u.origin!==location.origin&&(u.protocol!=='https:'||!u.hostname.endsWith('.slimsprint.ru'))||u.username||u.password||u.search||u.hash)throw Error();endpoint=u.href.replace(/\/$/,'');}catch{status('Личный кабинет пока не подключён к серверу.');}
@@ -36,7 +36,7 @@
   return;
  }
  function workspaceDirty(){try{return !!frame?.contentWindow?.SlimSprintWorkspace?.dirty?.()}catch{return false}}
- async function allowClose(){if(!workspaceDirty())return true;const current=frame;try{await current.contentWindow.SlimSprintWorkspace.push();return current===frame&&!workspaceDirty();}catch(e){return current===frame&&confirm('Не удалось сохранить изменения. Закрыть без сохранения?');}}
+ async function allowClose(){if(!workspaceDirty())return true;const current=frame;try{await current.contentWindow.SlimSprintWorkspace.push();return current===frame&&!workspaceDirty();}catch(e){return current===frame&&confirm('Не удалось сохранить изменения. Закрыть без сохранения в облаке? Если включена защита от сбоя, локальная копия может остаться на этом устройстве.');}}
  window.addEventListener('beforeunload',e=>{if(workspaceDirty()){e.preventDefault();e.returnValue='';}});
  let healthChanged=false;
  function updateHealthGate(){const ok=$('workspaceHealthAck').checked;$('openWorkspace').disabled=!account?.workspaceAllowed||!ok;$('workspaceHealthWarning').hidden=ok;$('healthConfirmed').hidden=!ok;}

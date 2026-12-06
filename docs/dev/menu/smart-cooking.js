@@ -104,6 +104,33 @@
     }
     return rows;
   }
+  // Keep the entire row when the day has started, contains a mark/pin, or belongs
+  // to a prepared/consumed batch. Preserve the batch's original ledger key.
+  function lockedPlanDays(state,week,days,groups,currentDay){
+    const locked=new Set();
+    for(let i=0;i<days.length;i++)if(week*7+i+1<=currentDay||days[i].some((m,j)=>state.checks[mealKey(week,i,j,m)]))locked.add(i);
+    for(const key of state.plans[week]?.pins||[]){const i=Number(key.split('/')[0]);if(i>=0&&i<days.length)locked.add(i);}
+    for(const g of groups)if(state.prepared[groupKey(week,g)]||groupMeals(week,g,days).some(k=>state.checks[k]))for(let i=g.start;i<=g.end;i++)locked.add(i);
+    return locked;
+  }
+  function mergeFutureDays(state,week,oldDays,proposed,oldGroups,makeGroups,currentDay){
+    if(oldDays.length!==proposed.length)throw Error('Сохранённое расписание не совпадает с новым.');
+    const locked=lockedPlanDays(state,week,oldDays,oldGroups,currentDay);
+    const protectedGroups=oldGroups.filter(g=>state.prepared[groupKey(week,g)]||groupMeals(week,g,oldDays).some(k=>state.checks[k]));
+    let next;
+    // A neighbouring newly planned meal must not extend or split an existing
+    // recorded batch. Retain the adjacent old day if necessary.
+    for(let pass=0;pass<=oldDays.length;pass++){
+      next=proposed.map((row,i)=>locked.has(i)?oldDays[i]:row);
+      const keys=new Set(makeGroups(next).map(g=>groupKey(week,g)));
+      const invalid=protectedGroups.filter(g=>!keys.has(groupKey(week,g)));
+      if(!invalid.length)return {days:next,locked};
+      const count=locked.size;
+      for(const g of invalid){if(g.start>0)locked.add(g.start-1);if(g.end+1<oldDays.length)locked.add(g.end+1);}
+      if(locked.size===count)break;
+    }
+    throw Error('Не удалось сохранить границы приготовленного цикла. Замените отдельное блюдо.');
+  }
   function weekHasActivity(state,week) {
     return Object.entries(state.checks).some(([k,v])=>v&&k.startsWith(week+':')) || Object.entries(state.prepared).some(([k,v])=>v&&readKey(k)[0]===week);
   }
@@ -135,5 +162,5 @@
     const label=String(id)==='171287'?'≈ '+Math.ceil(grams/50)+' шт.':grams>=1000?(grams/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' кг':grams+' г';
     return {grams,label};
   }
-  return {restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+  return {lockedPlanDays,mergeFutureDays,restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
 });

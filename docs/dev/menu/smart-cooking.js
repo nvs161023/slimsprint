@@ -77,19 +77,27 @@
     const count=plan?.people;
     return Number.isInteger(count)&&count>=1&&count<=12?count:1;
   }
-  function balance(state,week,days,groups) {
+  function balance(state,week,days,groups,{fromDay=0}={}) {
     const people=householdSize(state.plans?.[week]);
     const rows={}; const get=id=>rows[id]??={planned:0,used:0,opening:0,purchased:0,remaining:0,shortage:0,toBuy:0};
-    for (const row of days) for (const m of row) if(!m.free&&!isRestricted(state,m.recipe)) for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale*people;
+    const preparedSlots=new Set(),activeBatchSlots=new Set();
     for (const g of groups) {
       const p=portionState(state,week,g,days);
       const used=p.record?g.count:p.consumed;
+      if(p.record)for(let i=g.start;i<=g.end;i++)preparedSlots.add(i+'/'+g.slot);
+      else if(g.end>=fromDay)for(let i=g.start;i<=g.end;i++)activeBatchSlots.add(i+'/'+g.slot);
       for (const [id,grams] of g.recipe.ingredients) {
         const row=get(id),actual=grams*g.scale*used*people;
-        row.used+=actual;
-        // An excluded meal has no remaining demand; preserve its actual historical usage.
-        if(isRestricted(state,g.recipe))row.planned+=actual;
+        row.used+=actual;row.planned+=actual;
       }
+    }
+    // Fully elapsed unmarked batches are not shopping obligations. A batch that
+    // still spans today/future keeps its full unconsumed ingredient requirement,
+    // matching the cooking card; prepared batches and eaten meals are actual usage.
+    for(let i=0;i<days.length;i++)for(let j=0;j<days[i].length;j++){
+      const m=days[i][j];
+      if(m.free||isRestricted(state,m.recipe)||i<fromDay&&!activeBatchSlots.has(i+'/'+j)||preparedSlots.has(i+'/'+j)||state.checks[mealKey(week,i,j,m)])continue;
+      for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale*people;
     }
     for (const k of [...Object.keys(state.pantry),...Object.keys(state.purchases)]) {
       const [w,id]=readKey(k); if(w===week&&/^\d+$/.test(id))get(id);

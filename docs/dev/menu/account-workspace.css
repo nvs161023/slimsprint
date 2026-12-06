@@ -255,3 +255,14 @@ details[open]>.sync-summary:after,details[open]>.stock-card-summary:after{transf
 
 /* Opt-in crash recovery controls. */
 .account-mode .crash-recovery{border-top:1px solid var(--ss-border);padding:10px 12px;display:grid;gap:7px;min-width:0}.crash-recovery label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}.crash-recovery input{width:18px;height:18px;flex:none}.crash-recovery small,.crash-recovery p{font-size:12px;line-height:1.45;margin:0;color:#526b59;overflow-wrap:anywhere}.crash-draft{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--ss-border);border-radius:8px;padding:8px;margin-top:8px}.crash-draft p{flex-basis:100%}.crash-draft button{flex:1;min-width:105px;background:#edf3e9;color:#295d40}.crash-draft button:first-of-type:not(:disabled){background:var(--ss-green);color:white}
+/* Shopping: actionable list first, detailed ledger on demand. */
+.stock-view-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 8px}
+.stock-view-tabs button{min-height:44px;margin:0;padding:9px 5px;border:1px solid #dce5d8;border-radius:10px;background:#fff;color:#315d45;font-size:13px;font-weight:650;white-space:normal}
+.stock-view-tabs button[aria-pressed=true]{background:#e5f1e2;border-color:#639875;color:#214e35}
+.stock-list-result{font-size:12px;color:#526b59;margin:0 0 8px}
+.stock-undo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;background:#e8f3e5;border:1px solid #bfd9bd;border-radius:10px;padding:8px 10px;margin:8px 0;color:#265638;font-size:13px}
+.stock-undo button,.stock-empty button{font-size:13px;min-height:44px;margin:0;padding:7px 10px}
+.stock-quick{width:44px;min-height:64px}
+.stock-empty button{display:block;margin-top:8px}
+.stock-section #shopping .stock-empty[hidden],.stock-section .stock-undo[hidden]{display:none!important}
+@media(max-width:350px){.stock-quick{width:44px}}

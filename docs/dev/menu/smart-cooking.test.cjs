@@ -495,3 +495,19 @@ test('future regeneration avoids extending a previously prepared group',()=>{
  const merged=SC.mergeFutureDays(s,0,old,proposed,groups(old),groups,0);
  assert.deepEqual([...merged.locked],[0,1,2]);assert.equal(merged.days[3][0].recipe.id,5);assert.ok(groups(merged.days).some(g=>SC.groupKey(0,g)===key));
 });
+
+test('shopping ignores expired batches, keeps active batch requirements and preserves historical usage',()=>{
+ const s=SC.normalizeState({plans:{0:{people:2}}});
+ const a={recipe:{id:99,ingredients:[[1,100]]},scale:1},b={recipe:{id:100,ingredients:[[2,50]]},scale:1};
+ const days=[[a,b],[a,b],[a,b]];
+ const gs=[{start:0,end:2,slot:0,recipe:a.recipe,scale:1,count:3,totalScale:3},...days.map((_,i)=>({start:i,end:i,slot:1,recipe:b.recipe,scale:1,count:1,totalScale:1}))];
+ SC.registerPurchase(s,0,1,300);s.pantry[SC.foodKey(0,2)]=40;
+ SC.setConsumed(s,0,0,0,a,true,gs,days);
+ let rows=SC.balance(s,0,days,gs,{fromDay:2});
+ assert.equal(rows[1].used,200);assert.equal(rows[1].planned,600);assert.equal(rows[1].remaining,100);assert.equal(rows[1].toBuy,300); // Still-active batch, exact unconsumed portions
+ assert.equal(rows[2].planned,100);assert.equal(rows[2].toBuy,60); // Past standalone batches excluded
+ SC.setPrepared(s,0,gs[0],days,true);rows=SC.balance(s,0,days,gs,{fromDay:2});
+ assert.equal(rows[1].used,600);assert.equal(rows[1].planned,600);assert.equal(rows[1].shortage,300);assert.equal(rows[1].toBuy,0);
+ rows=SC.balance(s,0,days,gs,{fromDay:7});assert.equal(rows[1].used,600);assert.equal(rows[2].toBuy,0);
+ assert.equal(SC.balance(s,0,days,gs,{fromDay:0})[2].toBuy,260);
+});

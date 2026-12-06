@@ -180,3 +180,5 @@ jobs:
           publish_file docs/account/index.html
           # Deliberately never overwrite account/config.js or delete objects.
           echo 'Stage account publication verified against bucket contents.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify public stage checkout after publication
+        run: python3 -B .github/scripts/stage-health.py --samples 2

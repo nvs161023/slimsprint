@@ -54,7 +54,7 @@
  const recoveryMessage=kept=>kept?' Несохранённая копия доступна в этой вкладке до 30 минут с момента создания. Войдите в тот же аккаунт. Не закрывайте и не обновляйте страницу.':'';
  function workspaceDirty(){try{return !!frame?.contentWindow?.SlimSprintWorkspace?.dirty?.()}catch{return false}}
  async function allowClose(){if(!workspaceDirty())return true;const current=frame;try{await current.contentWindow.SlimSprintWorkspace.push();return current===frame&&!workspaceDirty();}catch(e){return current===frame&&confirm('Не удалось сохранить изменения в облаке. Закрыть кабинет? При закрытии кабинета останется временная копия в этой вкладке. При выходе из аккаунта или закрытии страницы она может быть потеряна.');}}
- window.addEventListener('beforeunload',e=>{if(workspaceDirty()){e.preventDefault();e.returnValue='';}});
+ window.addEventListener('beforeunload',e=>{listTabDrafts(null);if(workspaceDirty()||tabDrafts.size){e.preventDefault();e.returnValue='';}});
  let healthChanged=false;
  function updateHealthGate(){const ok=$('workspaceHealthAck').checked;$('openWorkspace').disabled=!account?.workspaceAllowed||!ok;$('workspaceHealthWarning').hidden=ok;$('healthConfirmed').hidden=!ok;}
  function resetHealthGate(){healthChanged=false;$('workspaceHealthAck').checked=false;$('paymentHealthAck').checked=false;updateHealthGate();}

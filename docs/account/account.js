@@ -57,6 +57,18 @@
     async pull(){bound(id,generation,f);try{const r=checkWorkspace(await request('/workspace','GET',undefined,id),id);bound(id,generation,f);return r;}catch(e){return snapshotError(e)}},
     async save(workspace,revision){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,workspace,revision},id);bound(id,generation,f);if(r.account!==id||r.revision!==revision+1)throw error(messages.account_changed,'account_changed');return r;}catch(e){return snapshotError(e)}},
     async saveNotifications(notifications){bound(id,generation,f);try{const r=await request('/workspace','PUT',{account:id,notifications},id);bound(id,generation,f);if(r.account!==id||r.preferences?.revision!==notifications.revision+1)throw error(messages.account_changed,'account_changed');return r.preferences;}catch(e){return snapshotError(e)}},
+    downloadWorkspace(data){
+     bound(id,generation,f);
+     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
+     const link=document.createElement('a');
+     link.href=url;
+     link.download='SlimSprint-'+data.exportedAt.slice(0,10)+'.json';
+     link.hidden=true;
+     document.body.append(link);
+     link.click();
+     link.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),30_000);
+    },
     healthChanged(changed){bound(id,generation,f);healthChanged=changed===true;},
     replace(result){bound(id,generation,f);if(healthChanged)throw Error('Для указанных условий автоматическая программа не предусмотрена. Закройте кабинет и обратитесь к специалисту.');initial=structuredClone(checkWorkspace(result,id));frame.contentWindow.location.reload();}
    });

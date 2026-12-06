@@ -37,13 +37,7 @@
   exportButton.onclick=()=>{
     if(!started)return;
     const exportedAt=new Date().toISOString();
-    const data={version:1,exportedAt,workspace:snapshot()};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
-    const link=document.createElement('a');
-    link.href=url;
-    link.download='SlimSprint-'+exportedAt.slice(0,10)+'.json';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    bridge.downloadWorkspace({version:1,exportedAt,workspace:snapshot()});
   };
   document.querySelector('[data-panel=profile]').append(exportButton);
   function saveOnce(){

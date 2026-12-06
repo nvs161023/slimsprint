@@ -16,11 +16,14 @@ Dedicated production ResultURL https://api.slimsprint.ru/payment/result POST and
 ## Launch blockers
 - Production infrastructure / domain and legal page update (currently sales closed).
 - Confirm Robocheki SMZ applies to this merchant, exact receipt payload and responsibility, wording of receipt, email delivery, recording in My Tax; perform controlled reconciliation.
-- Refunds and disputes: implement an authorized, auditable operator path with verified provider outcome, correct entitlement adjustment and NPD receipt reversal; do not treat a cancellation redirect as proof of refund or cancellation. Current history is payment-only, no automated refund support.
-- Define pending reconciliation/expiry based on provider-confirmed final state; do not silently create another bill after uncertain payment. Support can review via invoice number, no card information.
+- Refunds and disputes: the read-only status check and operator runbook are prepared (see below). Still implement authorized, auditable atomic entitlement adjustment with confirmed provider outcome and NPD receipt correction. Current history is payment-only; there is no automatic refund creation or entitlement mutation.
+- Read-only reconciliation can detect provider/local discrepancies and uncertain state. Still implement safe recovery/expiry with validated provider evidence; never silently create another bill after uncertain payment. Support can review via invoice number, no card information.
 - Production authorization, explicit approval for activation and one controlled actual payment; verify receipt, account entitlement and reconciliation, then enable public sales. Never launch while any blocker remains.
+## Operator status checks
+See [Russian operator runbook](ROBOKASSA-OPERATOR-RUNBOOK.md). The Python standard-library tool checks OpStateExt and existing refund request status only; it is not connected to the public API or YDB. Live requests require explicit opt-in; no live calls are made in CI.
 ## Local validation
 node --test backend/account/auth/core.test.js backend/account/auth/live-payments.test.js backend/account/payment-core.test.js
+python scripts/test_robokassa_reconcile.py (offline synthetic response fixtures and mocked transport).
 python scripts/test-live-payment-ui.py (Playwright Chromium, all requests intercepted, synthetic account state).
 Official provider references:
 https://docs.robokassa.ru/ru/pay-interface

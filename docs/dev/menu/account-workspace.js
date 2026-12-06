@@ -75,6 +75,7 @@
   function profileGroup(title,items,kind){const fieldset=document.createElement('fieldset'),legend=document.createElement('legend'),grid=document.createElement('div');fieldset.className='profile-group '+kind;legend.textContent=title;grid.className='profile-fields';grid.append(...items);fieldset.append(legend,grid);return fieldset}
   profileGrid.replaceChildren(profileGroup('Основные данные',profileLabels.slice(0,4),'profile-basics'),profileGroup('Настройки питания',profileLabels.slice(4),'profile-preferences'));
   for(const id of ['pa','ph'])document.getElementById(id).setAttribute('inputmode','numeric');document.getElementById('pw').setAttribute('inputmode','decimal');document.getElementById('weight').setAttribute('inputmode','decimal');
+  document.getElementById('freeSlot').setAttribute('aria-label','Выберите свободный приём пищи');
   const daySettings=document.querySelector('.day-settings');document.querySelector('[data-panel=home]').append(daySettings);
   // Search stays available; advanced filters show an active-count and one reset action.
   const filterRoot=document.querySelector('.library-filters'),filterLabels=[...filterRoot.querySelectorAll('label')],filterBox=document.createElement('details'),filterSummary=document.createElement('summary'),filterTitle=document.createElement('span'),filterGrid=document.createElement('div'),resetFilters=document.createElement('button');

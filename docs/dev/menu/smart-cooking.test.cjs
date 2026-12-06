@@ -447,3 +447,18 @@ test('household portions scale demand and use without multiplying pantry or purc
  assert.equal(SC.balance(state,0,days,groups)[1].used,900);
  assert.equal(SC.householdSize({}),1);
 });
+
+test('global restrictions migrate conservatively, persist explicit clears and protect new records',()=>{
+ const s=SC.normalizeState({plans:{0:{blocked:[1,2]},1:{blocked:[2,3]}}});
+ assert.deepEqual(s.restrictions,[1,2,3]);
+ assert.deepEqual(SC.normalizeState({...s,restrictions:[]}).restrictions,[]);
+ const m={recipe:{id:99,ingredients:[[2,100]]},scale:1};
+ const days=[[m]],g={start:0,end:0,slot:0,recipe:m.recipe,scale:1,count:1,totalScale:1};
+ assert.throws(()=>SC.setConsumed(s,0,0,0,m,true,[g],days),/исключённый/);
+ assert.throws(()=>SC.setPrepared(s,0,g,days,true),/исключённый/);
+ s.checks[SC.mealKey(0,0,0,m)]=true;
+ SC.setConsumed(s,0,0,0,m,false,[g],days);
+ assert.equal(s.checks[SC.mealKey(0,0,0,m)],undefined);
+ s.restrictions=[];SC.setConsumed(s,0,0,0,m,true,[g],days);
+ assert.equal(s.checks[SC.mealKey(0,0,0,m)],true);
+});

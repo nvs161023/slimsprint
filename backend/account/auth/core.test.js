@@ -77,3 +77,25 @@ test('stage diagnostics report only timer liveness without weakening authenticat
  assert.equal((await fixture(false).call('GET','/session',null,null,null,hdr)).data.scheduler,undefined);
  f.advance(16*60000);assert.equal((await f.call('GET','/session',null,null,null,hdr)).data.scheduler.active,false);
 });
+
+test('permanent restrictions preserve old meals, reject new incompatible meals and marks, survive older clients',async()=>{
+ const {validRestrictionTransition}=require('./core'),catalog=require('./catalog.json');
+ const id=catalog[1].ingredients[0],old=workspace();
+ old.diary.plans[0]={blocked:[],days:[[{id:1,scale:1}]]};
+ const next=structuredClone(old);next.diary.restrictions=[id];
+ assert.ok(validRestrictionTransition(old,next));
+ assert.equal(validRestrictionTransition(null,next),false);
+ next.diary.checks['0:0:0:1:1.00000']=true;assert.equal(validRestrictionTransition(old,next),false);
+ old.diary.checks['0:0:0:1:1.00000']=true;assert.ok(validRestrictionTransition(old,next));
+ next.diary.prepared['[0,0,0,0,1,1,1]']={at:'2026-12-01'};assert.equal(validRestrictionTransition(old,next),false);
+ const f=fixture(),login=await f.register('restriction@example.test'),account=login.data.account.id,c=login.cookie;
+ const w=workspace();w.diary.restrictions=[id];
+ assert.equal((await f.call('PUT','/workspace',{account,revision:0,workspace:w},c,account)).statusCode,200);
+ const legacy=workspace();
+ assert.equal((await f.call('PUT','/workspace',{account,revision:1,workspace:legacy},c,account)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,c,account)).data.workspace.diary.restrictions,[id]);
+ const cleared=workspace();cleared.diary.restrictions=[];
+ assert.equal((await f.call('PUT','/workspace',{account,revision:2,workspace:cleared},c,account)).statusCode,200);
+ assert.deepEqual((await f.call('GET','/workspace',null,c,account)).data.workspace.diary.restrictions,[]);
+ for(const restrictions of [[id,id],['bad'],[0],Array.from({length:251},(_,i)=>i+1)])assert.equal(validState({...diary(),restrictions}),false);
+});

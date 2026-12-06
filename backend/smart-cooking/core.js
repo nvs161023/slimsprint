@@ -28,10 +28,11 @@ function validMealSettings(plan){
   });
 }
 function validState(s){
-  if(!obj(s)||s.version!==2||Object.keys(s).some(k=>!['version','plans','checks','weights','ratings','favorites','prepared','pantry','purchased','purchases'].includes(k)))return false;
+  if(!obj(s)||s.version!==2||Object.keys(s).some(k=>!['version','plans','checks','weights','ratings','favorites','prepared','pantry','purchased','purchases','restrictions'].includes(k)))return false;
   if(!['plans','checks','ratings','prepared','pantry','purchases','purchased'].every(k=>obj(s[k]))||!Array.isArray(s.weights)||s.weights.length>366)return false;
   if(Object.keys(s.plans).length>5||!Object.entries(s.plans).every(([w,p])=>/^[0-4]$/.test(w)&&obj(p)&&bounded(p.k,1200,3500)&&Number.isInteger(p.m)&&bounded(p.m,3,6)&&Array.isArray(p.days)&&p.days.length===(w==='4'?2:7)&&p.days.every(row=>Array.isArray(row)&&row.length===p.m&&row.every(x=>obj(x)&&(x.free===true?bounded(x.k,1,3500):Number.isInteger(x.id)&&bounded(x.id,1,1000)&&bounded(x.scale,.4,2))))))return false;
   if(!Object.values(s.plans).every(validMealSettings))return false;
+  if(s.restrictions!==undefined&&(!Array.isArray(s.restrictions)||s.restrictions.length>250||new Set(s.restrictions).size!==s.restrictions.length||!s.restrictions.every(id=>Number.isSafeInteger(id)&&id>0&&id<=9999999)))return false;
   if(Object.keys(s.checks).length>1000||!Object.entries(s.checks).every(([k,v])=>/^[0-4]:[0-6]:[0-5]:(?:free|\d{1,4}):\d+(?:\.\d+)?$/.test(k)&&typeof v==='boolean'))return false;
   const foodKey=k=>{try{const a=JSON.parse(k);return Array.isArray(a)&&a.length===2&&Number.isInteger(a[0])&&bounded(a[0],0,4)&&/^\d{1,7}$/.test(a[1])}catch{return false}};
   if(Object.keys(s.pantry).length>250||!Object.entries(s.pantry).every(([k,v])=>foodKey(k)&&bounded(v,0,100000)))return false;

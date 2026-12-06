@@ -51,3 +51,11 @@ test('quick action HTTP requires explicit POST, correct origin, no session and c
  const r=await request('POST');assert.equal(r.statusCode,200);assert.equal(r.headers['Set-Cookie'],undefined);
  assert.equal(f.rows.get('workspace:'+id).version,2);assert.equal(f.rows.get('workspace:'+id).value.diary.checks['0:0:0:1:1.00000'],true);
 });
+
+test('new restrictions suppress meal notifications and invalidate previously issued meal links',async()=>{
+ const ingredient=require('./catalog.json')[1].ingredients[0],f=fixture(),key='workspace:'+id;
+ await f.run();const token=f.mail[0].actionToken;
+ f.rows.get(key).value.diary.restrictions=[ingredient];
+ assert.equal((await N.completeAction(f.repo,token,now,()=>true)).error,'invalid_link');
+ const g=fixture();g.rows.get(key).value.diary.restrictions=[ingredient];await g.run();assert.equal(g.mail.length,0);
+});

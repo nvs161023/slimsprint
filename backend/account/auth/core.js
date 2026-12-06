@@ -39,11 +39,29 @@ function validWorkspace(value,validDiary){
  if('reminders' in value&&!validReminders(value.reminders))return false;
  const floor=profileFloor(value.profile);if(floor===null)return false;
  return Object.entries(value.diary.plans).every(([week,p])=>{
-  if(p.k<floor||!Array.isArray(p.blocked)||p.blocked.length>200||!p.blocked.every(Number.isSafeInteger)||typeof p.pref!=='string'||p.pref.length>1500)return false;
+  if(p.k<floor||!Array.isArray(p.blocked)||p.blocked.length>250||!p.blocked.every(Number.isSafeInteger)||typeof p.pref!=='string'||p.pref.length>1500)return false;
   const freeDay=Number(p.freeDay),freeSlot=Number(p.freeSlot);if(!Number.isInteger(freeDay)||freeDay<0||freeDay>6||![0,1,2].includes(freeSlot))return false;
   return p.days.every((row,i)=>{let energy=0;for(let j=0;j<row.length;j++){const meal=row[j],free=week!=='4'&&i===freeDay&&j===freeSlot;if(free!==!!meal.free)return false;if(free){energy+=meal.k;continue;}const recipe=catalog[meal.id];if(!recipe||(recipe.type!==(j===0?'breakfast':j<=2?'main':'snack')&&!recipe.mealTypes?.includes(j===0?'breakfast':j<=2?'main':'snack'))||recipe.ingredients.some(id=>p.blocked.includes(id)))return false;energy+=recipe.kcal*meal.scale;}
    return energy>=floor-1e-6&&Math.abs(energy-p.k)<=1e-4;});
  });
+}
+// Restrictions may invalidate an existing meal without erasing history.
+ // Only unchanged restricted slots are retained; new plans, checks and batches must comply.
+function validRestrictionTransition(previous,next){
+ const d=next.diary,old=previous?.diary;
+ for(const [w,p] of Object.entries(d.plans))for(const [i,row] of p.days.entries())for(const [j,x] of row.entries()){
+  if(!notifications.restricted(d,x))continue;
+  const before=old?.plans?.[w]?.days?.[i]?.[j];
+  if(!before||before.id!==x.id||before.scale!==x.scale)return false;
+  const key=[w,i,j,x.id,x.scale.toFixed(5)].join(':');
+  if(d.checks[key]&&!old?.checks?.[key])return false;
+ }
+ for(const key of Object.keys(d.prepared)){
+  if(old?.prepared?.[key])continue;
+  const [,,,,id]=JSON.parse(key);
+  if(notifications.restricted(d,{id}))return false;
+ }
+ return true;
 }
 function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru'}){
  if(!repo||!mailer||!validDiary||typeof secret!=='string'||Buffer.byteLength(secret)<32)throw Error('Missing configuration');
@@ -112,13 +130,17 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
     if(method==='GET'){const row=await repo.get(key);return reply(200,{account:u.id,revision:row?.version||0,workspace:row?.value||null,...(notifyStage?{notifications:await notifications.read(repo,u.id,now())}:{})});}
     if(b.account!==u.id||!Number.isSafeInteger(b.revision)||b.revision<0||b.revision>=Number.MAX_SAFE_INTEGER||!validWorkspace(b.workspace,validDiary))return reply(400,{error:'schema'});
     let next=b.workspace;
-    // Older clients omit reminder preferences. Preserve them on a matching revision.
-    if(!('reminders' in next)&&b.revision>0){const previous=await repo.get(key);if(previous?.version!==b.revision)return reply(409,{error:'conflict'});if(previous.value.reminders)next={...next,reminders:previous.value.reminders};}
+    const previous=await repo.get(key);
+    if((previous?.version||0)!==b.revision)return reply(409,{error:'conflict'});
+    // Older clients must not erase saved restrictions or reminder preferences.
+    if(!('reminders' in next)&&previous?.value.reminders)next={...next,reminders:previous.value.reminders};
+    if(!('restrictions' in next.diary))next={...next,diary:{...next.diary,restrictions:[...new Set([...notifications.restrictionsOf(previous?.value.diary),...notifications.restrictionsOf(next.diary)])].sort((a,b)=>a-b)}};
+    if(!validWorkspace(next,validDiary)||!validRestrictionTransition(previous?.value,next))return reply(400,{error:'schema'});
     if(!await repo.cas(key,b.revision,next,null))return reply(409,{error:'conflict'});return reply(200,{account:u.id,revision:b.revision+1});
    }
    return reply(404,{error:'route'});
   }catch{return reply(503,{error:'unavailable'});}
  };
 }
-module.exports={createHandler,hashPassword,verifyPassword,profileFloor,validWorkspace,emailOf};
+module.exports={validRestrictionTransition,createHandler,hashPassword,verifyPassword,profileFloor,validWorkspace,emailOf};
 

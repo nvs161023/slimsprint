@@ -1,5 +1,8 @@
 'use strict';
 const crypto=require('node:crypto');
+const catalog=require('./catalog.json');
+const restrictionsOf=d=>new Set(Array.isArray(d?.restrictions)?d.restrictions:Object.values(d?.plans||{}).flatMap(p=>p.blocked||[]));
+const restricted=(d,x)=>!x.free&&!!catalog[x.id]?.ingredients.some(id=>restrictionsOf(d).has(id));
 const REG='notifications:subscriptions:v1', HEART='notifications:heartbeat:v1', OBS='notifications:timer-observation:v1', DAY=86400000;
 const TRIGGER_ID='a1smq5stf5472u0fntr5';
 const idOk=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
@@ -20,14 +23,14 @@ async function save(repo,id,userKey,p,now){if(!idOk(id)||!/^user:[0-9a-f]{64}$/.
 function local(ms,zone){const a=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return {date:a.year+'-'+a.month+'-'+a.day,minute:Number(a.hour)*60+Number(a.minute)}}
 function dateDay(start,date){return Math.floor((Date.parse(date+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/DAY)+1}
 function within(t,minute){const [h,m]=t.split(':').map(Number),delta=minute-h*60-m;return delta>=0&&delta<10}
-function due(p,workspace,date,minute){const n=dateDay(workspace.startDate,date),d=workspace.diary,slots=[];if(p.meal&&n>=1&&n<=30){const w=Math.floor((n-1)/7),day=(n-1)%7,row=d.plans?.[w]?.days?.[day]||[];row.slice(0,6).forEach((x,i)=>{const key=[w,day,i,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');if(!d.checks?.[key]&&within(p.times[i],minute))slots.push('meal'+i)})}const w=[8,15,22,29,31].indexOf(n);if(p.weekly&&w>=0&&d.plans?.[w]&&within(p.weeklyTime,minute))slots.push('weekly'+w);return slots}
+function due(p,workspace,date,minute){const n=dateDay(workspace.startDate,date),d=workspace.diary,slots=[];if(p.meal&&n>=1&&n<=30){const w=Math.floor((n-1)/7),day=(n-1)%7,row=d.plans?.[w]?.days?.[day]||[];row.slice(0,6).forEach((x,i)=>{const key=[w,day,i,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');if(!restricted(d,x)&&!d.checks?.[key]&&within(p.times[i],minute))slots.push('meal'+i)})}const w=[8,15,22,29,31].indexOf(n);if(p.weekly&&w>=0&&d.plans?.[w]&&within(p.weeklyTime,minute))slots.push('weekly'+w);return slots}
 async function claim(repo,id,date,slots,now){const key='notifications:claim:'+id+':'+date;for(let i=0;i<6;i++){const row=await repo.get(key),old=row?.value?.slots||[],fresh=slots.filter(s=>!old.includes(s));if(!fresh.length)return [];if(await repo.cas(key,row?.version||0,{slots:[...old,...fresh]},now+3*DAY))return fresh}return []}
 const actionKey=t=>'notifications:action:'+crypto.createHash('sha256').update(t).digest('hex');
 const mealKey=(w,d,i,x)=>[w,d,i,x.free?'free':x.id,x.free?x.k:x.scale.toFixed(5)].join(':');
 async function issueAction(repo,id,p,user,workspace,date,fresh,now){
  if(fresh.length!==1||!/^meal[0-5]$/.test(fresh[0]))return null;
  const n=dateDay(workspace.startDate,date),w=Math.floor((n-1)/7),d=(n-1)%7,i=Number(fresh[0].slice(4)),x=workspace.diary.plans?.[w]?.days?.[d]?.[i];
- if(!x||workspace.diary.checks?.[mealKey(w,d,i,x)])return null;
+ if(!x||restricted(workspace.diary,x)||workspace.diary.checks?.[mealKey(w,d,i,x)])return null;
  const token=crypto.randomBytes(32).toString('base64url'),expiresAt=now+DAY;
  const value={id,userKey:p.userKey,generation:user.generation||null,startDate:workspace.startDate,w,d,i,meal:mealKey(w,d,i,x),expiresAt,state:'ready'};
  return await repo.cas(actionKey(token),0,value,expiresAt)?token:null;
@@ -45,7 +48,7 @@ async function completeAction(repo,token,now,validate){
  if(!await repo.cas(key,action.version,{...a,state:'pending'},a.expiresAt))return {error:'conflict'};
  for(let attempt=0;attempt<6;attempt++){
   const row=await repo.get(workspaceKey),v=row?.value,diary=v?.diary,days=diary?.plans?.[a.w]?.days,x=days?.[a.d]?.[a.i];
-  if(!v||v.startDate!==a.startDate||!x||mealKey(a.w,a.d,a.i,x)!==a.meal||!validate(v))return {error:'invalid_link'};
+  if(!v||v.startDate!==a.startDate||!x||mealKey(a.w,a.d,a.i,x)!==a.meal||restricted(diary,x)||!validate(v))return {error:'invalid_link'};
   const already=!!diary.checks[a.meal];
   if(!already){
    // Match the same prepared batch in the diary and preserve discarded portions.
@@ -101,5 +104,5 @@ async function runTimer({repo,event,tick}){
  try{const result=await tick();await observe(repo,summary,'completed');return result}
  catch(error){await observe(repo,summary,'failed');console.error('Stage reminder scheduler failed');throw error}
 }
-module.exports={completeAction,REG,HEART,OBS,TRIGGER_ID,health,empty,validPrefs,read,save,local,due,tick,isTimer,isHttp,inspectTimer,runTimer};
+module.exports={restrictionsOf,restricted,completeAction,REG,HEART,OBS,TRIGGER_ID,health,empty,validPrefs,read,save,local,due,tick,isTimer,isHttp,inspectTimer,runTimer};
 

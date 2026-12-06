@@ -25,20 +25,25 @@
   if(initial.workspace){memory.set(keys.diary,JSON.stringify(initial.workspace.diary));if(initial.workspace.profile)memory.set(keys.profile,JSON.stringify(initial.workspace.profile));memory.set(keys.startDate,initial.workspace.startDate);if(initial.workspace.reminders)memory.set(keys.reminders,JSON.stringify(initial.workspace.reminders));}
   let revision=initial.revision,mutations=0,savedMutations=0,started=false,timer=null,inFlight=null,pulling=false,blockedError=null,retries=0;
   const syncStatus=document.getElementById('syncStatus'),dirty=()=>mutations!==savedMutations;
+  syncStatus.setAttribute('role','status');syncStatus.setAttribute('aria-live','polite');
   const note=text=>{syncStatus.textContent=text;sync.classList.toggle('sync-warning',/Не удалось|не сохранены|другом устройстве/.test(text));sync.classList.toggle('sync-pending',/ожидают|Сохраняем|сохраняем|Повторяем/.test(text));if(sync.classList.contains('sync-warning'))sync.open=true;};
   const clearTimer=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
   const retryable=e=>!e.code||e.code==='unavailable'||e.code==='rate';
   function schedule(delay=1000){clearTimer();if(!started||!dirty()||pulling||inFlight||blockedError)return;timer=setTimeout(()=>{timer=null;void saveOnce().catch(()=>{});},delay);}
   const storage=Object.freeze({getItem:key=>memory.get(key)??null,setItem(key,value){const next=String(value);if(memory.get(key)===next)return;memory.set(key,next);if(started&&Object.values(keys).includes(key)){mutations++;if(blockedError?.code==='schema'){blockedError=null;retries=0;}if(!blockedError){note('Изменения ожидают сохранения…');schedule();}}}});
   function snapshot(){return {diary:JSON.parse(storage.getItem(keys.diary)),profile:JSON.parse(storage.getItem(keys.profile)||'null'),startDate:storage.getItem(keys.startDate),...(storage.getItem(keys.reminders)?{reminders:JSON.parse(storage.getItem(keys.reminders))}:{})};}
+  const recoveryButton=document.createElement('button');
+  recoveryButton.type='button';recoveryButton.textContent='Скачать текущие данные (резервная копия)';
+  recoveryButton.onclick=()=>downloadSnapshot();
+  actions.append(recoveryButton);
+  function downloadSnapshot(){
+    if(!started)return;
+    bridge.downloadWorkspace({version:1,exportedAt:new Date().toISOString(),workspace:snapshot()});
+  }
   const exportButton=document.createElement('button');
   exportButton.type='button';
   exportButton.textContent='Скачать профиль, меню и дневник';
-  exportButton.onclick=()=>{
-    if(!started)return;
-    const exportedAt=new Date().toISOString();
-    bridge.downloadWorkspace({version:1,exportedAt,workspace:snapshot()});
-  };
+  exportButton.onclick=downloadSnapshot;
   document.querySelector('[data-panel=profile]').append(exportButton);
   function saveOnce(){
     if(inFlight)return inFlight;

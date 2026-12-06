@@ -11,10 +11,21 @@
   const mealKey = (week,i,j,m) => [week,i,j,m.free?'free':m.recipe.id,m.free?m.k:m.scale.toFixed(5)].join(':');
   const groupKey = (week,g) => JSON.stringify([week,g.start,g.end,g.slot,g.recipe.id,g.scale,g.count]);
   function readKey(k) { try { const a=JSON.parse(k); return Array.isArray(a)?a:[]; } catch { return []; } }
+  // Missing restrictions means a legacy diary: preserve the union of saved exclusions.
+  // An explicit empty list means the user intentionally cleared their restrictions.
+  function restrictionsOf(state) {
+    const ids=Array.isArray(state?.restrictions)?state.restrictions:Object.values(state?.plans||{}).flatMap(p=>Array.isArray(p?.blocked)?p.blocked:[]);
+    return [...new Set(ids.filter(id=>Number.isSafeInteger(id)&&id>0))].sort((a,b)=>a-b);
+  }
+  function isRestricted(state,recipe) {
+    const blocked=new Set(restrictionsOf(state));
+    return !!recipe?.ingredients?.some(([id])=>blocked.has(id));
+  }
   function normalizeState(x) {
     if (!x || typeof x !== 'object') x={};
     const map=k=>x[k] && typeof x[k]==='object' && !Array.isArray(x[k]) ? x[k] : {};
     const state={checks:map('checks'),weights:Array.isArray(x.weights)?x.weights:[],plans:map('plans'),ratings:map('ratings'),prepared:map('prepared'),pantry:map('pantry'),purchased:map('purchased'),purchases:map('purchases'),version:2};
+    state.restrictions=restrictionsOf(x);
     if(Array.isArray(x.favorites))state.favorites=[...new Set(x.favorites.filter(id=>Number.isInteger(id)&&id>=1&&id<=1000))];
     // Legacy checkbox quantities are not an event log: retain only the largest marked quantity per week/product.
     if (x.version!==2) {
@@ -39,12 +50,14 @@
     const key=groupKey(week,g), p=portionState(state,week,g,days);
     if (!!p.record===value) return;
     if (!value && (p.consumed||p.discarded)) throw Error('Сначала отмените отметки о съеденных и списанных порциях.');
+    if (value&&isRestricted(state,g.recipe)) throw Error('Блюдо содержит исключённый продукт. Сначала замените его.');
     if (value) state.prepared[key]={at,discarded:0}; else delete state.prepared[key];
   }
   function setConsumed(state,week,i,j,m,value,groups,days) {
     const key=mealKey(week,i,j,m);
     if (!!state.checks[key]===value) return;
     if (value&&!m.free) {
+      if(isRestricted(state,m.recipe))throw Error('Блюдо содержит исключённый продукт. Сначала замените его.');
       const g=groups.find(g=>g.slot===j&&g.start<=i&&i<=g.end);
       if (g) {const p=portionState(state,week,g,days);if(p.record&&p.remaining===0)throw Error('Все приготовленные порции уже отмечены или списаны. Отмените неверную отметку.');}
     }
@@ -117,5 +130,5 @@
     const label=String(id)==='171287'?'≈ '+Math.ceil(grams/50)+' шт.':grams>=1000?(grams/1000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' кг':grams+' г';
     return {grams,label};
   }
-  return {householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
+  return {restrictionsOf,isRestricted,householdSize,shoppingInfo,purchaseSuggestion,foodKey,mealKey,groupKey,normalizeState,portionState,setPrepared,setConsumed,discard,registerPurchase,undoPurchase,balance,weekHasActivity,transact};
 });

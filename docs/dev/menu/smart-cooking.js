@@ -80,11 +80,16 @@
   function balance(state,week,days,groups) {
     const people=householdSize(state.plans?.[week]);
     const rows={}; const get=id=>rows[id]??={planned:0,used:0,opening:0,purchased:0,remaining:0,shortage:0,toBuy:0};
-    for (const row of days) for (const m of row) if(!m.free) for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale*people;
+    for (const row of days) for (const m of row) if(!m.free&&!isRestricted(state,m.recipe)) for(const [id,g] of m.recipe.ingredients)get(id).planned+=g*m.scale*people;
     for (const g of groups) {
       const p=portionState(state,week,g,days);
       const used=p.record?g.count:p.consumed;
-      for (const [id,grams] of g.recipe.ingredients) get(id).used+=grams*g.scale*used*people;
+      for (const [id,grams] of g.recipe.ingredients) {
+        const row=get(id),actual=grams*g.scale*used*people;
+        row.used+=actual;
+        // An excluded meal has no remaining demand; preserve its actual historical usage.
+        if(isRestricted(state,g.recipe))row.planned+=actual;
+      }
     }
     for (const k of [...Object.keys(state.pantry),...Object.keys(state.purchases)]) {
       const [w,id]=readKey(k); if(w===week&&/^\d+$/.test(id))get(id);

@@ -279,7 +279,7 @@ function renderCookingPlan(){
 function setShoppingExport(rows) {
  const entries=rows.filter(([,row])=>row.toBuy>0).map(([id,row])=>
   SC.shoppingInfo(id,DATA.foods[id].n).name+' — '+SC.purchaseSuggestion(id,row.toBuy).label);
- const title='Список покупок · неделя '+(activeWeek+1);
+ const title='Список покупок · неделя '+(activeWeek+1)+(hasRestrictedMeals()?' · без исключённых блюд (неполный список)':'');
  const download=$('shoppingDownload'),print=$('shoppingPrint');
  download.disabled=print.disabled=!entries.length;
  download.onclick=()=>{
@@ -321,7 +321,7 @@ function updateHouseholdControl(){
 function renderShopping(){
  updateHouseholdControl();
  const root=$('shopping'),open=new Set([...root.querySelectorAll('details.stock-product[open]')].map(d=>d.dataset.foodDetails)),openCategories=new Set([...root.querySelectorAll('details[data-stock-heading]')].filter(d=>d.dataset.beforeSearch===undefined?d.open:d.dataset.beforeSearch==='true').map(d=>d.dataset.stockHeading));root.replaceChildren();$('shoppingSummary').replaceChildren();$('stockWeek').value=activeWeek;
- if(hasRestrictedMeals()){setShoppingExport([]);stockEmpty(root,'В меню есть исключённые продукты. Сначала замените эти блюда в меню, затем откройте список покупок.');return}
+ if(hasRestrictedMeals())$('shoppingSummary').append(stockEl('p','agenda-note','Список неполный: исключённые блюда не учитываются в будущих покупках. После замены список обновится.'));
  if(!days.length){setShoppingExport([]);stockEmpty(root,'Составьте меню для этой недели, чтобы получить список покупок.');return}
  const week=activeWeek,rows=Object.entries(SC.balance(state,week,days,cookingGroups(days,groupingMode(week)))).filter(([id])=>DATA.foods[id]).sort((a,b)=>DATA.foods[a[0]].n.localeCompare(DATA.foods[b[0]].n,'ru'));
  setShoppingExport(rows);
@@ -429,9 +429,9 @@ function libraryRecipeTools(recipe,content){
 }
 function renderLibrary(){
  const q=$('librarySearch').value.trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),kind=$('libraryCategory').value,max=+$('libraryTime').value,pageSize=18;
- const normal=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е'),matches=DATA.recipes.filter(r=>(!$('libraryFavorites').checked||state.favorites?.includes(r.id))&&(!kind||supportsMeal(r,kind)||r.course===kind||(kind==="offal"&&r.category==="Субпродукты")||kind==="category:"+r.category)&&r.min<=max&&q.split(/\s+/).every(word=>normal(r.n+' '+r.ingredients.map(([id])=>DATA.foods[id].n).join(' ')).includes(word))).sort((a,b)=>b.id-a.id);
+ const normal=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е'),matches=DATA.recipes.filter(r=>!SC.isRestricted(state,r)&&(!$('libraryFavorites').checked||state.favorites?.includes(r.id))&&(!kind||supportsMeal(r,kind)||r.course===kind||(kind==="offal"&&r.category==="Субпродукты")||kind==="category:"+r.category)&&r.min<=max&&q.split(/\s+/).every(word=>normal(r.n+' '+r.ingredients.map(([id])=>DATA.foods[id].n).join(' ')).includes(word))).sort((a,b)=>b.id-a.id);
  const pages=Math.max(1,Math.ceil(matches.length/pageSize));libraryPage=Math.min(libraryPage,pages-1);
- $('libraryTotal').textContent=DATA.recipes.length;$('recipeCatalogSize').textContent=DATA.recipes.length;$('libraryResults').textContent='Найдено: '+matches.length;
+ $('libraryTotal').textContent=DATA.recipes.length;$('recipeCatalogSize').textContent=DATA.recipes.length;$('libraryResults').textContent='Найдено: '+matches.length+(state.restrictions.length?' · рецепты с исключёнными продуктами скрыты':'');
  $('libraryPage').textContent=(libraryPage+1)+' / '+pages;$('libraryPrev').disabled=libraryPage===0;$('libraryNext').disabled=libraryPage>=pages-1;
  const root=$('libraryList');root.replaceChildren();
  if(!matches.length){root.append(stockEl('p','stock-empty','По выбранным условиям ничего не найдено. Попробуйте изменить поиск или фильтры.'));return}

@@ -462,3 +462,18 @@ test('global restrictions migrate conservatively, persist explicit clears and pr
  s.restrictions=[];SC.setConsumed(s,0,0,0,m,true,[g],days);
  assert.equal(s.checks[SC.mealKey(0,0,0,m)],true);
 });
+
+test('shopping preserves historical use while excluding future demand for restricted meals',()=>{
+ const s=SC.normalizeState({restrictions:[1]});
+ const a={recipe:{id:99,ingredients:[[1,50],[2,100]]},scale:1};
+ const b={recipe:{id:100,ingredients:[[2,50],[3,80]]},scale:1};
+ const days=[[a,b],[a,b]];
+ const gs=[{start:0,end:1,slot:0,recipe:a.recipe,scale:1,count:2,totalScale:2},{start:0,end:1,slot:1,recipe:b.recipe,scale:1,count:2,totalScale:2}];
+ s.checks[SC.mealKey(0,0,0,a)]=true;
+ let rows=SC.balance(s,0,days,gs);
+ assert.equal(rows[1].planned,50);assert.equal(rows[1].used,50);assert.equal(rows[1].toBuy,0);
+ assert.equal(rows[2].planned,200);assert.equal(rows[2].used,100);assert.equal(rows[2].toBuy,100);
+ assert.equal(rows[3].toBuy,160);
+ s.prepared[SC.groupKey(0,gs[0])]={at:'2026-12-01',discarded:0};
+ rows=SC.balance(s,0,days,gs);assert.equal(rows[1].used,100);assert.equal(rows[1].planned,100);assert.equal(rows[1].toBuy,0);assert.equal(rows[2].toBuy,100);
+});

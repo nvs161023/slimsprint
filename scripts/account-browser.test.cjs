@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  const rows=new Map(),mail=[],cacheRequests=new Map();const repo={async get(k){return structuredClone(rows.get(k)||null)},async cas(k,v,value){if((rows.get(k)?.version||0)!==v)return false;rows.set(k,{version:v+1,value:structuredClone(value)});return true;}};let handler,origin,browser;
  const server=http.createServer(async(req,res)=>{const u=new URL(req.url,origin),p=u.pathname;if(p.startsWith('/api/')){let body='';for await(const chunk of req)body+=chunk;const result=await handler({httpMethod:req.method,path:p.slice(4),headers:req.headers,body,requestContext:{identity:{sourceIp:'127.0.0.1'}}});res.writeHead(result.statusCode,result.headers);res.end(result.body);return;}
   if(p==='/account/config.js'){res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});res.end("window.SLIMSPRINT_ACCOUNT_API='/api';");return;}
-  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);res.writeHead(200,{'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
+  const root=path.resolve(__dirname,'../docs'),file=path.join(root,p.endsWith('/')?p+'index.html':p);if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(file),type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream';const versioned=/^\/account\/account\.[a-f0-9]{16}\.(?:css|js)$/.test(p)||/^\/dev\/menu\/(?:account-workspace|smart-cooking|recipe-instructions|smart-cooking-sync|reminders-core|workspace-bundle)\.[a-f0-9]{16}\.(?:css|js)$/.test(p);if(versioned)cacheRequests.set(p,(cacheRequests.get(p)||0)+1);res.writeHead(200,{'Content-Type':type,'Cache-Control':versioned?'public, max-age=31536000, immutable':'no-store'});res.end(data);}catch{res.writeHead(404);res.end();}});
  try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://localhost:${server.address().port}`;handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:'browser-only-test-key-not-deployed-123',origin,demo:true,notificationsEnabled:true});await repo.cas('notifications:heartbeat:v1',0,{at:Date.now()},null);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();const errors=[];const watch=p=>{p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());};watch(page);
@@ -14,6 +14,24 @@ const assert=require('node:assert/strict');const http=require('node:http');const
   const versioned=[...cacheRequests.keys()];assert.equal(versioned.length,2,'Run build-account-static.cjs before the browser regression');
   assert.ok(versioned.every(p=>cacheRequests.get(p)===1));await cachePage.goto('about:blank');await cachePage.goto(origin+'/account/');await cachePage.locator('#status').filter({hasText:'Войдите или создайте аккаунт.'}).waitFor();
   assert.ok(versioned.every(p=>cacheRequests.get(p)===1),'Repeated navigation must reuse both immutable static resources');console.log('Account immutable cache regression passed.');
+  // The trace is an intentionally synthetic interaction measurement, not field INP.
+  const cdp=await cacheContext.newCDPSession(cachePage),samples=[];
+  try{
+   await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+   for(let i=0;i<3;i++){const start=performance.now();await cachePage.locator('#openHelp').click();await cachePage.locator('#helpDialog').waitFor();samples.push(Math.round(performance.now()-start));await cachePage.locator('#closeHelp').click();await cachePage.locator('#helpDialog').waitFor({state:'hidden'});}
+  }finally{await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await cdp.detach();}
+  console.log('Account help interaction synthetic 4x CPU ms:',JSON.stringify(samples.sort((a,b)=>a-b)));
+  // A protected direct URL renders no account data, yet exercises actual built asset caching.
+  await cachePage.goto(origin+'/dev/menu/?account=1');await cachePage.getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
+  const workspaceAssets=[...cacheRequests.keys()].filter(p=>p.startsWith('/dev/menu/'));
+  assert.equal(workspaceAssets.length,7,'Run build-workspace-static.cjs before the browser regression');
+  assert.ok(workspaceAssets.every(p=>cacheRequests.get(p)===1));
+  assert.equal(await cachePage.locator('#profileForm').count(),0);
+  await cachePage.goto('about:blank');await cachePage.goto(origin+'/dev/menu/?account=1');await cachePage.getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
+  assert.ok(workspaceAssets.every(p=>cacheRequests.get(p)===1),'Repeated workspace navigation must reuse all seven immutable public assets');
+  assert.equal(await cachePage.locator('#profileForm').count(),0);
+  console.log('Workspace immutable cache regression passed: 7 first-visit asset requests, 0 repeat requests.');
+
  }finally{await cacheContext.close();}
  // A slow session lookup must not block form interaction or reset a selected form.
  const slowContext=await browser.newContext();try{
@@ -108,10 +126,15 @@ const assert=require('node:assert/strict');const http=require('node:http');const
  await page.locator('#closeWorkspace').click();await page.locator('iframe').waitFor({state:'detached'});releaseFrame();await page.unroute(frameRoute,delayedFrame);
  assert.ok(await page.locator('#signed').isVisible());assert.equal(await page.locator('#status').textContent(),'Кабинет закрыт.');assert.equal(await page.locator('#frameHost').getAttribute('aria-busy'),'false');await page.waitForFunction(()=>document.activeElement?.id==='openWorkspace');
  // If the account bridge script is blocked, the protected URL must not fall back to anonymous storage.
- const bridgeRoute='**/dev/menu/account-workspace.js',blockBridge=route=>route.abort('failed');
+ const bridgeRoute=/\/dev\/menu\/account-workspace(?:\.[a-f0-9]{16})?\.js(?:\?.*)?$/,blockBridge=route=>route.abort('failed');
  const direct=await context.newPage();await direct.route(bridgeRoute,blockBridge);await direct.goto(origin+'/dev/menu/?account=1');await direct.getByText('Войдите в личный кабинет, чтобы открыть персональное меню.').waitFor();
  assert.equal(await direct.locator('#profileForm').count(),0);assert.equal(await direct.evaluate(()=>localStorage.getItem('slimsprint-dev-diary-v1')),'ANONYMOUS-DIARY');await direct.close();
  await page.route(bridgeRoute,blockBridge);await page.locator('#openWorkspace').click();await launchNote.filter({hasText:'Не удалось загрузить интерфейс кабинета'}).waitFor();assert.equal(await page.locator('iframe').count(),0);await page.unroute(bridgeRoute,blockBridge);
+ // A missing large external bundle must fail closed; the parent remains usable.
+ const bundleRoute=/\/dev\/menu\/workspace-bundle\.[a-f0-9]{16}\.js(?:\?.*)?$/,blockBundle=route=>route.abort('failed');
+ await page.route(bundleRoute,blockBundle);await page.locator('#openWorkspace').click();
+ await launchNote.filter({hasText:'Не удалось загрузить интерфейс кабинета'}).waitFor();assert.equal(await page.locator('iframe').count(),0);assert.ok(await page.locator('#signed').isVisible());assert.ok(await page.locator('#openWorkspace').isEnabled());await page.unroute(bundleRoute,blockBundle);
+
  const f=await open(page);await page.locator('#workspaceHelp').click();await help.waitFor();assert.equal(await page.locator('iframe').count(),1);await page.locator('#closeHelp').click();await help.waitFor({state:'hidden'});assert.ok(await page.locator('#workspaceHelp').evaluate(el=>el===document.activeElement));const setStart=async date=>{if(!await f.locator('.day-settings').evaluate(x=>x.open))await f.locator('.day-settings > summary').click();await f.locator('#startDate').fill(date)};
  // The compact bar keeps only four destinations and More; desktop exposes every destination.
  for(const [width,height] of [[320,480],[320,844],[390,844],[430,932],[768,844],[844,390],[1280,844]]){await page.setViewportSize({width,height});const compact=width<=760||height<=520&&width<=1024;assert.ok(await page.evaluate(()=>{const frame=document.querySelector('iframe'),d=frame.contentDocument,w=frame.contentWindow;const nav=d.querySelector('.ss-nav');return document.body.classList.contains('workspace-open')&&frame.getBoundingClientRect().bottom<=innerHeight+1&&d.documentElement.scrollWidth<=w.innerWidth+1&&nav.scrollWidth<=nav.clientWidth+1&&[...nav.querySelectorAll('button')].filter(b=>b.getClientRects().length).every(b=>{const r=b.getBoundingClientRect();return r.width>=40&&r.height>=44&&r.left>=0&&r.right<=w.innerWidth+1&&r.top>=0&&r.bottom<=w.innerHeight+1;});}),'Workspace responsive navigation failed at '+width+'x'+height);assert.equal(await f.locator('.ss-nav button:visible').count(),compact?5:9);assert.ok(await f.locator('#syncStatus').isVisible());assert.equal(await f.locator('#syncPush').isVisible(),false);assert.equal(await f.locator('#homeLinks').count(),0);}

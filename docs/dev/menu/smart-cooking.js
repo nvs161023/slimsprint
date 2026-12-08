@@ -5,6 +5,9 @@
   else root.SmartCooking = api;
 })(typeof globalThis === 'object' ? globalThis : this, function() {
   'use strict';
+  // Synchronized from the active catalog by scripts/build-account-catalog.cjs.
+  const RECIPE_RANGES=[[1,1001],[1008,1008],[1010,1010],[1014,1018]];
+  const recipeId=id=>Number.isSafeInteger(id)&&RECIPE_RANGES.some(([a,b])=>id>=a&&id<=b);
   const num = n => Number.isFinite(Number(n)) && Number(n) > 0 ? Number(n) : 0;
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const foodKey = (week,id) => JSON.stringify([week,String(id)]);
@@ -26,7 +29,7 @@
     const map=k=>x[k] && typeof x[k]==='object' && !Array.isArray(x[k]) ? x[k] : {};
     const state={checks:map('checks'),weights:Array.isArray(x.weights)?x.weights:[],plans:map('plans'),ratings:map('ratings'),prepared:map('prepared'),pantry:map('pantry'),purchased:map('purchased'),purchases:map('purchases'),version:2};
     state.restrictions=restrictionsOf(x);
-    if(Array.isArray(x.favorites))state.favorites=[...new Set(x.favorites.filter(id=>Number.isInteger(id)&&id>=1&&id<=1000))];
+    if(Array.isArray(x.favorites))state.favorites=[...new Set(x.favorites.filter(recipeId))];
     // Legacy checkbox quantities are not an event log: retain only the largest marked quantity per week/product.
     if (x.version!==2) {
       for (const [k,v] of Object.entries(state.purchased)) {

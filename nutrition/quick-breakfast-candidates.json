@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "status": "integrated-pending-ci",
+  "audit": {
+    "eligibleBreakfasts": 235,
+    "fastEggFree": 169,
+    "porridgeForms": 71,
+    "toastForms": 24
+  },
+  "notes": [
+    "These are multi-serving household culinary drafts, not an individualized menu. All ingredient IDs refer to the current source-linked food catalog.",
+    "Before activation, test actual preparation, validate scalable water and serving instructions, generate and review individual images, and synchronize server catalog.",
+    "Original draft ingredient weights are for two portions. Active catalog stores one portion; timing is an estimate, not kitchen-tested. Individual generated illustrations were visually reviewed."
+  ],
+  "recipes": [
+    {
+      "id": 1015,
+      "type": "breakfast",
+      "n": "Скрэмбл из тофу со шпинатом и томатами",
+      "culinaryForm": "tofu-scramble",
+      "servings": 2,
+      "min": 20,
+      "ingredients": [
+        [
+          172475,
+          320
+        ],
+        [
+          168462,
+          90
+        ],
+        [
+          170457,
+          240
+        ],
+        [
+          171329,
+          2
+        ],
+        [
+          171413,
+          20
+        ],
+        [
+          172688,
+          100
+        ]
+      ],
+      "steps": [
+        "Обсушите плотный тофу и раскрошите руками на небольшие кусочки. Томаты нарежьте кубиками, шпинат промойте.",
+        "Разогрейте масло на среднем огне. Обжарьте томаты 3–4 минуты, добавьте паприку и тофу; перемешивайте 5–7 минут до прогрева и лёгкого подрумянивания.",
+        "Вмешайте шпинат, готовьте 1–2 минуты до мягкости листьев. Подайте с поджаренным на сухой сковороде цельнозерновым хлебом."
+      ],
+      "distinctive": "Рассыпчатый горячий скрэмбл из соевого творога, а не яичница или гарнир с тофу.",
+      "status": "integrated",
+      "photoStatus": "generated-reviewed",
+      "timingStatus": "estimated-not-kitchen-tested",
+      "image": "docs/dev/menu/images/recipe-1015.webp"
+    },
+    {
+      "id": 1016,
+      "type": "breakfast",
+      "n": "Кесадилья с белой фасолью, гаудой и сладким перцем",
+      "culinaryForm": "griddled-quesadilla",
+      "servings": 2,
+      "min": 20,
+      "ingredients": [
+        [
+          174081,
+          130
+        ],
+        [
+          175204,
+          240
+        ],
+        [
+          171241,
+          100
+        ],
+        [
+          170108,
+          180
+        ],
+        [
+          171413,
+          10
+        ]
+      ],
+      "steps": [
+        "Слейте жидкость из банки с фасолью, дайте стечь воде после промывания и слегка разомните фасоль вилкой. Перец мелко нарежьте, сыр натрите.",
+        "На половине каждой тортильи распределите фасоль, перец и сыр; накройте второй половиной. Прижмите края, начинка не должна высыпаться.",
+        "Смажьте сковороду маслом, обжарьте каждую сложенную кесадилью 3–4 минуты с каждой стороны на среднем огне, пока корочка не станет румяной, а сыр полностью не расплавится. Разрежьте на треугольники."
+      ],
+      "distinctive": "Закрытая поджаренная лепёшка с расплавленной начинкой, не холодный ролл.",
+      "status": "integrated",
+      "photoStatus": "generated-reviewed",
+      "timingStatus": "estimated-not-kitchen-tested",
+      "image": "docs/dev/menu/images/recipe-1016.webp"
+    },
+    {
+      "id": 1017,
+      "type": "breakfast",
+      "n": "Тонкие блинчики без яиц с клубникой и йогуртом",
+      "culinaryForm": "egg-free-crepes",
+      "servings": 2,
+      "min": 30,
+      "ingredients": [
+        [
+          789890,
+          120
+        ],
+        [
+          172217,
+          300
+        ],
+        [
+          171413,
+          15
+        ],
+        [
+          171284,
+          160
+        ],
+        [
+          167762,
+          180
+        ]
+      ],
+      "steps": [
+        "Просейте муку. Постепенно влейте молоко, постоянно размешивая венчиком. Добавьте часть масла и 40 мл воды на две порции, перемешайте до однородности и оставьте на 8–10 минут.",
+        "Разогрейте антипригарную сковороду диаметром 20–22 см. Слегка смажьте оставшимся маслом. Влейте тонкий слой теста; готовьте 1–2 минуты до сухих краёв, осторожно переверните и жарьте ещё 30–60 секунд. Не пробуйте сырое тесто.",
+        "Повторите с остальным тестом. Промытую клубнику разрежьте, подайте готовые блинчики сложенными треугольниками с йогуртом и ягодами."
+      ],
+      "distinctive": "Тонкие эластичные блины из жидкого теста без яиц, не толстые овсяные оладьи.",
+      "status": "integrated",
+      "photoStatus": "generated-reviewed",
+      "timingStatus": "estimated-not-kitchen-tested",
+      "image": "docs/dev/menu/images/recipe-1017.webp"
+    },
+    {
+      "id": 1018,
+      "type": "breakfast",
+      "n": "Хрустящая домашняя гранола на сковороде с голубикой",
+      "culinaryForm": "skillet-granola",
+      "servings": 2,
+      "min": 20,
+      "ingredients": [
+        [
+          173904,
+          120
+        ],
+        [
+          170187,
+          40
+        ],
+        [
+          169640,
+          25
+        ],
+        [
+          173430,
+          12
+        ],
+        [
+          171284,
+          300
+        ],
+        [
+          171711,
+          180
+        ]
+      ],
+      "steps": [
+        "Крупно порубите грецкие орехи. Растопите сливочное масло на сковороде на слабом огне, всыпьте овсяные хлопья и орехи.",
+        "Поджаривайте 7–9 минут на слабом или среднем огне, постоянно помешивая до золотистого цвета и орехового аромата; не допускайте подгорания. Снимите с огня, вмешайте мёд.",
+        "Распределите смесь на тарелке и дайте остыть 4–5 минут, чтобы стала хрустящей. Вымойте голубику, подайте гранолу поверх йогурта с ягодами непосредственно перед едой."
+      ],
+      "distinctive": "Обжаренная хрустящая крупяно-ореховая смесь, а не варёная каша.",
+      "status": "integrated",
+      "photoStatus": "generated-reviewed",
+      "timingStatus": "estimated-not-kitchen-tested",
+      "image": "docs/dev/menu/images/recipe-1018.webp"
+    }
+  ]
+}

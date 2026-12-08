@@ -1,0 +1,16 @@
+{
+  "mode": "deploy",
+  "folderId": "b1gg0r73rbon92200col",
+  "functions": [
+    {
+      "entrypoint": "index.handler",
+      "serviceAccountId": "ajes9rkb7dp11ov2r71r",
+      "id": "d4evifqbkvc5cv77qm98"
+    },
+    {
+      "entrypoint": "mail-worker.handler",
+      "serviceAccountId": "ajev4503vmn76uhpp84s",
+      "id": "d4ed81queb4m0silvf87"
+    }
+  ]
+}

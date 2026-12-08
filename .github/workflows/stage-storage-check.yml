@@ -1,0 +1,46 @@
+name: Check SlimSprint stage storage metadata
+on:
+  push:
+    branches: [account-authentication]
+    paths:
+      - '.github/workflows/stage-storage-check.yml'
+      - '.github/scripts/stage-storage-check.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read pinned stage function and database metadata only
+        env:
+          SA_ID: ajehdpsemtcgt3f4kukq
+        shell: bash
+        run: |
+          set -euo pipefail
+          jwt=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
+          echo "::add-mask::$jwt"
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "audience=$SA_ID" \
+            --data-urlencode "subject_token=$jwt" \
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token')
+          unset jwt
+          [[ "$status" == 200 ]] || { echo "IAM exchange HTTP $status"; exit 1; }
+          token=$(jq -er '.access_token' "$response")
+          echo "::add-mask::$token"
+          rm -f "$response"
+          YC_IAM_TOKEN="$token" python3 -B .github/scripts/stage-storage-check.py

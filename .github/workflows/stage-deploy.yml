@@ -1,0 +1,184 @@
+name: Publish SlimSprint stage account
+
+on:
+  push:
+    branches: [account-authentication]
+    paths:
+      - 'docs/account/**'
+      - 'docs/dev/menu/**'
+      - 'backend/**'
+      - 'scripts/**'
+      - '.github/workflows/stage-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slimsprint-stage-account
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check GitHub federation and bucket access
+        env:
+          SA_ID: ajehdpsemtcgt3f4kukq
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SA_ID" =~ ^[a-z0-9]+$ ]]
+          echo 'Requesting GitHub OIDC assertion'
+          jwt=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
+          echo "::add-mask::$jwt"
+          # Log only non-secret claims needed to check the federation binding.
+          JWT="$jwt" python3 -c 'import os,json,base64; p=os.environ["JWT"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub")}))'
+          echo 'Exchanging assertion for Yandex IAM token'
+          response=$(mktemp)
+          status=$(curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "audience=$SA_ID" \
+            --data-urlencode "subject_token=$jwt" \
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token')
+          unset jwt
+          if [[ "$status" != 200 ]]; then
+            echo "Yandex IAM exchange HTTP $status"
+            jq -r '.error // .code // "unknown_error"' "$response" | head -c 100
+            rm -f "$response"
+            exit 1
+          fi
+          token=$(jq -er '.access_token' "$response")
+          echo "::add-mask::$token"
+          rm -f "$response"
+          echo 'Yandex IAM exchange succeeded'
+          echo 'Checking read access to stage bucket'
+          curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -o /dev/null https://storage.yandexcloud.net/stage.slimsprint.ru/account/index.html
+          echo 'Stage bucket read access confirmed'
+  test:
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/workspace-static.test.cjs scripts/account-static.test.cjs scripts/account-network.test.cjs docs/dev/menu/reminders.test.cjs docs/dev/menu/smart-cooking.test.cjs backend/smart-cooking/core.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js backend/account/auth/notifications.test.js
+      - run: node scripts/build-account-catalog.cjs --check
+      - run: node scripts/build-account-static.cjs
+      - run: node scripts/build-workspace-static.cjs
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/smart-cooking-browser.test.cjs
+      - run: node scripts/account-browser.test.cjs
+  deploy:
+    needs: [test, authorize]
+    if: github.repository == 'nvs161023/slimsprint' && github.ref == 'refs/heads/account-authentication'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-account-static.cjs
+      - run: node scripts/build-workspace-static.cjs
+      - name: Publish only account and menu assets to stage
+        env:
+          SA_ID: ajehdpsemtcgt3f4kukq
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SA_ID" =~ ^[a-z0-9]+$ ]]
+          echo 'Requesting GitHub OIDC assertion'
+          jwt=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fnvs161023" | jq -er '.value')
+          echo "::add-mask::$jwt"
+          # Log only non-secret claims needed to check the federation binding.
+          JWT="$jwt" python3 -c 'import os,json,base64; p=os.environ["JWT"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))); print(json.dumps({k:c.get(k) for k in ("iss","aud","sub")}))'
+          echo 'Exchanging assertion for Yandex IAM token'
+          response=$(mktemp)
+          status=$(curl --retry 4 --retry-all-errors --retry-max-time 120 --connect-timeout 12 --silent --show-error --output "$response" --write-out '%{http_code}' https://auth.yandex.cloud/oauth/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data-urlencode 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "audience=$SA_ID" \
+            --data-urlencode "subject_token=$jwt" \
+            --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:id_token')
+          unset jwt
+          if [[ "$status" != 200 ]]; then
+            echo "Yandex IAM exchange HTTP $status"
+            jq -r '.error // .code // "unknown_error"' "$response" | head -c 100
+            rm -f "$response"
+            exit 1
+          fi
+          token=$(jq -er '.access_token' "$response")
+          echo "::add-mask::$token"
+          rm -f "$response"
+          echo 'Yandex IAM exchange succeeded'
+          base=https://storage.yandexcloud.net/stage.slimsprint.ru
+          files=(docs/account/account.*.css docs/account/account.*.js docs/dev/menu/account-workspace.*.css docs/dev/menu/account-workspace.*.js docs/dev/menu/smart-cooking.*.js docs/dev/menu/recipe-instructions.*.js docs/dev/menu/smart-cooking-sync.*.js docs/dev/menu/reminders-core.*.js docs/dev/menu/recipe-images.*.json docs/dev/menu/workspace-bundle.*.js docs/account/account.css docs/account/account.js docs/dev/menu/account-workspace.css docs/dev/menu/account-workspace.js docs/dev/menu/reminders-core.js docs/dev/menu/reminders-sw.js docs/dev/menu/smart-cooking.js docs/dev/menu/recipe-instructions.js docs/dev/menu/smart-cooking-sync.js)
+          source scripts/stage-cache-policy.sh
+          publish_file() (
+            set -euo pipefail
+            file=$1
+            verify=$(mktemp)
+            headers=$(mktemp)
+            trap 'rm -f "$verify" "$headers"' EXIT
+            test -f "$file" && test ! -L "$file" || exit 1
+            case "$file" in
+              *.html) type='text/html; charset=utf-8' ;;
+              *.css) type='text/css; charset=utf-8' ;;
+              *.js) type='application/javascript; charset=utf-8' ;;
+              *.json) type='application/json; charset=utf-8' ;;
+              *.webp) type='image/webp' ;;
+              *) exit 1 ;;
+            esac
+            url="$base/${file#docs/}"
+            cache=$(stage_cache_for "$file")
+            cache_ok() { stage_cache_ok "$cache" "$headers"; }
+            # Skip identical objects to minimize writes and bucket storage use.
+            if curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -D "$headers" -o "$verify" "$url" && cmp -s "$file" "$verify" && cache_ok; then
+              echo "Unchanged: ${file#docs/}"
+              exit 0
+            fi
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" \
+              -H "Content-Type: $type" -H "Cache-Control: $cache" --upload-file "$file" "$url" -o "$verify" || {
+                python3 -c 'import sys,xml.etree.ElementTree as ET; e=ET.parse(sys.argv[1]).getroot(); print("Stage storage error:",e.findtext("Code"),e.findtext("Message"))' "$verify"
+                exit 1
+              }
+            curl --retry 5 --retry-connrefused --retry-max-time 180 --connect-timeout 12 --fail-with-body --silent --show-error -H "Authorization: Bearer $token" -D "$headers" -o "$verify" "$url"
+            cmp "$file" "$verify"
+            cache_ok
+            echo "Published and verified: ${file#docs/}"
+          )
+          for file in "${files[@]}"; do
+            publish_file "$file"
+          done
+          export -f publish_file stage_cache_for stage_cache_normalize stage_cache_ok
+          export base token
+          printf '%s\0' docs/dev/menu/images/recipe-*.webp | xargs -0 -P 8 -n 1 bash -c 'publish_file "$1"' _
+          publish_file docs/dev/menu/recipe-images.json
+          # Publish entry documents only after their referenced photos are verified.
+          publish_file docs/dev/menu/index.html
+          publish_file docs/account/index.html
+          # Deliberately never overwrite account/config.js or delete objects.
+          echo 'Stage account publication verified against bucket contents.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify public stage checkout after publication
+        run: python3 -B .github/scripts/stage-health.py --samples 2

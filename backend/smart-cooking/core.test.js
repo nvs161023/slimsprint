@@ -19,15 +19,15 @@ test('YDB adapter passes per-user key, consistent read and version CAS condition
 });
 test('expanded recipes persist in menu, batch records and ratings without accepting out-of-range IDs',()=>{
  const {validState}=require('./core'),state=structuredClone(s);
- state.plans[4]={k:1900,m:3,days:Array.from({length:2},()=>[{id:1000,scale:1},{id:597,scale:1},{id:598,scale:1}])};
- const key=JSON.stringify([4,0,1,1,597,1,2]);state.prepared[key]={at:'2026-12-01T10:00:00Z'};state.ratings[1000]=5;state.pantry[JSON.stringify([4,"1105314"])]=100;
- assert.equal(validState(state),true);state.plans[4].days[0][0].id=1001;assert.equal(validState(state),false);
+ state.plans[4]={k:1900,m:3,days:Array.from({length:2},()=>[{id:1024,scale:1},{id:597,scale:1},{id:598,scale:1}])};
+ const key=JSON.stringify([4,0,1,1,597,1,2]);state.prepared[key]={at:'2026-12-01T10:00:00Z'};state.ratings[1024]=5;state.pantry[JSON.stringify([4,"1105314"])]=100;
+ assert.equal(validState(state),true);state.plans[4].days[0][0].id=1025;assert.equal(validState(state),false);
 });
 
 test('optional meal planning settings validate favorites, occupied slots and household size',()=>{
  const {validState}=require('./core'),state=structuredClone(s);
  state.plans[4]={k:1900,m:3,days:Array.from({length:2},()=>[{id:1,scale:1},{id:2,scale:1},{id:3,scale:1}]),pins:['0/0'],people:3};
- state.favorites=[1,1000];assert.equal(validState(state),true);
+ state.favorites=[1,1024];assert.equal(validState(state),true);
  state.favorites=[1,1];assert.equal(validState(state),false);
  delete state.favorites;state.plans[4].pins=['3/0'];assert.equal(validState(state),false);
  state.plans[4].pins=[];state.plans[4].people=0;assert.equal(validState(state),false);

@@ -97,7 +97,7 @@ test('permanent restrictions preserve old meals, reject new incompatible meals a
  const cleared=workspace();cleared.diary.restrictions=[];
  assert.equal((await f.call('PUT','/workspace',{account,revision:2,workspace:cleared},c,account)).statusCode,200);
  assert.deepEqual((await f.call('GET','/workspace',null,c,account)).data.workspace.diary.restrictions,[]);
- for(const restrictions of [[id,id],['bad'],[0],Array.from({length:251},(_,i)=>i+1)])assert.equal(validState({...diary(),restrictions}),false);
+ for(const restrictions of [[id,id],['bad'],[0],Array.from({length:253},(_,i)=>i+1)])assert.equal(validState({...diary(),restrictions}),false);
 });
 
 test('history transition protects elapsed days and recorded meals even if dates or marks are edited',()=>{

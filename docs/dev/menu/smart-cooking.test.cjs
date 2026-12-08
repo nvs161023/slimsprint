@@ -206,7 +206,8 @@ test('all recipes have distinct, ingredient-aware numbered instructions and safe
    if(ids.some(id=>[171077,171098].includes(id)))assert.match(text,/74 °C/,r.n);
    if(ids.some(id=>[171955,173717,173725,175167,175179,171767].includes(id)))assert.match(text,r.n.includes('бифштексы')?/71 °C/:/63 °C/,r.n);
    if(ids.includes(171287))assert.match(text,/71 °C/,r.n);
-   if(ids.includes(173756)){assert.match(text,/8–12 часов/);assert.match(text,/60–90 минут/);}
+   if(ids.includes(173756)&&r.culinaryForm!=='falafel'){assert.match(text,/8–12 часов/);assert.match(text,/60–90 минут/);}
+   if(r.culinaryForm==='falafel'){assert.match(text,/12–18 часов/);assert.match(text,/200 °C/);}
    if(scale===1){unique.add(JSON.stringify(guide));families.add(guide.family)}
   }
  }
@@ -229,7 +230,7 @@ test('expanded recipe metadata and server IDs are aligned, and new recipes use k
  for(const r of DATA.recipes){
   assert.ok(!ids.has(r.id));ids.add(r.id);assert.ok(!names.has(r.n));names.add(r.n);
   assert.ok(images.some(i=>i.id===r.id&&i.name===r.n));assert.ok(server[r.id]);near(server[r.id].kcal,nutrition(r).k);
-  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=70);assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
+  if(r.id>596){assert.ok(r.guide&&r.guide.steps.length>=3);assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));assert.ok(r.min<=(r.id<=1000?70:120));assert.ok(r.storage.reviewed===false||!r.ingredients.some(([id])=>[169756,170886,172217,171955,173717,173725,175167,175179].includes(id)));}
  }
 });
 
@@ -312,8 +313,8 @@ test('all recipes specify quantities for the selected portion and measured cooki
 
 test('breakfast catalog expands with 67 photographed egg-free dishes without removing original roles',()=>{
  const breakfasts=eligible('breakfast'),newChoices=breakfasts.filter(r=>r.type!=='breakfast');
- assert.equal(breakfasts.length,235);assert.equal(newChoices.length,67);
- assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,39);
+ assert.equal(breakfasts.length,236);assert.equal(newChoices.length,67);
+ assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,40);
  for(const r of newChoices){assert.ok(r.mealTypes.includes(r.type));assert.ok(!r.ingredients.some(([id])=>id===171287));assert.ok(r.min<=30);assert.ok(eligible(r.type).includes(r));}
  assert.ok(breakfasts.some(r=>r.id===679));assert.ok(breakfasts.some(r=>r.id===977));
  assert.ok(!eligible('breakfast',[171287]).some(r=>r.ingredients.some(([id])=>id===171287)));

@@ -190,7 +190,7 @@ test('replacement regression: all meal modes, exclusions, 30 minutes, batch cook
  const d=plan(1890,3,[],[],0,6,2,[],'soup','second',30,'normal',{},'1'),g=cookingGroups(d,'1')[0];
  assert.equal(replacementChoices(d,g,{...settings,blocked:Object.keys(DATA.foods).map(Number)}).ranked.length,0);
 });
-test('all 1000 recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
+test('all recipes have distinct, ingredient-aware numbered instructions and safe temperatures',()=>{
  const R=require('./recipe-instructions'),unique=new Set(),families=new Set();
  for(const r of DATA.recipes){
   for(const scale of [.4,1,2.4]){
@@ -210,7 +210,7 @@ test('all 1000 recipes have distinct, ingredient-aware numbered instructions and
    if(scale===1){unique.add(JSON.stringify(guide));families.add(guide.family)}
   }
  }
- assert.equal(unique.size,1000);assert.equal(families.size,11);
+ assert.equal(unique.size,DATA.recipes.length);assert.equal(families.size,11);
  const oatmeal=DATA.recipes.find(r=>r.id===1);
  assert.match(R.instructions(oatmeal,1).steps[0].text,/110 мл воды/);
  assert.match(R.instructions(oatmeal,2).steps[0].text,/230 мл воды/);
@@ -265,7 +265,7 @@ test('all 250 active food records have USDA provenance and shopping category',()
 });
 
 test('358 new recipes have unique ingredient sets, curated guides and category filters',()=>{
- const added=DATA.recipes.filter(r=>r.id>642),signatures=new Set();
+ const added=DATA.recipes.filter(r=>r.id>642&&r.id<=1000),signatures=new Set();
  assert.equal(added.length,358);
  for(const r of added){
   const signature=r.ingredients.map(([id])=>id).sort((a,b)=>a-b).join(',');
@@ -284,8 +284,8 @@ test('buckwheat bowls with chickpeas use a separate preparation technique and re
   const steps=R.instructions(r).steps;assert.ok(steps.some(s=>s.title==='Подрумяньте нут'&&/8–12 минут/.test(s.text)));
   assert.match(steps.at(-1).text,/хрустящая корочка/);
  }
- const names=new Set(DATA.recipes.map(r=>r.n.trim().toLowerCase()));assert.equal(names.size,1000);
- const fullSets=new Set(DATA.recipes.map(r=>JSON.stringify([...r.ingredients].sort((a,b)=>a[0]-b[0]))));assert.equal(fullSets.size,1000);
+ const names=new Set(DATA.recipes.map(r=>r.n.trim().toLowerCase()));assert.equal(names.size,DATA.recipes.length);
+ const fullSets=new Set(DATA.recipes.map(r=>JSON.stringify([...r.ingredients].sort((a,b)=>a[0]-b[0]))));assert.equal(fullSets.size,DATA.recipes.length);
 });
 
 test('all recipes list each ingredient only once and pearl barley timing accounts for regular groats',()=>{
@@ -312,8 +312,8 @@ test('all recipes specify quantities for the selected portion and measured cooki
 
 test('breakfast catalog expands with 67 photographed egg-free dishes without removing original roles',()=>{
  const breakfasts=eligible('breakfast'),newChoices=breakfasts.filter(r=>r.type!=='breakfast');
- assert.equal(breakfasts.length,234);assert.equal(newChoices.length,67);
- assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,38);
+ assert.equal(breakfasts.length,235);assert.equal(newChoices.length,67);
+ assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,39);
  for(const r of newChoices){assert.ok(r.mealTypes.includes(r.type));assert.ok(!r.ingredients.some(([id])=>id===171287));assert.ok(r.min<=30);assert.ok(eligible(r.type).includes(r));}
  assert.ok(breakfasts.some(r=>r.id===679));assert.ok(breakfasts.some(r=>r.id===977));
  assert.ok(!eligible('breakfast',[171287]).some(r=>r.ingredients.some(([id])=>id===171287)));
@@ -553,4 +553,14 @@ test('culinary variety groups garnish variants and distinguishes actual preparat
   assert.equal(new Set(families).size,families.length);
   assert.ok(!families.includes(culinaryProfile(g.recipe).family));
  }
+});
+
+test('four independent culinary dishes have complete scaled guides, categories and distinct forms',()=>{
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000);assert.equal(DATA.recipes.length,1004);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014]);
+ assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,4);
+ for(const r of fresh){assert.equal(culinaryProfile(r).form,r.culinaryForm);assert.equal(r.storage.reviewed,false);assert.ok(html.includes('value="category:'+r.category+'"'));assert.ok(manifest.some(m=>m.id===r.id&&m.image==='images/recipe-'+r.id+'.webp'));assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));}
+ const byId=id=>fresh.find(r=>r.id===id);
+ assert.match(R.instructions(byId(1001),2).steps[2].text,/1600 мл воды/);assert.match(R.instructions(byId(1008),2).steps[0].text,/1000 мл воды/);assert.match(R.instructions(byId(1014),2).steps[2].text,/20 мл воды/);
+ assert.ok(!eligible('breakfast',[171287]).some(r=>r.id===1001));
+ assert.ok(!eligible('main',[171955]).some(r=>r.id===1008));
 });

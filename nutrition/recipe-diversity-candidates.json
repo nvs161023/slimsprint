@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "Draft culinary development; not included in active menus",
+  "status": "mixed: four integrated pending CI; ten draft",
   "notes": [
     "Ingredient IDs reference the existing food catalogue; grams are for the complete multi-serving cooking recipe, not a personalised meal portion.",
     "Before activation, test cooking time and yield, check ingredient forms, prepare one matching photograph per recipe, adapt to the existing single-portion schema, align client/server IDs and manifests, verify food safety/storage metadata and run all regression checks."
@@ -42,8 +42,9 @@
         "Подайте вареники со сметаной и нарезанной клубникой."
       ],
       "distinctive": "Отварные творожные вареники, а не жареные сырники или каша.",
-      "photoStatus": "required",
-      "status": "draft"
+      "photoStatus": "generated-and-reviewed",
+      "status": "integrated-pending-ci",
+      "photoPath": "docs/dev/menu/images/recipe-1001.webp"
     },
     {
       "id": 1002,
@@ -367,7 +368,7 @@
       "n": "Треска в пергаменте с фенхелем и лимоном",
       "culinaryForm": "papillote",
       "servings": 2,
-      "min": 35,
+      "min": 45,
       "ingredients": [
         [
           171955,
@@ -401,8 +402,9 @@
         "Раскройте конверты осторожно, чтобы не обжечься паром."
       ],
       "distinctive": "Порционное запекание в закрытом конверте с ароматным паром.",
-      "photoStatus": "required",
-      "status": "draft"
+      "photoStatus": "generated-and-reviewed",
+      "status": "integrated-pending-ci",
+      "photoPath": "docs/dev/menu/images/recipe-1008.webp"
     },
     {
       "id": 1009,
@@ -522,8 +524,9 @@
         "Добавьте нарезанную кинзу и базилик перед подачей."
       ],
       "distinctive": "Грузинское по мотивам блюдо, курица тушится в концентрированном томатном соусе.",
-      "photoStatus": "required",
-      "status": "draft"
+      "photoStatus": "generated-and-reviewed",
+      "status": "integrated-pending-ci",
+      "photoPath": "docs/dev/menu/images/recipe-1010.webp"
     },
     {
       "id": 1011,
@@ -720,8 +723,9 @@
         "Подайте с ломтиками ржаного хлеба."
       ],
       "distinctive": "Намазка из фасоли с печёным чесноком, а не хумус из нута.",
-      "photoStatus": "required",
-      "status": "draft"
+      "photoStatus": "generated-and-reviewed",
+      "status": "integrated-pending-ci",
+      "photoPath": "docs/dev/menu/images/recipe-1014.webp"
     }
   ]
 }

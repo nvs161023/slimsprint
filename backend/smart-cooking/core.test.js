@@ -21,7 +21,7 @@ test('expanded recipes persist in menu, batch records and ratings without accept
  const {validState}=require('./core'),state=structuredClone(s);
  state.plans[4]={k:1900,m:3,days:Array.from({length:2},()=>[{id:1000,scale:1},{id:597,scale:1},{id:598,scale:1}])};
  const key=JSON.stringify([4,0,1,1,597,1,2]);state.prepared[key]={at:'2026-12-01T10:00:00Z'};state.ratings[1000]=5;state.pantry[JSON.stringify([4,"1105314"])]=100;
- assert.equal(validState(state),true);state.plans[4].days[0][0].id=1001;assert.equal(validState(state),false);
+ assert.equal(validState(state),true);state.plans[4].days[0][0].id=1001;assert.equal(validState(state),true);state.plans[4].days[0][0].id=1002;assert.equal(validState(state),false);
 });
 
 test('optional meal planning settings validate favorites, occupied slots and household size',()=>{
@@ -31,4 +31,22 @@ test('optional meal planning settings validate favorites, occupied slots and hou
  state.favorites=[1,1];assert.equal(validState(state),false);
  delete state.favorites;state.plans[4].pins=['3/0'];assert.equal(validState(state),false);
  state.plans[4].pins=[];state.plans[4].people=0;assert.equal(validState(state),false);
+});
+
+test('all catalog recipe IDs persist in meals, batches, ratings and favorites; draft IDs are rejected',()=>{
+ const {validState}=require('./core'),catalog=require('../account/auth/catalog.json'),ids=Object.keys(catalog).map(Number);
+ for(const id of ids){
+  const state=structuredClone(s);
+  state.plans[4]={k:1900,m:3,days:Array.from({length:2},()=>[{id,scale:1},{id:597,scale:1},{id:598,scale:1}])};
+  state.prepared[JSON.stringify([4,0,1,0,id,1,2])]={at:'2026-12-01T10:00:00Z'};
+  state.favorites=[id];state.ratings[id]=5;
+  assert.ok(validState(state),'Rejected catalog ID '+id);
+ }
+ const state=structuredClone(s);state.favorites=ids;state.ratings=Object.fromEntries(ids.map(id=>[id,5]));assert.ok(validState(state));
+ for(const id of [0,1002,1003,1019,9999,1.5]){
+  if(catalog[id])continue;
+  const candidate=structuredClone(s);candidate.favorites=[id];assert.equal(validState(candidate),false);
+  delete candidate.favorites;candidate.ratings[id]=3;assert.equal(validState(candidate),false);
+  candidate.ratings={};candidate.prepared[JSON.stringify([4,0,1,0,id,1,2])]={at:'2026-12-01T10:00:00Z'};assert.equal(validState(candidate),false);
+ }
 });

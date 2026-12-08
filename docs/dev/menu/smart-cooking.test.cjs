@@ -581,3 +581,7 @@ test('four fast egg-free breakfasts retain unique forms, allergy filters, scalab
  }
  const pancake=fresh[2];assert.match(R.instructions(pancake,1).steps[0].text,/20 мл воды/);assert.match(R.instructions(pancake,2).steps[0].text,/40 мл воды/);
 });
+
+test('favorite normalization retains all active recipes after catalog growth',()=>{
+ const ids=Array.from(DATA.recipes,r=>r.id);assert.deepEqual(SC.normalizeState({favorites:[...ids,1002,0,9999]}).favorites,ids);
+});

@@ -26,7 +26,7 @@
     const map=k=>x[k] && typeof x[k]==='object' && !Array.isArray(x[k]) ? x[k] : {};
     const state={checks:map('checks'),weights:Array.isArray(x.weights)?x.weights:[],plans:map('plans'),ratings:map('ratings'),prepared:map('prepared'),pantry:map('pantry'),purchased:map('purchased'),purchases:map('purchases'),version:2};
     state.restrictions=restrictionsOf(x);
-    if(Array.isArray(x.favorites))state.favorites=[...new Set(x.favorites.filter(id=>Number.isInteger(id)&&id>=1&&id<=1024))];
+    if(Array.isArray(x.favorites))state.favorites=[...new Set(x.favorites.filter(id=>Number.isInteger(id)&&id>=1&&id<=1034))];
     // Legacy checkbox quantities are not an event log: retain only the largest marked quantity per week/product.
     if (x.version!==2) {
       for (const [k,v] of Object.entries(state.purchased)) {

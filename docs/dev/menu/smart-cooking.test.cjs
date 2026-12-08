@@ -315,8 +315,8 @@ test('all recipes specify quantities for the selected portion and measured cooki
 
 test('breakfast catalog expands with 67 photographed egg-free dishes without removing original roles',()=>{
  const breakfasts=eligible('breakfast'),newChoices=breakfasts.filter(r=>r.type!=='breakfast');
- assert.equal(breakfasts.length,252);assert.equal(newChoices.length,67);
- assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,47);
+ assert.equal(breakfasts.length,260);assert.equal(newChoices.length,67);
+ assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,51);
  for(const r of newChoices){assert.ok(r.mealTypes.includes(r.type));assert.ok(!r.ingredients.some(([id])=>id===171287));assert.ok(r.min<=30);assert.ok(eligible(r.type).includes(r));}
  assert.ok(breakfasts.some(r=>r.id===679));assert.ok(breakfasts.some(r=>r.id===977));
  assert.ok(!eligible('breakfast',[171287]).some(r=>r.ingredients.some(([id])=>id===171287)));
@@ -559,7 +559,7 @@ test('culinary variety groups garnish variants and distinguishes actual preparat
 });
 
 test('eight independent culinary dishes have complete scaled guides, categories and distinct forms',()=>{
- const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000&&r.id<=1014);assert.equal(DATA.recipes.length,1068);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000&&r.id<=1014);assert.equal(DATA.recipes.length,1098);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
  assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,8);
  for(const r of fresh){assert.equal(culinaryProfile(r).form,r.culinaryForm);assert.equal(r.storage.reviewed,false);assert.ok(html.includes('value="category:'+r.category+'"'));assert.ok(manifest.some(m=>m.id===r.id&&m.image==='images/recipe-'+r.id+'.webp'));assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));}
  const byId=id=>fresh.find(r=>r.id===id);
@@ -605,4 +605,21 @@ test('fourth ten everyday dishes have distinct forms, scaled guides, categories 
  assert.equal(fresh.filter(r=>r.type==='breakfast'&&!r.ingredients.some(([id])=>id===171287)).length,2);
  assert.match(R.instructions(fresh[0],2).steps[0].text,/420 мл воды/);assert.match(R.instructions(fresh[3],3).steps[0].text,/1500 мл холодной воды/);assert.match(R.instructions(fresh[4],3).steps[1].text,/1200 мл воды/);
  assert.equal(fresh[9].defaultServings,3);assert.equal(fresh[7].defaultServings,2);
+});
+
+test('50-card library checkpoint: unique dishes, accurate per-portion nutrition, scaled steps and original photos',()=>{
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes,crypto=require('node:crypto');
+ const fresh=DATA.recipes.filter(r=>r.id>=1055&&r.id<=1104),forms=new Set(),photos=new Set();assert.equal(fresh.length,50);assert.equal(manifest.length,DATA.recipes.length);
+ for(const r of fresh){
+  assert.ok(!forms.has(culinaryProfile(r).form),r.n);forms.add(culinaryProfile(r).form);
+  assert.equal(DATA.recipes.filter(other=>other.ingredients.map(([id])=>id).sort((a,b)=>a-b).join(',')===r.ingredients.map(([id])=>id).sort((a,b)=>a-b).join(',')).length,1,r.n);
+  assert.ok(html.includes('value="category:'+r.category+'"'),r.n);assert.equal(SC.normalizeState({favorites:[r.id]}).favorites[0],r.id);assert.equal(r.storage.reviewed,false);
+  assert.ok(Number.isInteger(r.defaultServings)&&r.defaultServings>=1&&r.defaultServings<=3,r.n);
+  const m=manifest.find(m=>m.id===r.id);assert.equal(m.name,r.n);assert.equal(m.image,'images/recipe-'+r.id+'.webp');assert.equal(m.ingredients.length,r.ingredients.length);
+  r.ingredients.forEach(([id,g],i)=>{assert.ok(DATA.foods[id]&&g>0,r.n);assert.equal(m.ingredients[i].name,DATA.foods[id].n);assert.equal(m.ingredients[i].grams,g)});
+  const b=fs.readFileSync(__dirname+'/'+m.image);assert.equal(b.toString('ascii',8,12),'WEBP');const hash=crypto.createHash('sha256').update(b).digest('hex');assert.ok(!photos.has(hash),r.n);photos.add(hash);
+  const k=r.ingredients.reduce((s,[id,g])=>s+DATA.foods[id].k*g/100,0);assert.ok(k>150&&k<850,r.n);assert.ok(R.instructions(r,r.defaultServings).steps.length>=3,r.n);
+ }
+ assert.equal(fresh.filter(r=>r.type==='breakfast').length,14);assert.equal(fresh.filter(r=>r.course==='soup').length,10);assert.equal(fresh.filter(r=>r.type==='snack').length,10);
+ assert.match(R.instructions(fresh.find(r=>r.id===1088),3).steps[0].text,/1050 мл воды/);
 });

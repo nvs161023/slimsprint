@@ -315,8 +315,8 @@ test('all recipes specify quantities for the selected portion and measured cooki
 
 test('breakfast catalog expands with 67 photographed egg-free dishes without removing original roles',()=>{
  const breakfasts=eligible('breakfast'),newChoices=breakfasts.filter(r=>r.type!=='breakfast');
- assert.equal(breakfasts.length,246);assert.equal(newChoices.length,67);
- assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,45);
+ assert.equal(breakfasts.length,252);assert.equal(newChoices.length,67);
+ assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,47);
  for(const r of newChoices){assert.ok(r.mealTypes.includes(r.type));assert.ok(!r.ingredients.some(([id])=>id===171287));assert.ok(r.min<=30);assert.ok(eligible(r.type).includes(r));}
  assert.ok(breakfasts.some(r=>r.id===679));assert.ok(breakfasts.some(r=>r.id===977));
  assert.ok(!eligible('breakfast',[171287]).some(r=>r.ingredients.some(([id])=>id===171287)));
@@ -559,7 +559,7 @@ test('culinary variety groups garnish variants and distinguishes actual preparat
 });
 
 test('eight independent culinary dishes have complete scaled guides, categories and distinct forms',()=>{
- const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000&&r.id<=1014);assert.equal(DATA.recipes.length,1048);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000&&r.id<=1014);assert.equal(DATA.recipes.length,1068);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
  assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,8);
  for(const r of fresh){assert.equal(culinaryProfile(r).form,r.culinaryForm);assert.equal(r.storage.reviewed,false);assert.ok(html.includes('value="category:'+r.category+'"'));assert.ok(manifest.some(m=>m.id===r.id&&m.image==='images/recipe-'+r.id+'.webp'));assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));}
  const byId=id=>fresh.find(r=>r.id===id);

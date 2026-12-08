@@ -369,7 +369,7 @@
     const replace=(i,a,b)=>{if(guide.steps[i])guide.steps[i].text=guide.steps[i].text.replace(a,b)};
     const prefix=(i,t)=>{if(guide.steps[i])guide.steps[i].text=t+' '+guide.steps[i].text};
     // Explicit, scalable water measures for the independent culinary recipes.
-    if(id>=1015&&id<=1054)for(const st of guide.steps)st.text=st.text.replace(/(\d+) мл (воды|тёплой воды|кипящей воды|холодной воды|свежей воды|горячей воды) на порцию/g,(_,n,liquid)=>ml(Number(n)*scale)+' '+liquid);
+    if(id>=1015&&id<=1074)for(const st of guide.steps)st.text=st.text.replace(/(\d+) мл (воды|тёплой воды|кипящей воды|холодной воды|свежей воды|горячей воды) на порцию/g,(_,n,liquid)=>ml(Number(n)*scale)+' '+liquid);
     if(id===1004){
       replace(0,'350 мл холодной воды на порцию',ml(Math.max(150,350*scale))+' холодной воды');
       replace(1,'30 мл бульона на порцию',ml(Math.max(10,30*scale))+' бульона');

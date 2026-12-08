@@ -7,8 +7,8 @@ const SC=require('./smart-cooking');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
 const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
-vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys,preferenceRecipeCount,diverseRecipePool}',env);
-const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys,preferenceRecipeCount,diverseRecipePool}=env.api;
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys,preferenceRecipeCount,diverseRecipePool,culinaryProfile}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor,replacementChoices,replacementProfile,target,supportsMeal,breakfastFamily,eligible,slotMealType,WEEK_PREF_GROUPS,WEEK_PREF_EXTRA,resolveManualPreference,parseManualPreferences,preferenceIds,preferenceKeys,preferenceRecipeCount,diverseRecipePool,culinaryProfile}=env.api;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
 const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
@@ -533,4 +533,24 @@ test('cooking task separates actionable, consumed, exhausted, historical and sto
  SC.discard(s,0,g,days,1);SC.discard(s,0,g,days,1);assert.equal(task(2).status,'done');assert.equal(task(2).remaining,0);
  const key=SC.groupKey(0,g);s.prepared[key]={discarded:0};assert.equal(task(2).status,'storage');delete s.prepared[key];s.restrictions=[1];assert.equal(task(2).status,'excluded');s.restrictions=[];
  SC.setConsumed(s,0,1,0,m,true,[g],days);SC.setConsumed(s,0,2,0,m,true,[g],days);assert.equal(task(3).status,'done');assert.equal(task(3).pending,0);
+});
+
+// Similar sides and minor additions are alternatives, not distinct cooking experiences.
+test('culinary variety groups garnish variants and distinguishes actual preparation',()=>{
+ const byId=id=>DATA.recipes.find(r=>r.id===id);
+ const profile=id=>culinaryProfile(byId(id));
+ assert.equal(profile(37).family,profile(39).family);
+ const chicken=DATA.recipes.find(r=>r.n==='Курица с рисом и брокколи');
+ assert.equal(profile(37).family,culinaryProfile(chicken).family);
+ const cutlets=DATA.recipes.find(r=>/куриные котлеты/i.test(r.n));
+ assert.ok(cutlets);assert.notEqual(profile(37).form,culinaryProfile(cutlets).form);
+ const days=plan(2000,4,[],[],0,6,2,[],'mixed','second',30,'normal',{},'1');
+ const main=cookingGroups(days,'1').filter(g=>g.slot===1||g.slot===2);
+ assert.ok(new Set(main.map(g=>culinaryProfile(g.recipe).form)).size>=7);
+ for(const g of main){
+  const {ranked}=replacementChoices(days,g,{blocked:[],maxCook:30},{});
+  const families=ranked.map(item=>culinaryProfile(item.x.recipe).family);
+  assert.equal(new Set(families).size,families.length);
+  assert.ok(!families.includes(culinaryProfile(g.recipe).family));
+ }
 });

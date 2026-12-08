@@ -555,9 +555,9 @@ test('culinary variety groups garnish variants and distinguishes actual preparat
  }
 });
 
-test('four independent culinary dishes have complete scaled guides, categories and distinct forms',()=>{
- const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000);assert.equal(DATA.recipes.length,1004);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014]);
- assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,4);
+test('eight independent culinary dishes have complete scaled guides, categories and distinct forms',()=>{
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000);assert.equal(DATA.recipes.length,1008);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
+ assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,8);
  for(const r of fresh){assert.equal(culinaryProfile(r).form,r.culinaryForm);assert.equal(r.storage.reviewed,false);assert.ok(html.includes('value="category:'+r.category+'"'));assert.ok(manifest.some(m=>m.id===r.id&&m.image==='images/recipe-'+r.id+'.webp'));assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));}
  const byId=id=>fresh.find(r=>r.id===id);
  assert.match(R.instructions(byId(1001),2).steps[2].text,/1600 мл воды/);assert.match(R.instructions(byId(1008),2).steps[0].text,/1000 мл воды/);assert.match(R.instructions(byId(1014),2).steps[2].text,/20 мл воды/);

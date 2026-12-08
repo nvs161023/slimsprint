@@ -30,18 +30,18 @@ function validMealSettings(plan){
 function validState(s){
   if(!obj(s)||s.version!==2||Object.keys(s).some(k=>!['version','plans','checks','weights','ratings','favorites','prepared','pantry','purchased','purchases','restrictions'].includes(k)))return false;
   if(!['plans','checks','ratings','prepared','pantry','purchases','purchased'].every(k=>obj(s[k]))||!Array.isArray(s.weights)||s.weights.length>366)return false;
-  if(Object.keys(s.plans).length>5||!Object.entries(s.plans).every(([w,p])=>/^[0-4]$/.test(w)&&obj(p)&&bounded(p.k,1200,3500)&&Number.isInteger(p.m)&&bounded(p.m,3,6)&&Array.isArray(p.days)&&p.days.length===(w==='4'?2:7)&&p.days.every(row=>Array.isArray(row)&&row.length===p.m&&row.every(x=>obj(x)&&(x.free===true?bounded(x.k,1,3500):Number.isInteger(x.id)&&bounded(x.id,1,1044)&&bounded(x.scale,.4,2))))))return false;
+  if(Object.keys(s.plans).length>5||!Object.entries(s.plans).every(([w,p])=>/^[0-4]$/.test(w)&&obj(p)&&bounded(p.k,1200,3500)&&Number.isInteger(p.m)&&bounded(p.m,3,6)&&Array.isArray(p.days)&&p.days.length===(w==='4'?2:7)&&p.days.every(row=>Array.isArray(row)&&row.length===p.m&&row.every(x=>obj(x)&&(x.free===true?bounded(x.k,1,3500):Number.isInteger(x.id)&&bounded(x.id,1,1054)&&bounded(x.scale,.4,2))))))return false;
   if(!Object.values(s.plans).every(validMealSettings))return false;
   if(s.restrictions!==undefined&&(!Array.isArray(s.restrictions)||s.restrictions.length>252||new Set(s.restrictions).size!==s.restrictions.length||!s.restrictions.every(id=>Number.isSafeInteger(id)&&id>0&&id<=9999999)))return false;
   if(Object.keys(s.checks).length>1000||!Object.entries(s.checks).every(([k,v])=>/^[0-4]:[0-6]:[0-5]:(?:free|\d{1,4}):\d+(?:\.\d+)?$/.test(k)&&typeof v==='boolean'))return false;
   const foodKey=k=>{try{const a=JSON.parse(k);return Array.isArray(a)&&a.length===2&&Number.isInteger(a[0])&&bounded(a[0],0,4)&&/^\d{1,7}$/.test(a[1])}catch{return false}};
   if(Object.keys(s.pantry).length>252||!Object.entries(s.pantry).every(([k,v])=>foodKey(k)&&bounded(v,0,100000)))return false;
   if(Object.keys(s.purchases).length>252||!Object.entries(s.purchases).every(([k,v])=>foodKey(k)&&Array.isArray(v)&&v.length<=200&&v.every(x=>obj(x)&&bounded(x.grams,0.01,100000)&&(x.at==null||typeof x.at==='string'&&Number.isFinite(Date.parse(x.at))))))return false;
-  if(Object.keys(s.prepared).length>250||!Object.entries(s.prepared).every(([k,v])=>{try{const a=JSON.parse(k);return Array.isArray(a)&&a.length===7&&Number.isInteger(a[0])&&bounded(a[0],0,4)&&Number.isInteger(a[1])&&bounded(a[1],0,6)&&Number.isInteger(a[2])&&bounded(a[2],a[1],6)&&Number.isInteger(a[3])&&bounded(a[3],0,5)&&Number.isInteger(a[4])&&bounded(a[4],1,1044)&&bounded(a[5],.4,2)&&Number.isInteger(a[6])&&a[6]===a[2]-a[1]+1&&bounded(a[6],1,3)&&obj(v)&&typeof v.at==='string'&&Number.isFinite(Date.parse(v.at))&&(v.discarded==null||Number.isInteger(v.discarded)&&bounded(v.discarded,0,a[6]))}catch{return false}}))return false;
-  if(s.favorites!==undefined&&(!Array.isArray(s.favorites)||s.favorites.length>1038||
+  if(Object.keys(s.prepared).length>250||!Object.entries(s.prepared).every(([k,v])=>{try{const a=JSON.parse(k);return Array.isArray(a)&&a.length===7&&Number.isInteger(a[0])&&bounded(a[0],0,4)&&Number.isInteger(a[1])&&bounded(a[1],0,6)&&Number.isInteger(a[2])&&bounded(a[2],a[1],6)&&Number.isInteger(a[3])&&bounded(a[3],0,5)&&Number.isInteger(a[4])&&bounded(a[4],1,1054)&&bounded(a[5],.4,2)&&Number.isInteger(a[6])&&a[6]===a[2]-a[1]+1&&bounded(a[6],1,3)&&obj(v)&&typeof v.at==='string'&&Number.isFinite(Date.parse(v.at))&&(v.discarded==null||Number.isInteger(v.discarded)&&bounded(v.discarded,0,a[6]))}catch{return false}}))return false;
+  if(s.favorites!==undefined&&(!Array.isArray(s.favorites)||s.favorites.length>1048||
     new Set(s.favorites).size!==s.favorites.length||
-    !s.favorites.every(id=>Number.isInteger(id)&&bounded(id,1,1044))))return false;
-  if(Object.keys(s.ratings).length>1038||!Object.entries(s.ratings).every(([k,v])=>/^\d{1,4}$/.test(k)&&bounded(Number(k),1,1044)&&Number.isInteger(v)&&bounded(v,1,5)))return false;
+    !s.favorites.every(id=>Number.isInteger(id)&&bounded(id,1,1054))))return false;
+  if(Object.keys(s.ratings).length>1048||!Object.entries(s.ratings).every(([k,v])=>/^\d{1,4}$/.test(k)&&bounded(Number(k),1,1054)&&Number.isInteger(v)&&bounded(v,1,5)))return false;
   if(Object.keys(s.purchased).length>1000||!Object.entries(s.purchased).every(([k,v])=>typeof v==='boolean'&&k.length<80))return false;
   return s.weights.every(x=>obj(x)&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&bounded(x.kg,35,300));
 }

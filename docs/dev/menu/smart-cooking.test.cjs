@@ -294,8 +294,9 @@ test('all recipes list each ingredient only once and pearl barley timing account
  const R=require('./recipe-instructions');
  for(const r of DATA.recipes)assert.equal(new Set(r.ingredients.map(([id])=>id)).size,r.ingredients.length,r.n);
  const banana=DATA.recipes.find(r=>r.id===510);assert.equal(banana.n,'Банан с лимонным соком');assert.equal(banana.ingredients[0][1],200);assert.doesNotMatch(R.instructions(banana).steps.map(s=>s.text).join(' '),/ягод/);
- const barley=DATA.recipes.filter(r=>r.ingredients.some(([id])=>id===170284)&&r.id!==592);assert.equal(barley.length,49);
+ const barley=DATA.recipes.filter(r=>r.ingredients.some(([id])=>id===170284)&&r.id!==592&&r.id!==1045);assert.equal(barley.length,49);
  for(const r of barley){assert.equal(r.min,70);assert.ok(R.instructions(r).steps.some(s=>/40–60 минут/.test(s.text)),r.n);}
+ const milkBarley=DATA.recipes.find(r=>r.id===1045);assert.equal(milkBarley.min,65);assert.match(R.instructions(milkBarley).steps[0].text,/40–50 минут/);assert.match(R.instructions(milkBarley).steps[1].text,/ещё 10 минут/);
 });
 
 test('all recipes specify quantities for the selected portion and measured cooking water',()=>{
@@ -314,8 +315,8 @@ test('all recipes specify quantities for the selected portion and measured cooki
 
 test('breakfast catalog expands with 67 photographed egg-free dishes without removing original roles',()=>{
  const breakfasts=eligible('breakfast'),newChoices=breakfasts.filter(r=>r.type!=='breakfast');
- assert.equal(breakfasts.length,243);assert.equal(newChoices.length,67);
- assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,44);
+ assert.equal(breakfasts.length,246);assert.equal(newChoices.length,67);
+ assert.equal(breakfasts.filter(r=>r.ingredients.some(([id])=>id===171287)).length,45);
  for(const r of newChoices){assert.ok(r.mealTypes.includes(r.type));assert.ok(!r.ingredients.some(([id])=>id===171287));assert.ok(r.min<=30);assert.ok(eligible(r.type).includes(r));}
  assert.ok(breakfasts.some(r=>r.id===679));assert.ok(breakfasts.some(r=>r.id===977));
  assert.ok(!eligible('breakfast',[171287]).some(r=>r.ingredients.some(([id])=>id===171287)));
@@ -558,7 +559,7 @@ test('culinary variety groups garnish variants and distinguishes actual preparat
 });
 
 test('eight independent culinary dishes have complete scaled guides, categories and distinct forms',()=>{
- const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000&&r.id<=1014);assert.equal(DATA.recipes.length,1038);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>1000&&r.id<=1014);assert.equal(DATA.recipes.length,1048);assert.deepEqual(Array.from(fresh,r=>r.id),[1001,1008,1010,1014,1002,1004,1005,1009]);
  assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,8);
  for(const r of fresh){assert.equal(culinaryProfile(r).form,r.culinaryForm);assert.equal(r.storage.reviewed,false);assert.ok(html.includes('value="category:'+r.category+'"'));assert.ok(manifest.some(m=>m.id===r.id&&m.image==='images/recipe-'+r.id+'.webp'));assert.ok(r.ingredients.every(([id,g])=>DATA.foods[id]&&g>0));}
  const byId=id=>fresh.find(r=>r.id===id);
@@ -595,4 +596,13 @@ test('third ten everyday dishes have distinct forms, scaled guides, categories a
  assert.equal(fresh.filter(r=>r.type==='breakfast'&&!r.ingredients.some(([id])=>id===171287)).length,3);
  assert.match(R.instructions(fresh[3],3).steps[1].text,/1050 мл воды/);assert.match(R.instructions(fresh[5],2).steps[2].text,/280 мл горячей воды/);assert.match(R.instructions(fresh[6],2).steps[0].text,/60 мл воды/);
  assert.equal(fresh[8].defaultServings,3);assert.equal(fresh[9].guide.family,'cold');
+});
+
+test('fourth ten everyday dishes have distinct forms, scaled guides, categories and matching photos',()=>{
+ const R=require('./recipe-instructions'),manifest=require('./recipe-images.json').recipes;const fresh=DATA.recipes.filter(r=>r.id>=1045&&r.id<=1054);
+ assert.deepEqual(Array.from(fresh,r=>r.id),[1045,1046,1047,1048,1049,1050,1051,1052,1053,1054]);assert.equal(new Set(fresh.map(r=>culinaryProfile(r).form)).size,10);
+ for(const r of fresh){assert.equal(r.storage.reviewed,false);assert.ok(html.includes('value="category:'+r.category+'"'));assert.ok(manifest.some(m=>m.id===r.id&&m.image==='images/recipe-'+r.id+'.webp'));assert.equal(SC.normalizeState({favorites:[r.id]}).favorites[0],r.id);assert.equal(DATA.recipes.filter(other=>other.ingredients.map(([id])=>id).sort((a,b)=>a-b).join(',')===r.ingredients.map(([id])=>id).sort((a,b)=>a-b).join(',')).length,1);}
+ assert.equal(fresh.filter(r=>r.type==='breakfast'&&!r.ingredients.some(([id])=>id===171287)).length,2);
+ assert.match(R.instructions(fresh[0],2).steps[0].text,/420 мл воды/);assert.match(R.instructions(fresh[3],3).steps[0].text,/1500 мл холодной воды/);assert.match(R.instructions(fresh[4],3).steps[1].text,/1200 мл воды/);
+ assert.equal(fresh[9].defaultServings,3);assert.equal(fresh[7].defaultServings,2);
 });

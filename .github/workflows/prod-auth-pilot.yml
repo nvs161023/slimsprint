@@ -1,0 +1,19 @@
+name: Production auth pilot checks
+on:
+  push:
+    branches: ['release/prod-auth-pilot']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/release/prod-auth-pilot' || github.head_ref == 'release/prod-auth-pilot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check docs/account/auth-pilot.js
+      - run: node --test scripts/prod-auth-pilot.test.cjs scripts/legal-readiness.test.cjs

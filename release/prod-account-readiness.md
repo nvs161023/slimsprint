@@ -21,6 +21,16 @@ Status: NOT READY FOR PUBLIC RELEASE. Payments remain disabled.
 - Old gateway remains in place until rollback/cleanup is reviewed; no automatic deletion.
 - Do not publish this candidate or enable payments until release checks pass.
 
-## Next action
+## Candidate CI evidence (2026-12-09)
 
-Review the release dependency manifest and deployed backend contract; then port only reviewed account changes into this branch and run CI. A successful unauthenticated smoke check is not authorization to release.
+- Candidate commit `89f5c569354b23cc177067126d0bc81245337525`; [run 48317651435](https://github.com/nvs161023/slimsprint/actions/runs/48317651435) completed successfully.
+- 99/99 functional tests, catalog consistency, account/workspace builds and both Chromium browser regressions passed. Browser tests use local mock storage and mail, not production.
+- Source snapshot contains 1098 recipes, 252 ingredients, and 1098 matching image paths. Actual deployed catalog and function code version remain unverified.
+- Production UI config remains disabled, live payment and reminders not enabled, main unchanged by this release work.
+
+## Next action: read-only cloud audit
+
+- Inspect the `$latest` versions of PROD account function `d4e9oludrca089etnfcq` and STAGE account function `d4evifqbkvc5cv77qm98` using the operator's Cloud Shell. Print only allowlisted metadata, origin and boolean checks; do not print environment variables, secret references or credentials in full.
+- Compare configured YDB document endpoint/table pairs, mail queue URLs, runtime service accounts and Lockbox bindings. Configuration separation is not yet a proof of data isolation or secret-value uniqueness.
+- Confirm deployed build provenance or prepare a separately tested version with known catalog and rollback strategy before publishing. No cloud writes, test payments or live registration until the next controlled test plan.
+

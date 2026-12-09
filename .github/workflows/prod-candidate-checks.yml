@@ -1,0 +1,26 @@
+name: SlimSprint production candidate checks
+on:
+  push:
+    branches: ['release/prod-account']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/release/prod-account' || github.head_ref == 'release/prod-account'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/legal-readiness.test.cjs scripts/account-static.test.cjs scripts/workspace-static.test.cjs docs/dev/menu/smart-cooking.test.cjs docs/dev/menu/reminders.test.cjs backend/smart-cooking/core.test.js backend/account/auth/core.test.js backend/account/auth/notifications.test.js
+      - run: node scripts/build-account-catalog.cjs --check
+      - run: node scripts/build-account-static.cjs
+      - run: node scripts/build-workspace-static.cjs
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/smart-cooking-browser.test.cjs
+      - run: node scripts/account-browser.test.cjs

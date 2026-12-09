@@ -1,7 +1,30 @@
 'use strict';
 const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {gzipSync}=require('node:zlib');const {chromium}=require('playwright');const {createHandler}=require('../backend/account/auth/core');const {validState}=require('../backend/smart-cooking/core');
 // Independent expectation from the static catalog, including all dairy ingredients.
-const recipeCatalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/dev/menu/index.html'),'utf8').match(/const DATA=(\{.*?\});/s)[1]);
+const menuDir=path.resolve(__dirname,'../docs/dev/menu');
+const menuHtml=fs.readFileSync(path.join(menuDir,'index.html'),'utf8');
+const assetList=menuHtml.match(/<script type="application\/json" id="workspace-assets">([^<]+)<\/script>/);
+let catalogSource=menuHtml;
+if(assetList){
+ const assets=JSON.parse(assetList[1]);
+ const bundles=assets.filter(x=>typeof x==='string'&&/^\.\/workspace-bundle\.[a-f0-9]{16}\.js$/.test(x));
+ assert.equal(bundles.length,1,'Expected one built workspace bundle');
+ catalogSource=fs.readFileSync(path.join(menuDir,bundles[0]),'utf8');
+}
+const catalogStart=catalogSource.indexOf('const DATA=');
+assert.ok(catalogStart>=0,'Recipe catalog missing from workspace source');
+const start=catalogStart+'const DATA='.length;
+assert.equal(catalogSource[start],'{');
+let depth=0,quote=false,escaped=false,end=start;
+for(;end<catalogSource.length;end++){
+ const c=catalogSource[end];
+ if(quote){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quote=false;}
+ else if(c==='"')quote=true;
+ else if(c==='{')depth++;
+ else if(c==='}'&&--depth===0)break;
+}
+assert.equal(depth,0,'Unbalanced recipe catalog');
+const recipeCatalog=JSON.parse(catalogSource.slice(start,end+1));
 const dairyIds=new Set([9000001,9000002,9000003,170886,172217,328841,329370,330137,330415,746766,325036,173420,173414,171241,171251,173418,173435,170859,171257,171267,173432,171284,173430]);
 const expectedDairyFreeSoups=recipeCatalog.recipes.filter(r=>r.type==='main'&&r.course==='soup'&&r.min<=30&&!r.ingredients.some(([id])=>dairyIds.has(id))).length;
 assert.ok(expectedDairyFreeSoups>0);

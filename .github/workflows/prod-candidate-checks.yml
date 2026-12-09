@@ -24,3 +24,14 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/smart-cooking-browser.test.cjs
       - run: node scripts/account-browser.test.cjs
+      - name: Package verified backend source (no deployment)
+        if: github.event_name == 'push'
+        run: bash scripts/package-prod-candidate.sh "$RUNNER_TEMP/prod-account-release"
+      - name: Upload source bundle and checksums
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-account-source-${{ github.sha }}
+          path: ${{ runner.temp }}/prod-account-release/
+          if-no-files-found: error
+          retention-days: 14

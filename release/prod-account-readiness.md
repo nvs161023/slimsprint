@@ -34,3 +34,10 @@ Status: NOT READY FOR PUBLIC RELEASE. Payments remain disabled.
 - Compare configured YDB document endpoint/table pairs, mail queue URLs, runtime service accounts and Lockbox bindings. Configuration separation is not yet a proof of data isolation or secret-value uniqueness.
 - Confirm deployed build provenance or prepare a separately tested version with known catalog and rollback strategy before publishing. No cloud writes, test payments or live registration until the next controlled test plan.
 
+
+## Cloud rollback evidence (operator screenshots, 2026-12-09)
+
+- Both environments report expected origins and demo flags, different YDB endpoint/table pairs, different queue URLs, different runtime service accounts and disjoint Lockbox secret IDs. This is configuration evidence, not proof of data isolation or secret-value uniqueness.
+- PROD runtime nodejs22, entrypoint index.handler; build SHA not recorded. Original version `d4eev7kver22f8ce0ja4` tagged `prod-before-release-20261209`.
+- Both production gateways reported pinned successfully to the rollback tag (22 integrations each); gateway specs backed up in operator Cloud Shell. Post-pin public smoke checks pending. A function tag is not a database backup.
+- Candidate packaging is source-only after successful CI; it produces a ZIP, generated npm lockfile, commit provenance and checksums. No cloud credentials, deployment, live invoices, or DB operations are involved. Packaging itself must pass before any upload to Yandex Cloud. Review the dependency lock and preserve existing runtime configuration before creating a new version. Do not update the mail worker as a side effect.

@@ -290,7 +290,9 @@ test('six-character password works, five characters and obvious guesses are reje
  const f=fixture(),email='short@example.test',pw='v7m2k9';
  await f.call('POST','/register',{email});const t=f.challenge().get('token');
  assert.equal((await f.call('POST','/verify',{email,token:t,password:'v7m2k'})).data.error,'password');
- for(const password of ['123456','qwerty','aaaaaa','ababab'])assert.equal((await f.call('POST','/verify',{email,token:t,password})).data.error,'weak_password');
+ for(const password of ['123456','qwerty','aaaaaa'])assert.equal((await f.call('POST','/verify',{email,token:t,password})).data.error,'weak_password');
+ f.advance(3600001);
+ assert.equal((await f.call('POST','/verify',{email,token:t,password:'ababab'})).data.error,'weak_password');
  assert.equal((await f.call('POST','/verify',{email,token:t,password:pw})).statusCode,200);
  const a=await f.call('POST','/login',{email,password:pw});assert.equal(a.statusCode,200);
  assert.match(a.headers['Set-Cookie'],/Max-Age=2592000; Secure; HttpOnly; SameSite=Strict$/);

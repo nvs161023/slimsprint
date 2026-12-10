@@ -3,25 +3,25 @@
   if (location.origin !== 'https://slimsprint.ru') return;
   const $ = id => document.getElementById(id);
   const fragment = new URLSearchParams(location.hash.slice(1));
-  if (!fragment.has('token') && !['verify','reset'].includes(fragment.get('action'))) return;
-  history.replaceState(null, '', location.pathname + location.search);
+  const hasChallenge=fragment.has('token')||['verify','reset'].includes(fragment.get('action'));
+  if(hasChallenge)history.replaceState(null, '', location.pathname + location.search);
   const panel=$('authPilot'), challengeForm=$('pilotChallenge'), loginForm=$('pilotLogin'), signed=$('pilotSigned');
   const status = text => { $('pilotStatus').textContent = text; };
   panel.hidden=false;
   const action=fragment.get('action'), email=fragment.get('email'), token=fragment.get('token');
-  if (!['verify','reset'].includes(action) || !email || email.length>254 ||
+  if (hasChallenge && (!['verify','reset'].includes(action) || !email || email.length>254 ||
       !/^[A-Za-z0-9_-]{43}$/.test(token||'') ||
       [...fragment.keys()].length!==3 ||
-      ['action','email','token'].some(k=>fragment.getAll(k).length!==1)) {
+      ['action','email','token'].some(k=>fragment.getAll(k).length!==1))) {
     status('Ссылка недействительна. Обратитесь в поддержку за новой ссылкой.');
     return;
   }
-  let challenge={action,email,token}, account=null, busy=false;
+  let challenge=hasChallenge?{action,email,token}:null, account=null, busy=false;
   fragment.delete('token');
-  $('pilotTitle').textContent=action==='verify'?'Подтвердите почту и задайте пароль':'Задайте новый пароль';
+  $('pilotTitle').textContent=hasChallenge?(action==='verify'?'Подтвердите почту и задайте пароль':'Задайте новый пароль'):'Вход в личный кабинет';
   $('status').textContent='Идёт проверка регистрации. Персональное меню и продажи пока закрыты.';
-  challengeForm.hidden=false;
-  const messages={invalid_link:'Ссылка недействительна или истекла. Обратитесь в поддержку за новой ссылкой.',credentials:'Неверная почта или пароль.',password:'Используйте пароль из 12–128 символов.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия не подтверждена. Войдите снова.',account_changed:'Аккаунт изменился. Войдите снова.'};
+  challengeForm.hidden=!hasChallenge;
+  const messages={invalid_link:'Ссылка недействительна или истекла. Обратитесь в поддержку за новой ссылкой.',weak_password:'Этот пароль слишком легко угадать. Выберите другой.',credentials:'Неверная почта или пароль.',password:'Используйте пароль из 6–128 символов.',rate:'Слишком много попыток. Попробуйте позже.',auth:'Сессия не подтверждена. Войдите снова.',account_changed:'Аккаунт изменился. Войдите снова.'};
   const api='https://api.slimsprint.ru';
   async function request(path,method='GET',body,id) {
     const headers={'X-SS-Request':'1'};
@@ -29,7 +29,7 @@
     if(id)headers['X-SS-Account']=id;
     const r=await fetch(api+path,{method,headers,credentials:'include',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',...(body===undefined?{}:{body:JSON.stringify(body)})});
     const data=await r.json();
-    if(!r.ok)throw Error(messages[data.error]||'Сервис временно недоступен. Попробуйте позже.');
+    if(!r.ok)throw Object.assign(Error(messages[data.error]||'Сервис временно недоступен. Попробуйте позже.'),{code:data.error,status:r.status});
     return data;
   }
   async function run(button,fn) {
@@ -43,7 +43,7 @@
     const password=challengeForm.elements.password.value,repeat=challengeForm.elements.repeat.value;
     challengeForm.elements.password.value='';challengeForm.elements.repeat.value='';
     if(password!==repeat){status('Пароли не совпадают.');return;}
-    if(password.length<12||password.length>128){status(messages.password);return;}
+    if(password.length<6||password.length>128){status(messages.password);return;}
     run(challengeForm.querySelector('button'),async()=>{
       const r=await request('/'+challenge.action,'POST',{email:challenge.email,token:challenge.token,password});
       if(r.ok!==true)throw Error('Invalid response');
@@ -54,16 +54,18 @@
   });
   loginForm.addEventListener('submit',e=>{
     e.preventDefault();if(busy)return;
-    const password=loginForm.elements.password.value;loginForm.elements.password.value='';
+    const loginEmail=loginForm.elements.email.value.trim().toLowerCase(),password=loginForm.elements.password.value;loginForm.elements.password.value='';
     run(loginForm.querySelector('button'),async()=>{
-      const r=await request('/login','POST',{email,password});
+      const r=await request('/login','POST',{email:loginEmail,password});
       if(!r.account||typeof r.account.id!=='string')throw Error('Invalid response');
       const s=await request('/session');
-      if(!s.account||s.account.id!==r.account.id||s.account.email!==email.toLowerCase())throw Error(messages.auth);
-      account=s.account;loginForm.hidden=true;signed.hidden=false;
+      if(!s.account||s.account.id!==r.account.id||s.account.email!==loginEmail)throw Error(messages.auth);
+      showAccount(s.account);
       status('Почта подтверждена. Вход и сессия работают. Персональное меню пока недоступно.');
     });
   });
+  function showAccount(value){account=value;loginForm.elements.email.value=value.email;challengeForm.hidden=true;loginForm.hidden=true;signed.hidden=false;}
+  async function restoreSession(){busy=true;status('Проверяем сохранённый вход…');try{const s=await request('/session');if(!s.account||typeof s.account.id!=='string'||typeof s.account.email!=='string')throw Error('Invalid response');showAccount(s.account);status('Вы уже вошли. Персональное меню пока недоступно.');}catch(e){loginForm.hidden=false;status(e.code==='auth'?'Войдите с почтой и паролем.':'Не удалось проверить сохранённый вход. Попробуйте войти снова.');}finally{busy=false;}}
   $('pilotLogout').addEventListener('click',()=>{
     if(!account||busy)return;
     run($('pilotLogout'),async()=>{
@@ -72,4 +74,5 @@
       account=null;signed.hidden=true;loginForm.hidden=false;status('Вы вышли из аккаунта.');
     });
   });
+  if(!hasChallenge)restoreSession();
 })();

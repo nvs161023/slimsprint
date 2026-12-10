@@ -4,12 +4,12 @@ const {test}=require('node:test');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../docs/account/auth-pilot.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../docs/account/auth-pilot-entitlement-v2.js'),'utf8');
 const token='A'.repeat(43), email='pilot@example.test';
 function fixture(hash,origin='https://slimsprint.ru',responses=[]){
  const calls=[],historyCalls=[],nodes={};
  function node(id){return nodes[id]??=( {hidden:true,textContent:'',disabled:false,events:{},elements:{email:{value:''},password:{value:'',focus(){}},repeat:{value:''}},button:{disabled:false},addEventListener(n,f){this.events[n]=f},querySelector(){return this.button}} );}
- vm.runInNewContext(source,{URLSearchParams,location:{origin,hash,pathname:'/account/',search:''},history:{replaceState(...a){historyCalls.push(a)}},document:{getElementById:node},fetch:async(url,options)=>{calls.push({url,options});const r=responses.shift();assert.ok(r,'Unexpected network call');return{ok:r.ok,status:r.status??(r.ok?200:401),json:async()=>r.data};}});
+ vm.runInNewContext(source,{URLSearchParams,AbortSignal,location:{origin,hash,pathname:'/account/',search:''},history:{replaceState(...a){historyCalls.push(a)}},document:{getElementById:node},fetch:async(url,options)=>{calls.push({url,options});const r=responses.shift();assert.ok(r,'Unexpected network call');return{ok:r.ok,status:r.status??(r.ok?200:401),json:async()=>r.data};}});
  const wait=()=>new Promise(resolve=>setImmediate(resolve));
  return{node,calls,historyCalls,wait};
 }
@@ -38,7 +38,9 @@ test('failed verification never reveals sign-in form',async()=>{
 for(const allowed of [true,false])test('workspace check confirms server entitlement '+allowed,async()=>{
  const account={id:'synthetic',email,workspaceAllowed:allowed};
  const a=fixture('',undefined,[{ok:true,data:{account}},{ok:true,data:{account}},allowed?{ok:true,data:{account:'synthetic',revision:0,workspace:null}}:{ok:false,status:403,data:{error:'access'}}]);
- await a.wait();a.node('pilotCheckWorkspace').events.click();await a.wait();
+ await a.wait();a.node('pilotCheckWorkspace').events.click();assert.match(a.node('pilotWorkspaceStatus').textContent,/Проверяем права доступа/);await a.wait();
  assert.equal(a.calls.length,3);assert.equal(a.calls[2].url,'https://api.slimsprint.ru/workspace');assert.equal(a.calls[2].options.headers['X-SS-Account'],'synthetic');assert.equal(a.calls[2].options.method,'GET');
  assert.match(a.node('pilotWorkspaceStatus').textContent,allowed?/Сервер подтвердил доступ/:/Сервер отклонил доступ/);
 });
+
+test('published HTML references new script and keeps check button disabled until handler loads',()=>{const html=fs.readFileSync(path.join(__dirname,'../docs/account/index.html'),'utf8');assert.match(html,/src="auth-pilot-entitlement-v2\.js"/);assert.match(html,/id="pilotCheckWorkspace" type="button" disabled/);});

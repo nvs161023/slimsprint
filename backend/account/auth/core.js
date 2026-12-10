@@ -6,7 +6,7 @@ const {createTestPayments}=require('./payments');
 const catalog=require('./catalog.json');
 const {promisify}=require('node:util');
 const scrypt=promisify(crypto.scrypt);
-const HOUR=3600000, DAY=24*HOUR;
+const HOUR=3600000, DAY=24*HOUR, SESSION_TTL=30*DAY;
 const COOKIE='__Host-ss_session';
 const token=()=>crypto.randomBytes(32).toString('base64url');
 const tokenOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{43}$/.test(x);
@@ -14,7 +14,10 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const safeEqual=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
 function emailOf(x){if(typeof x!=='string')return null;const e=x.trim().toLowerCase();return e.length<=254&&/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(e)&&e.split('@')[0].length<=64&&!e.includes('..')?e:null}
-function passwordOk(x){return typeof x==='string'&&x.length>=12&&x.length<=128&&Buffer.byteLength(x)<=256;}
+function passwordOk(x){return typeof x==='string'&&x.length>=6&&x.length<=128&&Buffer.byteLength(x)<=256;}
+// Reject obvious choices only when setting a password; do not lock out existing accounts.
+const commonPasswords=new Set(['123456','1234567','12345678','123456789','1234567890','654321','012345','111111','000000','121212','112233','123123','qwerty','qwerty123','asdfgh','password','password1','пароль','йцукен','abc123','abcdef','letmein','iloveyou','slimsprint']);
+function newPasswordOk(x){return passwordOk(x)&&x.trim().length>=6&&!commonPasswords.has(x.toLowerCase().trim())&&!/^(.)(\1)+$/u.test(x)&&!/^(.{1,3})\1+$/u.test(x);}
 const opts={N:32768,r:8,p:1,maxmem:64*1024*1024};
 async function hashPassword(password){const salt=crypto.randomBytes(16).toString('hex');return `scrypt-v1:${salt}:${(await scrypt(password,salt,64,opts)).toString('hex')}`;}
 async function verifyPassword(password,encoded){const parts=typeof encoded==='string'?encoded.split(':'):[];const valid=parts.length===3&&parts[0]==='scrypt-v1'&&/^[0-9a-f]{32}$/.test(parts[1])&&/^[0-9a-f]{128}$/.test(parts[2]);const hash=(await scrypt(password,valid?parts[1]:'00000000000000000000000000000000',64,opts)).toString('hex');return valid&&safeEqual(hash,parts[2]);}
@@ -137,12 +140,12 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
     if(!await rate('email:'+path+':'+email,path==='/login'?8:4,HOUR))return reply(429,{error:'rate'});
     if(path==='/register'||path==='/forgot'){await requestEmail(email,path==='/register'?'verify':'reset');return reply(202,{ok:true});}
     if(!passwordOk(b.password))return reply(400,{error:'password'});
-    if(path==='/verify'||path==='/reset'){if(!tokenOk(b.token)||!await useToken(email,path.slice(1),b.token,b.password))return reply(400,{error:'invalid_link'});return reply(200,{ok:true});}
+    if(path==='/verify'||path==='/reset'){if(!newPasswordOk(b.password))return reply(400,{error:'weak_password'});if(!tokenOk(b.token)||!await useToken(email,path.slice(1),b.token,b.password))return reply(400,{error:'invalid_link'});return reply(200,{ok:true});}
     const key=userKey(email),r=await repo.get(key),u=r?.value;
     if(!await verifyPassword(b.password,u?.password)||!u?.verified)return reply(401,{error:'credentials'});
-    await revoke(h);const t=token(),expiresAt=now()+8*HOUR;
+    await revoke(h);const t=token(),expiresAt=now()+SESSION_TTL;
     if(!await repo.cas(sessKey(t),0,{userKey:key,generation:u.generation,expiresAt},expiresAt))throw Error('session collision');
-    return reply(200,{account:publicAccount(u)},{'Set-Cookie':cookie(t,8*3600)});
+    return reply(200,{account:publicAccount(u)},{'Set-Cookie':cookie(t,SESSION_TTL/1000)});
    }
    const context=await authenticate(h);if(!context){
     // Stage-only operational heartbeat. No identifiers, settings, counts or diary data.

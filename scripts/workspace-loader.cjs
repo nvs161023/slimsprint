@@ -9,6 +9,7 @@ const loaderBody=`(function(){
   const link=document.createElement('a');link.textContent=denied?'Перейти в личный кабинет':'Повторить загрузку';link.href=denied?'../../account/':location.href;if(denied)link.target='_top';
   document.body.replaceChildren(p,link);notify();
  }
+ if(location.origin==='https://slimsprint.ru'&&!accountMode){fail('Войдите в личный кабинет, чтобы открыть персональное меню.',true);return;}
  if(accountMode){
   root.dataset.workspaceProtocol='2';root.dataset.workspaceLoading='true';
   let admitted=false;

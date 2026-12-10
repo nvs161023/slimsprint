@@ -1,14 +1,14 @@
 name: SlimSprint production candidate checks
 on:
   push:
-    branches: ['release/prod-account']
+    branches: ['release/prod-account','release/prod-account-pilot']
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   checks:
-    if: github.ref == 'refs/heads/release/prod-account' || github.head_ref == 'release/prod-account'
+    if: github.ref == 'refs/heads/release/prod-account' || github.head_ref == 'release/prod-account' || github.ref == 'refs/heads/release/prod-account-pilot' || github.head_ref == 'release/prod-account-pilot'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

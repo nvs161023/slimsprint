@@ -106,14 +106,15 @@ test('stage cache policy bounds mutable photo freshness and rejects stale or uns
 test('workspace bootstrap denies direct and unrelated frames, supports old hosts, and stops on failed dependencies',()=>{
  const vm=require('node:vm');
  const names=['smart-cooking','recipe-instructions','smart-cooking-sync','reminders-core','account-workspace','workspace-bundle'].map(n=>'./'+n+'.0123456789abcdef.js');
- function boot({mode='account=1',host,top=false,urls=names}={}){
+ function boot({mode='account=1',host,top=false,urls=names,origin='https://test.invalid'}={}){
   const nodes=[],messages=[],body=[],root={dataset:{}};
-  const location={search:'?'+mode,origin:'https://test.invalid',href:'https://test.invalid/dev/menu/?'+mode};
+  const location={search:'?'+mode,origin,href:origin+'/dev/menu/?'+mode};
   const window={};window.parent=top?window:{SlimSprintAccountBridge:host,postMessage:(...args)=>messages.push(args)};
   const document={documentElement:root,createElement:tag=>({tag,setAttribute(){}}),getElementById:()=>({textContent:JSON.stringify(urls)}),head:{append:n=>nodes.push(n)},body:{replaceChildren:(...args)=>body.push(...args)}};
   vm.runInNewContext(loaderBody,{window,document,location,URLSearchParams});
   return {nodes,messages,body,root,window};
  }
+ const productionDirect=boot({mode:'',top:true,origin:'https://slimsprint.ru'});assert.equal(productionDirect.nodes.length,0);assert.ok(productionDirect.body.length>0);
  for(const config of [{top:true},{host:{canOpen:()=>false}},{host:{canOpen:()=>{throw Error('denied')}}},{host:{open:()=>{throw Error('denied')}}}]){
   const result=boot(config);assert.equal(result.nodes.length,0);assert.equal(result.window.SlimSprintWorkspace,false);assert.equal(result.root.dataset.workspaceLoading,'false');assert.equal(result.body[1].href,'../../account/');
  }

@@ -3,10 +3,11 @@ const {createHandler,emailOf}=require('./core');
 const notifications=require('./notifications');
 const {configFromEnv}=require('./payments');
 const {createRepository}=require('./ydb');
+const {readPrivateContent}=require('./private-content');
 // The deployment bundle copies the existing validator; development uses its source unchanged.
 function diaryValidator(){try{return require('./smart-cooking-core').validState;}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;return require('../../smart-cooking/core').validState;}}
 let handler, scheduler, repository;
-exports.handler=async event=>{
+exports.handler=async (event,context)=>{
  try{
   if(!handler){
    const {DynamoDBClient,GetItemCommand,PutItemCommand}=require('@aws-sdk/client-dynamodb');
@@ -21,9 +22,9 @@ exports.handler=async event=>{
     requestHandler:{connectionTimeout:3000,requestTimeout:5000}});
    const repo=createRepository({client,table:YDB_ACCOUNT_TABLE,GetItemCommand,PutItemCommand});repository=repo;
    scheduler=ACCOUNT_DEMO==='1'&&ACCOUNT_ORIGIN==='https://stage.slimsprint.ru'?()=>notifications.tick({repo,mailer,demo:true,emailOf}):null;
-   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',testPaymentConfig:configFromEnv(process.env),onMailError:()=>console.error('Account mail enqueue failed')});
+   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',testPaymentConfig:configFromEnv(process.env),readContent:ACCOUNT_ORIGIN==='https://slimsprint.ru'&&ACCOUNT_DEMO!=='1'?readPrivateContent:null,onMailError:()=>console.error('Account mail enqueue failed')});
   }
   if(scheduler&&!notifications.isHttp(event))return notifications.runTimer({repo:repository,event,tick:scheduler});
-  return repository.withinBudget(()=>handler(event));
+  return repository.withinBudget(()=>handler(event,context));
  }catch{return {statusCode:503,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify({error:'not_configured'})};}
 };

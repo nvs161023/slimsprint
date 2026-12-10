@@ -4,6 +4,7 @@ const notifications=require('./notifications');
 const {storageFailureInfo}=require('./ydb');
 const {createTestPayments}=require('./payments');
 const catalog=require('./catalog.json');
+const {allowedFile,MAX_BYTES}=require('./private-content');
 const {promisify}=require('node:util');
 const scrypt=promisify(crypto.scrypt);
 const HOUR=3600000, DAY=24*HOUR, SESSION_TTL=30*DAY;
@@ -90,7 +91,7 @@ function validHistoryTransition(previous,next,now){
  }
  return true;
 }
-function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru',testPaymentConfig=null}){
+function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint.ru',demo=false,now=Date.now,onMailError=()=>{},notificationsEnabled=demo&&origin==='https://stage.slimsprint.ru',testPaymentConfig=null,readContent=null}){
  if(!repo||!mailer||!validDiary||typeof secret!=='string'||Buffer.byteLength(secret)<32)throw Error('Missing configuration');
  if(new URL(origin).origin!==origin||demo&&origin==='https://slimsprint.ru')throw Error('Invalid origin or demo configuration');
  const mac=x=>crypto.createHmac('sha256',secret).update(x).digest('hex');
@@ -108,7 +109,7 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
  async function queueMail(message){try{await mailer.send(message)}catch{onMailError()}}
  async function requestEmail(email,kind){const key=userKey(email);for(let n=0;n<6;n++){const r=await repo.get(key);if(kind==='verify'&&r?.value.verified||kind==='reset'&&!r?.value.verified){await queueMail({skip:true});return;}const t=token(),u=r?.value||{id:crypto.randomUUID(),email,name:'',verified:false,generation:token(),accessUntil:null};const expiresAt=now()+(kind==='verify'?24*HOUR:HOUR);const next={...u,[kind+'Token']:{hash:sha(t),expiresAt}};if(!await repo.cas(key,r?.version||0,next,null))continue;const link=origin+'/account/#'+new URLSearchParams({action:kind,email,token:t}).toString();await queueMail({email,kind,link,expiresAt});return;}throw Error('email contention');}
  async function useToken(email,kind,t,password){const key=userKey(email),r=await repo.get(key),u=r?.value,challenge=u?.[kind+'Token'];if(!challenge||challenge.expiresAt<=now()||!safeEqual(challenge.hash,sha(t))||(kind==='verify'?u.verified:!u.verified))return false;const passwordHash=await hashPassword(password);const next={...u,password:passwordHash,verified:true,generation:token()};delete next.verifyToken;delete next.resetToken;return repo.cas(key,r.version,next,null);}
- return async event=>{
+ return async (event,invocation)=>{
   const h=Object.fromEntries(Object.entries(event.headers||{}).map(([k,v])=>[k.toLowerCase(),v]));if(event.cookies&&Array.isArray(event.cookies)&&!h.cookie)h.cookie=event.cookies.join('; ');
   const method=event.httpMethod||event.requestContext?.http?.method, path=(event.path||event.rawPath||'').replace(/\/$/,'');
   // Only the exact Robokassa server callback bypasses browser CSRF headers;
@@ -159,6 +160,16 @@ function createHandler({repo,mailer,validDiary,secret,origin='https://slimsprint
    if(path==='/session'&&method==='GET')return reply(200,{account:publicAccount(u)});
    // Every account-specific operation binds to the account that opened the page, including GET.
    if(h['x-ss-account']!==u.id)return reply(409,{error:'account_changed'});
+   if(path==='/content'&&method==='GET'){
+    if(origin!=='https://slimsprint.ru'||demo||typeof readContent!=='function')return reply(404,{error:'route'});
+    if(h.origin!==origin)return reply(403,{error:'origin'});
+    if(!publicAccount(u).workspaceAllowed)return reply(403,{error:'access'});
+    const q=event.queryStringParameters||{},multi=event.multiValueQueryStringParameters;
+    if(!obj(q)||Object.keys(q).length!==1||!allowedFile(q.file)||multi&&(Object.keys(multi).length!==1||!Array.isArray(multi.file)||multi.file.length!==1||multi.file[0]!==q.file))return reply(400,{error:'file'});
+    const data=await readContent(q.file,invocation);
+    if(!Buffer.isBuffer(data)||data.length===0||data.length>MAX_BYTES)return reply(503,{error:'unavailable'});
+    return {statusCode:200,headers:{...headers,'Content-Type':'application/octet-stream','Cache-Control':'private, no-store','Content-Disposition':'attachment','Content-Security-Policy':"default-src 'none'; sandbox"},isBase64Encoded:true,body:data.toString('base64')};
+   }
    if(path==='/payment/checkout'&&method==='POST'){
     if(!testPayments)return reply(404,{error:'route'});
     const r=await testPayments.checkout(context,b);

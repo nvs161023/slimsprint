@@ -1,0 +1,1 @@
+{"name":"slimsprint-account-auth","version":"1.0.0","private":true,"main":"index.js","engines":{"node":">=22"},"dependencies":{"@aws-sdk/client-dynamodb":"^3.600.0","nodemailer":"^7.0.0","@aws-sdk/client-sqs":"^3.600.0"},"scripts":{"test":"node --test core.test.js"}}

@@ -64,14 +64,32 @@
       status('Почта подтверждена. Вход и сессия работают. Персональное меню пока недоступно.');
     });
   });
-  function showAccount(value){account=value;loginForm.elements.email.value=value.email;challengeForm.hidden=true;loginForm.hidden=true;signed.hidden=false;}
+  function showAccount(value){account=value;loginForm.elements.email.value=value.email;challengeForm.hidden=true;loginForm.hidden=true;signed.hidden=false;$('pilotEmail').textContent=value.email;$('pilotAccess').textContent=value.workspaceAllowed===true?'Персональный доступ активирован.':'Персональный доступ не активирован.';$('pilotWorkspaceStatus').textContent='';}
+  $('pilotCheckWorkspace').addEventListener('click',()=>{
+    if(!account||busy)return;
+    const id=account.id;
+    run($('pilotCheckWorkspace'),async()=>{
+      const s=await request('/session');
+      if(!s.account||s.account.id!==id)throw Error(messages.account_changed);
+      showAccount(s.account);
+      try{
+        const r=await request('/workspace','GET',undefined,id);
+        if(r.account!==id||s.account.workspaceAllowed!==true||!Number.isSafeInteger(r.revision)||r.revision<0)throw Error('Unexpected workspace response');
+        $('pilotWorkspaceStatus').textContent='Сервер подтвердил доступ к персональному кабинету.';
+      }catch(e){
+        if(e.status===403&&e.code==='access'&&s.account.workspaceAllowed===false){$('pilotWorkspaceStatus').textContent='Сервер отклонил доступ: подписка не активна. Защита работает.';}
+        else{$('pilotWorkspaceStatus').textContent='Проверка доступа не пройдена. Обратитесь в поддержку.';throw e;}
+      }
+      status('Проверка завершена.');
+    });
+  });
   async function restoreSession(){busy=true;status('Проверяем сохранённый вход…');try{const s=await request('/session');if(!s.account||typeof s.account.id!=='string'||typeof s.account.email!=='string')throw Error('Invalid response');showAccount(s.account);status('Вы уже вошли. Персональное меню пока недоступно.');}catch(e){loginForm.hidden=false;status(e.code==='auth'?'Войдите с почтой и паролем.':'Не удалось проверить сохранённый вход. Попробуйте войти снова.');}finally{busy=false;}}
   $('pilotLogout').addEventListener('click',()=>{
     if(!account||busy)return;
     run($('pilotLogout'),async()=>{
       const r=await request('/logout','POST',{},account.id);
       if(r.ok!==true)throw Error('Invalid response');
-      account=null;signed.hidden=true;loginForm.hidden=false;status('Вы вышли из аккаунта.');
+      account=null;signed.hidden=true;$('pilotEmail').textContent='';$('pilotAccess').textContent='';$('pilotWorkspaceStatus').textContent='';loginForm.hidden=false;status('Вы вышли из аккаунта.');
     });
   });
   if(!hasChallenge)restoreSession();

@@ -1,0 +1,19 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const crypto=require('node:crypto');
+const {createHandler}=require('./core');const {createYdbRepository}=require('./ydb');
+const auth={secret:'0123456789abcdef0123456789abcdef',issuer:'issuer',audience:'smart-cooking'};
+const now=()=>1700000000000;const epoch=now()/1000;
+function token(sub,extra={}){const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');const p=enc({alg:'HS256',typ:'JWT'})+'.'+enc({sub,iss:auth.issuer,aud:auth.audience,iat:epoch,exp:epoch+300,...extra});return 'Bearer '+p+'.'+crypto.createHmac('sha256',auth.secret).update(p).digest('base64url')}
+const s={version:2,plans:{},checks:{},ratings:{},prepared:{},pantry:{},purchased:{},purchases:{},weights:[]};
+test('auth, user isolation, optimistic concurrency, validation and CORS',async()=>{
+ const storage=new Map();const repo={get:async u=>storage.get(u),compareAndSet:async(u,r,n)=>{if((storage.get(u)?.revision||0)!==r)return false;storage.set(u,n);return true}};const h=createHandler({repo,auth,now});
+ const call=(method,sub,body,headers={})=>h({httpMethod:method,headers:{authorization:sub&&token(sub),...headers},body:body&&JSON.stringify({account:sub,...body})});
+ assert.equal((await call('GET')).statusCode,401);assert.equal((await call('GET','a',null,{authorization:token('a',{exp:epoch})})).statusCode,401);assert.equal((await call('GET','a',null,{authorization:token('a',{aud:'other'})})).statusCode,401);assert.equal((await call('GET','a',null,{origin:'https://evil.invalid'})).statusCode,403);
+ assert.equal((await call('PUT','a',{revision:0,state:s})).statusCode,200);assert.equal((await call('PUT','a',{revision:0,state:s})).statusCode,409);assert.equal(JSON.parse((await call('GET','b')).body).revision,0);assert.equal(JSON.parse((await call('GET','a')).body).revision,1);assert.equal((await call('PUT','a',{revision:1,state:{...s,pantry:{bad:8}}})).statusCode,400);assert.equal((await call('PUT','a',{revision:1,account:'b',state:s})).statusCode,400);assert.equal((await call('PUT','a',{revision:1,state:s})).statusCode,200);
+});
+test('YDB adapter passes per-user key, consistent read and version CAS condition',async()=>{
+ const sent=[];class Get{constructor(input){this.input=input}}class Put{constructor(input){this.input=input}}
+ const client={send:async cmd=>{sent.push(cmd.input);return cmd instanceof Get?{Item:{revision:{N:'2'},state:{S:'{}'}}}:{} }};
+ const repo=createYdbRepository({client,table:'Ledger',GetItemCommand:Get,PutItemCommand:Put});assert.equal((await repo.get('a')).revision,2);assert.equal(sent[0].Key.user_id.S,'a');assert.equal(sent[0].ConsistentRead,true);assert.equal(await repo.compareAndSet('a',0,{revision:1,state:s}),true);assert.equal(sent[1].ConditionExpression,'attribute_not_exists(user_id)');await repo.compareAndSet('a',1,{revision:2,state:s});assert.equal(sent[2].ExpressionAttributeValues[':expected'].N,'1');
+ client.send=async()=>{const e=new Error();e.name='ConditionalCheckFailedException';throw e};assert.equal(await repo.compareAndSet('a',1,{revision:2,state:s}),false);
+});

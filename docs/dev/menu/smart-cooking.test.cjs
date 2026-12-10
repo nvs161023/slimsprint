@@ -1,0 +1,60 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const SC=require('./smart-cooking');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const code=html.slice(html.indexOf('const DATA='),html.indexOf('const $=id'));
+const env=vm.createContext({validateEnergy:k=>{if(k<1500||k>3500)throw Error('energy')}});
+vm.runInContext(code+';globalThis.api={DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor}',env);
+const {DATA,plan,cookingGroups,batchLimit,nutrition,sumMeals,courseFor}=env.api;
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+const recipe={id:9,ingredients:[[1,100],[2,50]],storage:{reviewed:true,maxPortions:3,maxFridgeHours:48,policy:'cooked-leftovers-48h-v1'}};
+const m={recipe,scale:1};const days=[[{free:true,k:1},m],[{free:true,k:1},m],[{free:true,k:1},m]];const groups=cookingGroups(days,'3'),g=groups[0];
+test('pantry, purchases, preparation, consumption and reversible discard are accounted exactly once',()=>{
+ const s=SC.normalizeState({});s.pantry[SC.foodKey(0,1)]=100;
+ SC.registerPurchase(s,0,1,200);assert.equal(SC.balance(s,0,days,groups)[1].toBuy,0);
+ SC.setPrepared(s,0,g,days,true);SC.setPrepared(s,0,g,days,true);
+ let row=SC.balance(s,0,days,groups)[1];assert.equal(row.used,300);assert.equal(row.remaining,0);
+ SC.setConsumed(s,0,0,1,m,true,groups,days);SC.setConsumed(s,0,0,1,m,true,groups,days);
+ assert.equal(SC.balance(s,0,days,groups)[1].used,300);assert.equal(SC.portionState(s,0,g,days).remaining,2);
+ SC.discard(s,0,g,days,1);SC.discard(s,0,g,days,1);assert.equal(SC.discard(s,0,g,days,1),false);
+ assert.throws(()=>SC.setConsumed(s,0,1,1,m,true,groups,days));assert.throws(()=>SC.setPrepared(s,0,g,days,false));
+ SC.discard(s,0,g,days,-1);SC.discard(s,0,g,days,-1);SC.setConsumed(s,0,0,1,m,false,groups,days);
+ SC.setPrepared(s,0,g,days,false);assert.equal(SC.balance(s,0,days,groups)[1].remaining,300);
+ SC.undoPurchase(s,0,1);assert.equal(SC.balance(s,0,days,groups)[1].toBuy,200);
+});
+test('unprepared consumption debits one portion and is reconciled on later preparation',()=>{
+ const s=SC.normalizeState({});SC.setConsumed(s,0,0,1,m,true,groups,days);assert.equal(SC.balance(s,0,days,groups)[1].used,100);
+ SC.setPrepared(s,0,g,days,true);assert.equal(SC.balance(s,0,days,groups)[1].used,300);
+ assert.equal(SC.balance(s,1,days,groups)[1].used,0);assert.equal(SC.weekHasActivity(s,0),true);assert.equal(SC.weekHasActivity(s,1),false);
+});
+test('persistence rollback, migration, and reload',()=>{
+ const s=SC.normalizeState({purchased:{'[0,"1",100]':true,'[0,"1",200]':true},pantry:{'[0,"1"]':15}});
+ assert.equal(SC.balance(s,0,days,groups)[1].purchased,200);
+ const snapshot=JSON.stringify(s);assert.throws(()=>SC.transact(s,()=>SC.setPrepared(s,0,g,days,true),()=>false));assert.equal(JSON.stringify(s),snapshot);
+ SC.transact(s,()=>SC.setPrepared(s,0,g,days,true),()=>true);assert.equal(SC.balance(SC.normalizeState(JSON.parse(JSON.stringify(s))),0,days,groups)[1].used,300);
+});
+test('verified storage and generator groups respect span, course and free slots',()=>{
+ const reviewed=DATA.recipes.filter(r=>batchLimit(r)>1);assert.equal(reviewed.length,130);
+ for(const c of ['1','2','3','mixed']){
+  const d=plan(2000,3,[],[],0,6,2,[],'mixed','second',999,'normal',{},c);const gs=cookingGroups(d,c);
+  for(const g of gs){assert.ok(g.count<=batchLimit(g.recipe));assert.ok(g.count<=(c==='mixed'?(g.slot===1?2:1):g.slot===1||g.slot===2?+c:1));assert.ok(g.end<7)}
+  if(c!=='1')assert.ok(gs.some(g=>g.count>1),`no batching for ${c}`);
+  for(let i=0;i<d.length;i++){const day=d[i];near(sumMeals(day).k+day.reduce((a,m)=>a+(m.free?m.k:0),0),2000);for(let j of [1,2])if(!day[j].free)assert.equal(day[j].recipe.course,courseFor(j,'mixed',i,'second',c))}
+ }
+ assert.equal(cookingGroups(plan(2000,3,[],[],4,6,2,[],'mixed','second',999,'normal',{},'3'),'3').every(g=>g.end<=1),true);
+});
+test('blocked ingredients respected',()=>{
+ const d=plan(2000,3,[171077],[],0,6,2,[],'mixed','second',999,'normal',{},'3');assert.ok(d.flat().every(m=>m.free||m.recipe.ingredients.every(([id])=>id!==171077)));
+});
+test('safe energy guard rejects unsafe manual goals and caps estimated deficit',()=>{
+ let saved=null;const ctx=vm.createContext({storedProfile:()=>saved});
+ const floor=html.slice(html.indexOf('function energyFloor('),html.indexOf('function hydratePlan('));
+ const est=html.slice(html.indexOf('function estimate('),html.indexOf("const PROFILE='slimsprint-profile-v1'"));
+ vm.runInContext(floor+est+';globalThis.energy={energyFloor,validateEnergy,estimate}',ctx);
+ const api=ctx.energy;assert.equal(api.energyFloor(null),1500);assert.throws(()=>api.validateEnergy(1400));
+ saved={ps:'m',pa:'35',ph:'180',pw:'120',pac:'1.725'};const r=api.estimate('m',35,180,120,1.725,'loss');assert.ok(r.k>=1500);assert.ok(r.tdee-r.k<=500);assert.throws(()=>api.validateEnergy(r.tdee-700));
+ saved={ps:'f',pa:'35',ph:'165',pw:'80',pac:'1.375'};assert.ok(api.energyFloor(saved)>=1200);assert.throws(()=>api.validateEnergy(1100));
+});

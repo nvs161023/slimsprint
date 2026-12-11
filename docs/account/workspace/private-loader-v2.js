@@ -33,12 +33,25 @@
   const exact=(text,from,to)=>{if(text.split(from).length!==2)throw Error('Unexpected release structure');return text.replace(from,to);};
   const privateWorkspaceScript=exact(decode(loaded['account-workspace.js']),"document.querySelector('[data-panel=profile]').append(exportButton);","/* Regular export is available in Account > My data and privacy. */");
   loaded['account-workspace.js']=new TextEncoder().encode(privateWorkspaceScript);
+  // Approximate level teaspoon weights (USDA SR Legacy household portions).
+  const measureSource = `const spiceTeaspoonGrams={170922:1.8,170923:2.1,170931:2.3,171320:2.6,171329:2.3};
+  function ingredientGrams(n){if(!Number.isFinite(n)||n<0)throw Error('Invalid ingredient mass');if(n===0)return '0 г';if(n<0.01)return 'менее 0,01 г';const digits=n<10?2:0;return Number(n.toFixed(digits)).toLocaleString('ru-RU',{useGrouping:false})+' г'}
+  function ingredientMeasure(id,n){const weight=ingredientGrams(n),density=spiceTeaspoonGrams[id];if(!density||!n)return weight;const tsp=n/density;if(tsp<0.1875)return 'щепотка (≈ '+weight+')';const quarters=Math.max(1,Math.round(tsp*4)),whole=Math.floor(quarters/4),fraction=['','¼','½','¾'][quarters%4];const amount=(whole?String(whole)+(fraction?' ':''):'')+fraction;return '≈ '+amount+' ч. л. ('+weight+')'}`;
+  let instructions=decode(loaded['recipe-instructions.js']);
+  instructions=exact(instructions,"const grams=n=>Math.round(n*10)/10+' г';",measureSource+"\n  const grams=ingredientGrams;");
+  instructions=exact(instructions,"kitchenLabels[k]+' — '+grams(n)","kitchenLabels[k]+' — '+ingredientMeasure(k,n)");
+  instructions=exact(instructions,"return {instructions};","return {instructions,ingredientMeasure};");
+  loaded['recipe-instructions.js']=new TextEncoder().encode(instructions);
   const replace=(a,b,count=1)=>{if(html.split(a).length-1!==count)throw Error('Unexpected release structure');html=html.split(a).join(b);};
   replace('<html lang="ru">','<html lang="ru" data-workspace-loading="true">');
   replace('href="account-workspace.css"','href="'+makeURL(loaded['account-workspace.css'],'text/css')+'"');
   for(const name of Object.keys(release).filter(n=>n.endsWith('.js')))replace('src="./'+name+'"','src="'+makeURL(loaded[name],'text/javascript')+'"');
   replace("fetch('./recipe-images.json')","fetch("+JSON.stringify(makeURL(loaded['recipe-images.json'],'application/json'))+")");
   replace('img.src=photo','window.SlimSprintPrivatePhoto(img,photo)',5);
+  replace("round(grams*scale)+' г'","window.SlimSprintRecipes.ingredientMeasure(id,grams*scale)");
+  replace("round(g*m.scale)+' г'","window.SlimSprintRecipes.ingredientMeasure(id,g*m.scale)");
+  replace("round(grams*best.scale)+' г'","window.SlimSprintRecipes.ingredientMeasure(id,grams*best.scale)");
+  replace("(Math.round(g*servings*10)/10)+' г'","window.SlimSprintRecipes.ingredientMeasure(id,g*servings)");
   // Filter choices by actual recipe availability, preserving only eligible IDs in mixed groups.
   replace("function syncPreferences(){","function availablePreferenceIds(ids){const exclusions=blocked(),cap=+$('maxCook').value||999;return ids.filter(id=>!selectedExclusions.has(id)&&preferenceRecipeCount([id],exclusions,cap)>0)}\nfunction syncPreferences(){for(const id of chosenPreferences)if(!availablePreferenceIds([id]).length)chosenPreferences.delete(id);");
   replace("const ids=input.value.split(',').map(Number),n=ids.filter(id=>chosenPreferences.has(id)).length,total=+input.dataset.total,available=preferenceRecipeCount(ids,exclusions,cap);input.checked=n===ids.length;input.indeterminate=n>0&&n<ids.length;input.disabled=total===0&&n===0;const description=total===0?'Нет рецептов в каталоге':available===0?'Нет рецептов по текущим фильтрам':available+' рецептов по текущим фильтрам';input.setAttribute('aria-description',description);input.parentElement.querySelector('.pref-count').textContent=total===0?'нет рецептов':String(available)","const ids=availablePreferenceIds(input.value.split(',').map(Number)),n=ids.filter(id=>chosenPreferences.has(id)).length,available=preferenceRecipeCount(ids,exclusions,cap);input.checked=ids.length>0&&n===ids.length;input.indeterminate=n>0&&n<ids.length;input.disabled=!available;const label=input.parentElement;label.hidden=!available||(label.parentElement.id==='prefFoods'&&!label.textContent.toLocaleLowerCase('ru').includes($('prefSearch').value.trim().toLocaleLowerCase('ru')));input.removeAttribute('aria-description');label.querySelector('.pref-count').textContent=''");

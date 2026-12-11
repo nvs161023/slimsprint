@@ -4,12 +4,12 @@ const {test}=require('node:test');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../docs/account/auth-pilot-entitlement-v2.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../docs/account/auth-pilot-content-v3.js'),'utf8');
 const token='A'.repeat(43), email='pilot@example.test';
-function fixture(hash,origin='https://slimsprint.ru',responses=[]){
+function fixture(hash,origin='https://slimsprint.ru',responses=[],code=source){
  const calls=[],historyCalls=[],nodes={};
  function node(id){return nodes[id]??=( {hidden:true,textContent:'',disabled:false,events:{},elements:{email:{value:''},password:{value:'',focus(){}},repeat:{value:''}},button:{disabled:false},addEventListener(n,f){this.events[n]=f},querySelector(){return this.button}} );}
- vm.runInNewContext(source,{URLSearchParams,AbortSignal,location:{origin,hash,pathname:'/account/',search:''},history:{replaceState(...a){historyCalls.push(a)}},document:{getElementById:node},fetch:async(url,options)=>{calls.push({url,options});const r=responses.shift();assert.ok(r,'Unexpected network call');return{ok:r.ok,status:r.status??(r.ok?200:401),json:async()=>r.data};}});
+ vm.runInNewContext(code,{URLSearchParams,AbortSignal,TextEncoder,crypto:require('node:crypto').webcrypto,location:{origin,hash,pathname:'/account/',search:''},history:{replaceState(...a){historyCalls.push(a)}},document:{getElementById:node},fetch:async(url,options)=>{calls.push({url,options});const r=responses.shift();assert.ok(r,'Unexpected network call');return{ok:r.ok,status:r.status??(r.ok?200:401),headers:{get:k=>k==='content-type'?(r.bytes?'application/octet-stream':'application/json'):k==='cache-control'?'private, no-store':null},json:async()=>r.data,arrayBuffer:async()=>Uint8Array.from(r.bytes).buffer};}});
  const wait=()=>new Promise(resolve=>setImmediate(resolve));
  return{node,calls,historyCalls,wait};
 }
@@ -43,4 +43,32 @@ for(const allowed of [true,false])test('workspace check confirms server entitlem
  assert.match(a.node('pilotWorkspaceStatus').textContent,allowed?/Сервер подтвердил доступ/:/Сервер отклонил доступ/);
 });
 
-test('published HTML references new script and keeps check button disabled until handler loads',()=>{const html=fs.readFileSync(path.join(__dirname,'../docs/account/index.html'),'utf8');assert.match(html,/src="auth-pilot-entitlement-v2\.js"/);assert.match(html,/id="pilotCheckWorkspace" type="button" disabled/);});
+test('published HTML references new script and keeps check button disabled until handler loads',()=>{const html=fs.readFileSync(path.join(__dirname,'../docs/account/index.html'),'utf8');assert.match(html,/src="auth-pilot-content-v3\.js"/);assert.match(html,/id="pilotCheckWorkspace" type="button" disabled/);});
+
+test('closed content check confirms anonymous and subscription denial for both files',async()=>{
+ const account={id:'synthetic',email,workspaceAllowed:false},deny={ok:false,status:403,data:{error:'access'}};
+ const a=fixture('',undefined,[{ok:true,data:{account}},{ok:true,data:{account}},{ok:false,status:401,data:{error:'auth'}},deny,deny]);
+ await a.wait();a.node('pilotCheckContent').events.click();await a.wait();
+ assert.match(a.node('pilotContentStatus').textContent,/HTML и фото не выдаются без подписки/);
+ assert.equal(a.calls[2].options.credentials,'omit');assert.equal(a.calls[3].options.credentials,'include');
+ assert.equal(a.calls[3].options.headers['X-SS-Account'],'synthetic');
+ assert.equal(a.calls[4].url,'https://api.slimsprint.ru/content?file=images%2Frecipe-1.webp');
+});
+test('binary content validates actual Git blob hashes and rejects corrupted bytes',async()=>{
+ const account={id:'synthetic',email,workspaceAllowed:true},crypto=require('node:crypto');
+ const aBytes=Buffer.from('fixture html'),bBytes=Buffer.from('fixture photo');
+ function gitHash(b){return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');}
+ const code=source.replace("size:2005567,sha:'6c5584a46cca6a30cfbae34700bf0adb414add8e'","size:"+aBytes.length+",sha:'"+gitHash(aBytes)+"'").replace("size:92938,sha:'f0c0341bab3bf3feb7fcedef74720cd2c2e1047c'","size:"+bBytes.length+",sha:'"+gitHash(bBytes)+"'");
+ for(const corrupt of [false,true]){
+  const a=fixture('',undefined,[{ok:true,data:{account}},{ok:true,data:{account}},{ok:false,status:401,data:{error:'auth'}},{ok:true,bytes:aBytes},{ok:true,bytes:corrupt?Buffer.alloc(bBytes.length):bBytes}],code);
+  await a.wait();a.node('pilotCheckContent').events.click();
+  for(let i=0;i<100&&a.node('pilotCheckContent').disabled;i++)await new Promise(r=>setTimeout(r,5));
+  assert.match(a.node('pilotContentStatus').textContent,corrupt?/Контрольная сумма файла не совпадает/:/HTML и фото получены/);
+ }
+});
+test('unexpected success for anonymous request fails closed',async()=>{
+ const account={id:'synthetic',email,workspaceAllowed:true};
+ const a=fixture('',undefined,[{ok:true,data:{account}},{ok:true,data:{account}},{ok:true,bytes:[1]}]);
+ await a.wait();a.node('pilotCheckContent').events.click();await a.wait();
+ assert.match(a.node('pilotContentStatus').textContent,/не пройдена/);assert.equal(a.calls.length,3);
+});

@@ -1,19 +1,19 @@
 name: Production auth pilot checks
 on:
   push:
-    branches: ['fix/entitlement-button-cache']
+    branches: ['release/prod-content-browser-check']
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   checks:
-    if: github.ref == 'refs/heads/fix/entitlement-button-cache' || github.head_ref == 'fix/entitlement-button-cache'
+    if: github.ref == 'refs/heads/release/prod-content-browser-check' || github.head_ref == 'release/prod-content-browser-check'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check docs/account/auth-pilot-entitlement-v2.js
+      - run: node --check docs/account/auth-pilot-content-v3.js
       - run: node --test scripts/prod-auth-pilot.test.cjs scripts/legal-readiness.test.cjs

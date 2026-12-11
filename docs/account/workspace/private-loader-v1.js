@@ -27,6 +27,7 @@
   // Limit cloud concurrency; fetch only the small runtime files and the one HTML bundle.
   await Promise.all(Array.from({length:3},async()=>{while(names.length){const name=names.shift();loaded[name]=await get(name);}}));
   if(bridge.canOpen(window)!==true)throw Error('Account changed');
+  const needsReview=bridge.requiresHealthReview(window)===true;
   const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
   let html=decode(loaded['index.html']);
   const replace=(a,b,count=1)=>{if(html.split(a).length-1!==count)throw Error('Unexpected release structure');html=html.split(a).join(b);};
@@ -35,6 +36,12 @@
   for(const name of Object.keys(release).filter(n=>n.endsWith('.js')))replace('src="./'+name+'"','src="'+makeURL(loaded[name],'text/javascript')+'"');
   replace("fetch('./recipe-images.json')","fetch("+JSON.stringify(makeURL(loaded['recipe-images.json'],'application/json'))+")");
   replace('img.src=photo','window.SlimSprintPrivatePhoto(img,photo)',5);
+  // First-time review is part of the actual profile, never a separate access screen.
+  if(needsReview){
+   replace('<form id="profileForm">','<form id="profileForm"><fieldset class="health-checks" id="ssInitialHealthReview"><legend>Условия участия</legend><p>Автоматический план подходит совершеннолетним без состояний, требующих индивидуального питания. При беременности, грудном вскармливании, расстройствах пищевого поведения (в том числе в прошлом) или заболеваниях, требующих лечебной диеты, обратитесь к специалисту. Это не медицинская услуга.</p><label><input id="ssInitialHealthAck" type="checkbox" required autocomplete="off"> Мне исполнилось 18 лет, перечисленные ограничения ко мне не относятся.</label><small>Ответ не сохраняется и не отправляется на сервер.</small></fieldset>');
+   replace("!window.SlimSprintWorkspace&&!document.getElementById('demoHealthAck')?.checked||","!window.SlimSprintWorkspace&&!document.getElementById('demoHealthAck')?.checked||!document.getElementById('ssInitialHealthAck')?.checked||");
+   replace("$('healthNotice').hidden=!healthRestriction();","$('healthNotice').hidden=!['pregnancy','pspecial','medicalDiet'].some(id=>$(id).checked);");
+  }
   replace("revealWorkspace();document.documentElement.dataset.workspaceReady='true';","revealWorkspace();document.documentElement.dataset.workspaceLoading='false';document.documentElement.dataset.workspaceReady='true';");
   replace("'./reminders-sw.js'","'/account/workspace/reminders-sw-v1.js'",2);
   // Static trusted release; forbid arbitrary network and nested frames. No public catalog files.

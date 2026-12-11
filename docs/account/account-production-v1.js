@@ -82,7 +82,7 @@
  window.addEventListener('beforeunload',e=>{listTabDrafts(null);if(workspaceDirty()||tabDrafts.size){e.preventDefault();e.returnValue='';}});
  let healthChanged=false,healthReviewRequired=false,manualOpen=false,autoAttempt=null,autoTimer=null,frameContentController=null;
  function scheduleAutoOpen(force=false){if(!account?.workspaceAllowed||frame||pendingLaunch)return;const id=account.id,g=epoch,key=g+':'+id;if(!force&&autoAttempt===key)return;autoAttempt=key;clearTimeout(autoTimer);const run=()=>{if(epoch!==g||account?.id!==id||!account.workspaceAllowed||frame||pendingLaunch)return;if(busy){autoTimer=setTimeout(run,80);return;}action(openWorkspace);};autoTimer=setTimeout(run,0);}
- function updateHealthGate(){const ok=$('workspaceHealthAck').checked;$('openWorkspace').disabled=!account?.workspaceAllowed||!ok;$('openWorkspace').hidden=!account?.workspaceAllowed||!manualOpen||!ok;$('workspaceHealthWarning').hidden=ok;$('healthConfirmed').hidden=!ok;}
+ function updateHealthGate(){$('openWorkspace').disabled=!account?.workspaceAllowed;$('openWorkspace').hidden=!account?.workspaceAllowed||!manualOpen;$('workspaceHealthWarning').hidden=true;$('healthConfirmed').hidden=true;}
  function resetHealthGate(){healthChanged=false;$('workspaceHealthAck').checked=false;$('paymentHealthAck').checked=false;updateHealthGate();}
  $('workspaceHealthAck').addEventListener('change',()=>{updateHealthGate();if($('workspaceHealthAck').checked){healthReviewRequired=false;scheduleAutoOpen(true);}});$('recheckHealth').onclick=()=>{healthReviewRequired=true;resetHealthGate();};resetHealthGate();
  function launchStatus(text){const note=$('workspaceLaunchStatus');if(note)note.textContent=text;}
@@ -94,7 +94,7 @@
   if(current!==frame)return;
   $('frameHost').setAttribute('aria-busy',String(loading));if($('workspaceLoading'))$('workspaceLoading').hidden=!loading;current.inert=loading;
  }
- function focusAccount(){setTimeout(()=>{if(!account||frame||helpDialog?.open)return;const target=account.workspaceAllowed&&$('workspaceHealthAck').checked?$('openWorkspace'):$('profileForm').elements.name;target?.focus?.({preventScroll:false});},0);}
+ function focusAccount(){setTimeout(()=>{if(!account||frame||helpDialog?.open)return;const target=account.workspaceAllowed&&manualOpen?$('openWorkspace'):$('profileForm').elements.name;target?.focus?.({preventScroll:false});},0);}
  function frameFailed(current){
   if(current!==frame)return;const kept=closeFrame(false,true);manualOpen=true;updateHealthGate();const message='Не удалось загрузить интерфейс кабинета. Проверьте подключение и откройте кабинет снова.'+recoveryMessage(kept);
   launchStatus(message);status(message);focusAccount();
@@ -153,9 +153,10 @@
  function snapshotError(e,id,generation,f){if(account?.id===id&&epoch===generation&&frame?.contentWindow===f&&['auth','account_changed','access'].includes(e.code))lost(e);throw e;}
  function bound(id,generation,f){if(!account||account.id!==id||epoch!==generation||!frame||frame.contentWindow!==f)throw error('Аккаунт изменился. Откройте личное меню снова.','account_changed');}
  function checkWorkspace(r,id){if(r.account!==id||!Number.isSafeInteger(r.revision)||r.revision<0||!('workspace'in r))throw error(messages.account_changed,'account_changed');return r;}
- function canOpenWorkspace(f){return !!(frame&&frame.contentWindow===f&&account?.workspaceAllowed&&initial&&$('workspaceHealthAck').checked);}
+ function canOpenWorkspace(f){return !!(frame&&frame.contentWindow===f&&account?.workspaceAllowed&&initial);}
  Object.defineProperty(window,'SlimSprintAccountBridge',{configurable:false,writable:false,value:Object.freeze({
   canOpen(f){return canOpenWorkspace(f);},
+  requiresHealthReview(f){if(!canOpenWorkspace(f))throw error(messages.auth,'auth');return healthReviewRequired||!initial.workspace?.profile;},
   async readAsset(f,name){
    if(!canOpenWorkspace(f)||typeof name!=='string'||!(/^(?:index\.html|recipe-images\.json|account-workspace\.css|account-workspace\.js|recipe-instructions\.js|reminders-core\.js|smart-cooking-sync\.js|smart-cooking\.js|images\/recipe-[1-9][0-9]{0,6}\.webp)$/.test(name)))throw error(messages.access,'access');
    const id=account.id,g=epoch,signal=frameContentController?.signal;bound(id,g,f);
@@ -233,7 +234,7 @@
   try{
    const r=checkWorkspace(await request('/workspace','GET',undefined,id,launch.controller.signal),id);
    if(pendingLaunch!==launch||launch.controller.signal.aborted||g!==epoch||account?.id!==id)return;
-   finishLaunch(launch);if(r.workspace?.profile&&!healthReviewRequired&&!healthChanged){$('workspaceHealthAck').checked=true;updateHealthGate();}if(!$('workspaceHealthAck').checked){launchStatus('Перед первым составлением меню подтвердите условия участия.');return;}
+   finishLaunch(launch);
    initial=r;const current=document.createElement('iframe');frame=current;frameContentController=new AbortController();current.title='Персональное меню и дневник';current.src='./workspace/?account=1';current.addEventListener('load',()=>checkFrameReady(current));
    watchFrame(current);$('frameHost').append(current);$('workspacePanel').hidden=false;document.body.classList.add('workspace-open');status('Загружаем интерфейс кабинета…');setTimeout(()=>{if(frame===current&&!helpDialog?.open)$('closeWorkspace').focus?.();},0);
   }catch(e){if(launch.controller.signal.aborted||g!==epoch||account?.id!==id)return;manualOpen=true;updateHealthGate();launchStatus(e.message);lost(e);}

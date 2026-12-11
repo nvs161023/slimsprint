@@ -80,14 +80,21 @@ async function ready(page){
   f=await fixture(browser,{allowed:true,workspace:null});
   try{
    await f.page.goto(ORIGIN+'/account/');
-   await f.page.locator('#workspaceHealthAck').waitFor({state:'visible'});
-   await f.page.waitForFunction(()=>document.querySelector('#workspaceLaunchStatus').textContent.includes('Перед первым составлением'));
-   assert.equal(f.calls.filter(c=>c.path==='/content').length,0);
+   const frame=await ready(f.page);
    assert.equal(await f.page.locator('#openWorkspace').isVisible(),false);
-   await f.page.locator('#workspaceHealthAck').check();const frame=await ready(f.page);
+   assert.equal(await f.page.locator('#workspaceHealthWarning').isVisible(),false);
    assert.equal(await frame.locator('#profileForm').isVisible(),true);
+   assert.equal(await frame.locator('#ssInitialHealthAck').isVisible(),true);
+   await frame.locator('#ps').selectOption('m');await frame.locator('#pa').fill('40');await frame.locator('#ph').fill('175');await frame.locator('#pw').fill('80');
+   await frame.locator('#profileForm button').click();
+   assert.equal(f.calls.filter(c=>c.method==='PUT'&&c.path==='/workspace').length,0);
+   await frame.locator('#ssInitialHealthAck').check();await frame.locator('#profileForm button').click();
+   await f.page.waitForFunction(()=>document.querySelector('iframe').contentDocument.querySelector('#profileResult').textContent.includes('Профиль сохранён в облаке'),{},{timeout:20000});
+   assert.ok(f.stored()?.profile);
+   assert.ok(!JSON.stringify(f.stored()).includes('ssInitialHealthAck'));
+   await f.page.reload();const returning=await ready(f.page);assert.equal(await returning.locator('#ssInitialHealthAck').count(),0);
    assert.equal(f.errors.length,0);
-   console.log('New paid user receives one initial safety acknowledgement, then automatically opens onboarding.');
+   console.log('New paid user auto-opens actual profile; safety review blocks calculation only until acknowledged, saved profile opens without repeat.');
   }finally{await f.context.close();}
   f=await fixture(browser,{allowed:false});
   try{

@@ -4,7 +4,7 @@
   "decodeErrors": 0,
   "screenedPairs": 602253,
   "sourceRun": "https://github.com/nvs161023/slimsprint/actions/runs/48846606345",
-  "policy": "Possible visual duplicates must be individually inspected; do not treat perceptual hash matches as proven duplicates. New images remain blocked until the review queue is resolved and image files are checked against the entire library.",
+  "policy": "Exact duplicates are never approved. Perceptual flags need individual visual inspection tied to the SHA-256 of both originals. Visual difference does not establish provenance or exact recipe weights. New candidate flags remain blocked pending review or replacement.",
   "similarPairs": [
     {
       "a": 23,
@@ -15,7 +15,13 @@
       "dhash": 9,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "d3c2e433a1c2373860f5cf43da606cc851d7814aeb4a17b4f061537e950a70dc",
+      "b_sha256": "27262580d60d7ed9fb83774a3003437989e60073432b3120942ad4fe9a88169f",
+      "evidence": "Чечевица, пенне и красный перец против нута, риса и моркови.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 33,
@@ -26,7 +32,13 @@
       "dhash": 10,
       "variantA": "mirror",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "48fc87bae5cd7f98ce199f7316a466f4faa081ab9366b8a2dcb3c7ba51c68155",
+      "b_sha256": "2e2411778c2d5516f97c889d77048c410341f60712ce4a9e9ee7f3625e8a0a60",
+      "evidence": "Кусочки курицы и морковь против филе лосося и кабачков.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 38,
@@ -37,7 +49,13 @@
       "dhash": 7,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "ddb8fbfe89008aab59bbb2f2f600528c499aa72f78550292f8df4fb03108fe18",
+      "b_sha256": "3ed0e52486d077cfa61993c85ee41959ef7ba24f3ba111646dcd0a1fd48ded56",
+      "evidence": "Различаются белковые компоненты, форма порций и детали укладки гречки и моркови.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 46,
@@ -48,7 +66,13 @@
       "dhash": 7,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "7d89b8a3bb36555363d75e9c1908acc56bf0cef02e12c748b4e71cd908b41c3f",
+      "b_sha256": "f623eebf7f92e3ceda542bdaf5134ac54a59a4a39f4d5f0b2c09cd3c5ca1993b",
+      "evidence": "Курица, картофель, брокколи против лосося, пенне и моркови.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 47,
@@ -59,7 +83,13 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "b5b55d9f2b6914607039d13a9c9ac1fce29351d7363fbb5188b2ac9882a67911",
+      "b_sha256": "f623eebf7f92e3ceda542bdaf5134ac54a59a4a39f4d5f0b2c09cd3c5ca1993b",
+      "evidence": "Курица, картофель и кабачок против лосося, пенне и моркови.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 52,
@@ -70,7 +100,13 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "6559567510f48066d5d96f375914d74c13dc00ccf9ca2e5fc53d459bf057db8a",
+      "b_sha256": "dbd305dce0dfcb9986e16490750ccaccfaf4329ec5714baec95ec318f35c295f",
+      "evidence": "Красный перец против шампиньонов; различается фактура и форма филе.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 53,
@@ -81,7 +117,13 @@
       "dhash": 7,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "39dfbb7d3443458ef879afbe6ba89195f178658391a9a248265c11c8e5b2604b",
+      "b_sha256": "f623eebf7f92e3ceda542bdaf5134ac54a59a4a39f4d5f0b2c09cd3c5ca1993b",
+      "evidence": "Рис против пенне, различаются контуры и поджаривание филе.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 57,
@@ -92,7 +134,13 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "5d49a11350c249c78b423d57a8862dd6790e90313a36be51d418b02def08dbfd",
+      "b_sha256": "8435654f4f06191f14705f5169cff7281369708b58ef3e4c8cace0ba19a6969b",
+      "evidence": "Перец против шампиньонов; различия формы филе и расположения гарнира.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 58,
@@ -103,7 +151,13 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "3ed0e52486d077cfa61993c85ee41959ef7ba24f3ba111646dcd0a1fd48ded56",
+      "b_sha256": "8435654f4f06191f14705f5169cff7281369708b58ef3e4c8cace0ba19a6969b",
+      "evidence": "Морковь против шампиньонов; заметны различия фактуры и укладки.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 73,
@@ -114,7 +168,13 @@
       "dhash": 5,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "2fb4a1a5f03a2a40860f3eb31d94e1f8f82738513a8c063901f84759e1d8ee63",
+      "b_sha256": "6c2cef450b9a337621f44feff2665b55a44329e12f1766069fca5bf170d6e11b",
+      "evidence": "Морковь против шампиньонов; различается расположение риса и чечевицы.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 75,
@@ -125,7 +185,13 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "e2bab9389acdee9ff0cdb1d1e290ebb8071f31386a959c5be0dde66e24353d3b",
+      "b_sha256": "675f4112693b6cb834bf241a28b5554cb79ecc52551bffcaa7c2c0f262611e97",
+      "evidence": "Чечевица против нута; различается укладка капусты и риса.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 190,
@@ -136,7 +202,13 @@
       "dhash": 9,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "9ad9b8c8490e79ea01d9b7802e3ba7db2ec6781514b9718511e4df563181f06a",
+      "b_sha256": "1c7cc1f20163063422a5e60a9cb6c5d66b2b0f9a00031d21848fedbbff36ef20",
+      "evidence": "Красный перец против тыквы; различаются ломтики индейки и гречка.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 358,
@@ -147,7 +219,13 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "full",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "60ca256919f0872f9ceba494d868bb790d389d88c802414c0afd8f411c878a66",
+      "b_sha256": "d0eebccb0f307d40fa1ecee01004aa870f18f66db5b8c94908670766b0753313",
+      "evidence": "Пшено и перец против картофеля и капусты; разные форма и цвет рыбы.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     },
     {
       "a": 595,
@@ -158,7 +236,20 @@
       "dhash": 10,
       "variantA": "full",
       "variantB": "center90",
-      "status": "visual_review_pending"
+      "status": "visually_distinct",
+      "a_sha256": "caf72927023007c6384197baef6bf2717adf47070ad47408aba9b6201b8dc044",
+      "b_sha256": "47d5bd073165fce2c03ead1651ce3440762cb98170e005d2ff0685849fdc0074",
+      "evidence": "Кусочки курицы против целого нута; различаются посуда, фон и консистенция супа.",
+      "reviewer": "AI visual inspection of side-by-side source thumbnails",
+      "reviewedAt": "2026-12-11",
+      "reviewArtifactId": 16555733732
     }
-  ]
+  ],
+  "reviewSummary": {
+    "pairsReviewed": 14,
+    "visiblyDistinct": 14,
+    "obviousRepeatedImage": 0,
+    "limitations": "Reviewed flagged pairs only; similarity screening cannot prove global uniqueness or independent generation provenance.",
+    "artifactId": 16555733732
+  }
 }

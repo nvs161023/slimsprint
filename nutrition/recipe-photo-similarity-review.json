@@ -1,0 +1,164 @@
+{
+  "baseline": 1098,
+  "exactDuplicates": 0,
+  "decodeErrors": 0,
+  "screenedPairs": 602253,
+  "sourceRun": "https://github.com/nvs161023/slimsprint/actions/runs/48846606345",
+  "policy": "Possible visual duplicates must be individually inspected; do not treat perceptual hash matches as proven duplicates. New images remain blocked until the review queue is resolved and image files are checked against the entire library.",
+  "similarPairs": [
+    {
+      "a": 23,
+      "b": 94,
+      "nameA": "Чечевица с макаронами и перцем",
+      "nameB": "Нут с рисом и морковью",
+      "phash": 6,
+      "dhash": 9,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 33,
+      "b": 51,
+      "nameA": "Курица с рисом и морковью",
+      "nameB": "Лосось с рисом и кабачком",
+      "phash": 6,
+      "dhash": 10,
+      "variantA": "mirror",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 38,
+      "b": 58,
+      "nameA": "Курица с гречкой и морковью",
+      "nameB": "Лосось с гречкой и морковью",
+      "phash": 4,
+      "dhash": 7,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 46,
+      "b": 63,
+      "nameA": "Курица с картофелем и брокколи",
+      "nameB": "Лосось с макаронами и морковью",
+      "phash": 6,
+      "dhash": 7,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 47,
+      "b": 63,
+      "nameA": "Курица с картофелем и кабачком",
+      "nameB": "Лосось с макаронами и морковью",
+      "phash": 6,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 52,
+      "b": 54,
+      "nameA": "Лосось с рисом и перцем",
+      "nameB": "Лосось с рисом и шампиньонами",
+      "phash": 4,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 53,
+      "b": 63,
+      "nameA": "Лосось с рисом и морковью",
+      "nameB": "Лосось с макаронами и морковью",
+      "phash": 6,
+      "dhash": 7,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 57,
+      "b": 59,
+      "nameA": "Лосось с гречкой и перцем",
+      "nameB": "Лосось с гречкой и шампиньонами",
+      "phash": 4,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 58,
+      "b": 59,
+      "nameA": "Лосось с гречкой и морковью",
+      "nameB": "Лосось с гречкой и шампиньонами",
+      "phash": 4,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 73,
+      "b": 74,
+      "nameA": "Чечевица с рисом и морковью",
+      "nameB": "Чечевица с рисом и шампиньонами",
+      "phash": 6,
+      "dhash": 5,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 75,
+      "b": 96,
+      "nameA": "Чечевица с рисом и капустой",
+      "nameB": "Нут с рисом и капустой",
+      "phash": 6,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 190,
+      "b": 194,
+      "nameA": "Индейка с гречкой и перцем",
+      "nameB": "Индейка с гречкой и тыквой",
+      "phash": 6,
+      "dhash": 9,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 358,
+      "b": 369,
+      "nameA": "Форель с пшеном и перцем",
+      "nameB": "Форель с картофелем и капустой",
+      "phash": 6,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "full",
+      "status": "visual_review_pending"
+    },
+    {
+      "a": 595,
+      "b": 964,
+      "nameA": "Тыквенный суп-пюре с чечевицей и курицей",
+      "nameB": "Крем-суп с бататом и нутом",
+      "phash": 6,
+      "dhash": 10,
+      "variantA": "full",
+      "variantB": "center90",
+      "status": "visual_review_pending"
+    }
+  ]
+}

@@ -35,7 +35,7 @@
   loaded['account-workspace.js']=new TextEncoder().encode(privateWorkspaceScript);
   // Approximate level teaspoon weights (USDA SR Legacy household portions).
   const measureSource = `const spiceTeaspoonGrams={170922:1.8,170923:2.1,170931:2.3,171320:2.6,171329:2.3};
-  function ingredientGrams(n){if(!Number.isFinite(n)||n<0)throw Error('Invalid ingredient mass');if(n===0)return '0 г';if(n<0.01)return 'менее 0,01 г';const digits=n<1?2:n<10?1:0;return Number(n.toFixed(digits)).toLocaleString('ru-RU',{useGrouping:false})+' г'}
+  function ingredientGrams(n){if(!Number.isFinite(n)||n<0)throw Error('Invalid ingredient mass');if(n===0)return '0 г';if(n<0.01)return 'менее 0,01 г';const digits=n<10?2:0;return Number(n.toFixed(digits)).toLocaleString('ru-RU',{useGrouping:false})+' г'}
   function ingredientMeasure(id,n){const weight=ingredientGrams(n),density=spiceTeaspoonGrams[id];if(!density||!n)return weight;const tsp=n/density;if(tsp<0.1875)return 'щепотка (≈ '+weight+')';const quarters=Math.max(1,Math.round(tsp*4)),whole=Math.floor(quarters/4),fraction=['','¼','½','¾'][quarters%4];const amount=(whole?String(whole)+(fraction?' ':''):'')+fraction;return '≈ '+amount+' ч. л. ('+weight+')'}`;
   let instructions=decode(loaded['recipe-instructions.js']);
   instructions=exact(instructions,"const grams=n=>Math.round(n*10)/10+' г';",measureSource+"\n  const grams=ingredientGrams;");

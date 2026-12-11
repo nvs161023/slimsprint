@@ -41,5 +41,7 @@ jobs:
           retention-days: 7
       - name: Validate 50 recipe candidates
         run: node --test scripts/audit-recipe-expansion.test.cjs
+      - name: Validate 111 corrected recipes and combined preview
+        run: node --test scripts/audit-recipe-corrections.test.cjs
       - name: Show audit totals
         run: node -e 'const r=require(process.env.RUNNER_TEMP+"/recipe-quality.json"); console.log(JSON.stringify({recipes:r.recipes,foods:r.foods,usedFoods:r.usedFoods,groups:r.groups,errors:r.errors,warnings:r.warnings.length,sharedIngredientSets:r.sharedIngredientSets.length},null,2))'

@@ -1,0 +1,24 @@
+name: Recipe quality audit (read only)
+on:
+  push:
+    branches:
+      - recipe-quality-audit-1105
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit existing catalog and photo files
+        run: node scripts/audit-recipe-quality.cjs > "$RUNNER_TEMP/recipe-quality.json"
+      - name: Validate 50 recipe candidates
+        run: node --test scripts/audit-recipe-expansion.test.cjs
+      - name: Show audit totals
+        run: node -e 'const r=require(process.env.RUNNER_TEMP+"/recipe-quality.json"); console.log(JSON.stringify({recipes:r.recipes,foods:r.foods,usedFoods:r.usedFoods,groups:r.groups,errors:r.errors,warnings:r.warnings.length,sharedIngredientSets:r.sharedIngredientSets.length},null,2))'

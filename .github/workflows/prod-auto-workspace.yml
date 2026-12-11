@@ -1,14 +1,14 @@
 name: Production automatic private workspace checks
 on:
   push:
-    branches: ['fix/prod-profile-preference-ux']
+    branches: ['fix/prod-profile-preference-ux', 'fix/preferences-hide-unavailable']
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   checks:
-    if: github.ref == 'refs/heads/fix/prod-profile-preference-ux' || github.head_ref == 'fix/prod-profile-preference-ux'
+    if: github.ref == 'refs/heads/fix/prod-profile-preference-ux' || github.head_ref == 'fix/prod-profile-preference-ux' || github.ref == 'refs/heads/fix/preferences-hide-unavailable' || github.head_ref == 'fix/preferences-hide-unavailable'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

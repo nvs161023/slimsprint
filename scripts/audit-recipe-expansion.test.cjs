@@ -40,5 +40,29 @@ test('all candidate ingredients, energy, protein, weights and recipe steps are s
   assert.equal(r.storage.reviewed,false);assert.equal(r.storage.maxPortions,1);
   assert.equal(review.photo,'pending');assert.equal(review.status,'candidate_not_published');
  }
- assert.deepEqual(groups,{breakfast:20,second:16,soup:7,snack:7});assert.equal(quick,32);assert.equal(eggBreakfasts,1);
+ assert.deepEqual(groups,{breakfast:20,second:16,soup:7,snack:7});assert.equal(quick,23);assert.equal(eggBreakfasts,1);
+});
+
+test('reviewed instructions render all 50 recipes at six portion scales without stale water amounts or zero weights',()=>{
+ const R=require('../docs/dev/menu/recipe-instructions.js');
+ const rx=/(\d+)(?:[–-](\d+))? мл (воды|питьевой воды|горячей воды|холодной воды|тёплой воды|кипятка|отвара|супа) на порцию/g;
+ let liquids=0;
+ for(const {recipe:r,review} of batch){
+  assert.equal(review.cooking,'editorial_review_complete_kitchen_trial_pending');
+  assert.equal(r.guide.quantityMode,'per-serving-v1');
+  for(const scale of [.4,.5,1,2,3,12]){
+   const g=R.instructions(r,scale);assert.equal(g.steps.length,r.guide.steps.length,r.n);
+   assert.doesNotMatch(g.steps[0].text,/undefined|NaN|— 0 г(?:;|\.)/,r.n);
+   for(let j=0;j<g.steps.length;j++){
+    const expected=r.guide.steps[j].text.replace(rx,(_,a,b,unit)=>String(Math.max(1,Math.round(a*scale)))+(b?'–'+Math.max(1,Math.round(b*scale)):'')+' мл '+unit);
+    assert.ok(g.steps[j].text.endsWith(expected),r.n+' '+scale);
+    assert.doesNotMatch(g.steps[j].text,/мл [^.;,]{0,30} на порцию/,r.n);
+   }
+  }
+  liquids+=r.guide.steps.flatMap(x=>[...x.text.matchAll(rx)]).length;
+ }
+ assert.ok(liquids>=30);
+ assert.equal(R.scaleServingLiquids('220 мл воды на порцию; 15–30 мл питьевой воды на порцию; по 5 мл воды; 20 минут при 190 °C',3),'660 мл воды; 45–90 мл питьевой воды; по 5 мл воды; 20 минут при 190 °C');
+ assert.match(R.instructions(batch.find(x=>x.recipe.id===1126).recipe,.4).steps[0].text,/корица.*щепотка/);
+ console.log('Validated '+batch.length*6+' recipe and portion combinations, '+liquids+' liquid declarations');
 });

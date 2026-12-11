@@ -39,6 +39,18 @@ function photoGate(wave){
   if(job.review.status!=='approved'||!job.review.origin||!job.review.reviewer||!job.review.reviewedAt)issues.push('visual review pending');
   if(issues.length)pending.push({id:r.id,issues});else approved.push(r.id);
  }
+ // Fail closed: no photo can pass merely because its filename and SHA match.
+ if(approved.length){
+  const run=require('node:child_process').spawnSync('python',['scripts/audit-recipe-photos.py'],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});
+  let report;
+  if(run.status===0)try{report=JSON.parse(run.stdout)}catch{}
+  const globalIssue=!report?'perceptual audit unavailable':report.errors.length||report.baseline_checked!==wave.baseline.recipes.length?'incomplete full-library visual audit':report.exact_pairs.some(p=>p.a<1105&&p.b<1105)?'existing exact duplicate requires resolution':report.similar_pairs.some(p=>p.a<1105&&p.b<1105)?'existing visual similarity requires review':null;
+  const blocked=new Set(report?.blocked_candidate_ids||[]);
+  for(let i=approved.length-1;i>=0;i--){
+   const id=approved[i],issue=globalIssue||(blocked.has(id)?'possible visual duplicate: replace image':null);
+   if(issue){approved.splice(i,1);pending.push({id,issues:[issue]});}
+  }
+ }
  return {approved,pending,ready:pending.length===0};
 }
 function preview(wave){

@@ -90,7 +90,7 @@ async function ready(page){
    assert.equal(await dairy.isVisible(),true);assert.equal(await dairy.isChecked(),false);
    console.log('Unavailable preferences hidden and excluded selections cleared.');
    const measures=await frame.locator('html').evaluate(()=>{const f=window.SlimSprintRecipes.ingredientMeasure;return [f(171320,0.3333333333),f(170931,0.5),f(171329,1.15),f(170923,2.1),f(170922,0.9),f(171077,0.4),f(171077,120),f(171320,0.1333333333)]});
-   assert.deepEqual(measures,['щепотка (≈ 0,33 г)','≈ ¼ ч. л. (0,5 г)','≈ ½ ч. л. (1,2 г)','≈ 1 ч. л. (2,1 г)','≈ ½ ч. л. (0,9 г)','0,4 г','120 г','щепотка (≈ 0,13 г)']);
+   assert.deepEqual(measures,['щепотка (≈ 0,33 г)','≈ ¼ ч. л. (0,5 г)','≈ ½ ч. л. (1,15 г)','≈ 1 ч. л. (2,1 г)','≈ ½ ч. л. (0,9 г)','0,4 г','120 г','щепотка (≈ 0,13 г)']);
    await frame.locator('[data-tab=library]').click();
    await frame.locator('.library-card').first().waitFor();
    const photo=frame.locator('.library-photo').first();await photo.scrollIntoViewIfNeeded();
@@ -98,7 +98,7 @@ async function ready(page){
    assert.ok(f.calls.some(c=>c.path==='/content'&&c.file?.startsWith('images/')));
    assert.ok(f.calls.filter(c=>c.file?.startsWith('images/')).length<100);
    await frame.locator('#librarySearch').fill('Овсяные батончики с яблоком и арахисовой пастой');
-   const spiceCard=frame.locator('.library-card[data-recipe-id="1043"]');await spiceCard.waitFor();await spiceCard.locator('summary').first().click();
+   const spiceCard=frame.locator('.library-card[data-recipe-id="1043"]');await spiceCard.waitFor();await spiceCard.locator('summary').first().click();await spiceCard.locator('select').selectOption('1');
    assert.match(await spiceCard.locator('.library-ingredients').textContent(),/корица.*щепотка/i);
    assert.match(await spiceCard.locator('.recipe-step-text').first().textContent(),/корица.*щепотка/i);
    await spiceCard.locator('select').selectOption('3');

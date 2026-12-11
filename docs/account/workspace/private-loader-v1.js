@@ -1,0 +1,53 @@
+'use strict';
+(async()=>{
+ const root=document.documentElement;
+ const notify=()=>{if(window.parent!==window)window.parent.postMessage('slimsprint-workspace-ready-v2',location.origin);};
+ function fail(){document.documentElement.dataset.workspaceLoading='false';document.body.textContent='Не удалось открыть кабинет. Вернитесь в аккаунт и попробуйте снова.';notify();}
+ if(location.origin!=='https://slimsprint.ru'||window.parent===window||new URLSearchParams(location.search).get('account')!=='1'){fail();return;}
+ let bridge;try{bridge=window.parent.SlimSprintAccountBridge;if(bridge?.canOpen(window)!==true)throw Error();}catch{fail();return;}
+ const release={"index.html":{"size":2005567,"sha":"6c5584a46cca6a30cfbae34700bf0adb414add8e"},"account-workspace.css":{"size":39422,"sha":"16f71a5d4fe8243c87c0e76bd8b04628d1f2786b"},"smart-cooking.js":{"size":23803,"sha":"1ea0f5e11db5f5e5049e74baca65e7d35208544c"},"recipe-instructions.js":{"size":94258,"sha":"cc3d735372340aa5ecb833609dd996a952dbf63b"},"smart-cooking-sync.js":{"size":1976,"sha":"dba86e3f93e873d7eee2dff980b0339629631dda"},"reminders-core.js":{"size":2489,"sha":"b5c83695d12183cb7b43c3308c9f556e22f8638b"},"account-workspace.js":{"size":32791,"sha":"1f70e1875a1a3231c0ab642753d438cf3ea2caed"},"recipe-images.json":{"size":466228,"sha":"dc3dc55727f2d425e4eeb38cb26b7ff05ae515e8"}};
+ const get=async name=>{
+  const data=await bridge.readAsset(window,name),bytes=new Uint8Array(data),expected=release[name];
+  if(expected){
+   if(bytes.length!==expected.size)throw Error('Release size mismatch');
+   const prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(hash!==expected.sha)throw Error('Release integrity mismatch');
+  }
+  return bytes;
+ };
+ const urls=new Set(),memo=new Map(),queue=[];let active=0,stopped=false,observer;
+ const makeURL=(bytes,type)=>{const u=URL.createObjectURL(new Blob([bytes],{type}));urls.add(u);return u;};
+ function stop(){stopped=true;observer?.disconnect();queue.splice(0);for(const u of urls)URL.revokeObjectURL(u);urls.clear();memo.clear();}
+ function pump(){while(!stopped&&active<4&&queue.length){const job=queue.shift();active++;get(job.name).then(bytes=>{if(stopped)throw Error('Closed');job.resolve(makeURL(bytes,'image/webp'));}).catch(job.reject).finally(()=>{active--;pump();});}}
+ function imageURL(name){if(!memo.has(name)){const p=new Promise((resolve,reject)=>queue.push({name,resolve,reject}));memo.set(name,p);p.catch(()=>memo.delete(name));pump();}return memo.get(name);}
+ function attach(img){const name=img.dataset.ssPrivatePhoto;if(!name||!img.isConnected||stopped)return;imageURL(name).then(u=>{if(!stopped&&img.isConnected&&img.dataset.ssPrivatePhoto===name)img.src=u;}).catch(()=>{if(img.isConnected)img.remove();});}
+ try{
+  const loaded={};const names=Object.keys(release);
+  // Limit cloud concurrency; fetch only the small runtime files and the one HTML bundle.
+  await Promise.all(Array.from({length:3},async()=>{while(names.length){const name=names.shift();loaded[name]=await get(name);}}));
+  if(bridge.canOpen(window)!==true)throw Error('Account changed');
+  const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  let html=decode(loaded['index.html']);
+  const replace=(a,b,count=1)=>{if(html.split(a).length-1!==count)throw Error('Unexpected release structure');html=html.split(a).join(b);};
+  replace('<html lang="ru">','<html lang="ru" data-workspace-loading="true">');
+  replace('href="account-workspace.css"','href="'+makeURL(loaded['account-workspace.css'],'text/css')+'"');
+  for(const name of Object.keys(release).filter(n=>n.endsWith('.js')))replace('src="./'+name+'"','src="'+makeURL(loaded[name],'text/javascript')+'"');
+  replace("fetch('./recipe-images.json')","fetch("+JSON.stringify(makeURL(loaded['recipe-images.json'],'application/json'))+")");
+  replace('img.src=photo','window.SlimSprintPrivatePhoto(img,photo)',5);
+  replace("revealWorkspace();document.documentElement.dataset.workspaceReady='true';","revealWorkspace();document.documentElement.dataset.workspaceLoading='false';document.documentElement.dataset.workspaceReady='true';");
+  replace("'./reminders-sw.js'","'/account/workspace/reminders-sw-v1.js'",2);
+  // Static trusted release; forbid arbitrary network and nested frames. No public catalog files.
+  replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' blob: \'unsafe-inline\'; style-src blob: \'unsafe-inline\'; img-src blob: data:; connect-src blob:; worker-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">');
+  document.open();
+  // document.open removes event listeners. Register helpers afterwards, before parser scripts run.
+  window.addEventListener('pagehide',stop,{once:true});
+  if('IntersectionObserver' in window)observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);attach(e.target);}}, {rootMargin:'250px'});
+  Object.defineProperty(window,'SlimSprintPrivatePhoto',{configurable:true,value:(img,name)=>{
+   if(!/^images\/recipe-[1-9][0-9]{0,6}\.webp$/.test(name))return;
+   img.dataset.ssPrivatePhoto=name;img.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+   if(observer)observer.observe(img);else setTimeout(()=>attach(img),0);
+  }});
+  document.write(html);document.close();
+ }catch{stop();fail();}
+})();

@@ -1,0 +1,2 @@
+// Device notifications only: no background polling, caching or personal data.
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});const url=new URL('/account/',self.registration.scope).href;const tab=windows.find(c=>c.url.startsWith(url));if(tab)return tab.focus();return self.clients.openWindow(url)})())});

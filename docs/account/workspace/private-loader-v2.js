@@ -47,6 +47,12 @@
   replace("const found=resolveManualPreference(term);if(found.ids.length&&!preferenceRecipeCount(found.ids)){unavailable.push(found.label||term);unresolved.push({term,suggestions:[]});continue}","const original=resolveManualPreference(term),found={...original,ids:availablePreferenceIds(original.ids)};if(original.ids.length&&!found.ids.length)continue;");
   replace("suggestions.filter(opt=>preferenceRecipeCount(opt.ids)>0)","suggestions.map(opt=>({...opt,ids:availablePreferenceIds(opt.ids)})).filter(opt=>opt.ids.length)");
   replace("Число рядом с продуктом показывает количество рецептов по выбранному времени и исключениям, без учёта размера порций и типа приёма пищи.","Показываем только доступные продукты с учётом ваших настроек.");
+  // Restore a week's own cooking limit before normalizing its saved preferences.
+  replace("applyPreferences(p?.pref||'');applyBlocked(state.restrictions);","applyBlocked(state.restrictions);");
+  replace("}catch{days=[]}}showAvailability();","}catch{days=[]}}applyPreferences(p?.pref||'');showAvailability();");
+  // Suggestions may remain visible while filters change; revalidate on click.
+  replace("const proposed=new Set([...chosenPreferences,...opt.ids]);","const allowed=availablePreferenceIds(opt.ids);if(!allowed.length){$('prefSuggestions').replaceChildren();$('prefManualStatus').textContent='';return}const proposed=new Set([...chosenPreferences,...allowed]);");
+  replace("opt.ids.forEach(id=>chosenPreferences.add(id));","allowed.forEach(id=>chosenPreferences.add(id));");
   // First-time review is part of the actual profile, never a separate access screen.
   if(needsReview){
    replace('<form id="profileForm">','<form id="profileForm"><fieldset class="health-checks" id="ssInitialHealthReview"><legend>Условия участия</legend><p>Автоматический план подходит совершеннолетним без состояний, требующих индивидуального питания. При беременности, грудном вскармливании, расстройствах пищевого поведения (в том числе в прошлом) или заболеваниях, требующих лечебной диеты, обратитесь к специалисту. Это не медицинская услуга.</p><label><input id="ssInitialHealthAck" type="checkbox" required autocomplete="off"> Мне исполнилось 18 лет, перечисленные ограничения ко мне не относятся.</label><small>Ответ не сохраняется и не отправляется на сервер.</small></fieldset>');

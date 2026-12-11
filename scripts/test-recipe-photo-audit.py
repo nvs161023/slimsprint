@@ -33,6 +33,17 @@ class Tests(unittest.TestCase):
         _, f = a.features(im)
         for transformed in [ImageOps.mirror(im), im.crop((32,32,608,608)), im.crop((80,80,560,560)), ImageOps.grayscale(im).convert("RGB")]:
             self.assertIsNotNone(a.match(f,a.features(transformed)[1]))
+    def test_review_bound_to_unchanged_files(self):
+        pair={"a":23,"b":94}
+        items=[{"id":23,"new":False,"sha":"a"},{"id":94,"new":False,"sha":"b"}]
+        review={"a":23,"b":94,"status":"visually_distinct","a_sha256":"a","b_sha256":"b","evidence":"different ingredients","reviewer":"visual reviewer","reviewedAt":"2026-12-11","reviewArtifactId":1}
+        self.assertEqual(a.resolve_reviewed_pairs([pair],items,[review]),([pair],[]))
+        items[1]["sha"]="changed"
+        self.assertEqual(a.resolve_reviewed_pairs([pair],items,[review]),([],[pair]))
+        items[1]["sha"]="b"
+        items[1]["new"]=True
+        self.assertEqual(a.resolve_reviewed_pairs([pair],items,[review]),([],[pair]))
+
     def test_unrelated(self):
         self.assertIsNone(a.match(a.features(sample(10))[1],a.features(sample(11))[1]))
 

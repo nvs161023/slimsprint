@@ -20,33 +20,6 @@
       "score": 0.8
     },
     {
-      "a": 433,
-      "b": 589,
-      "names": [
-        "Суп: Говядина с капустой",
-        "Густые щи с говядиной и гречкой"
-      ],
-      "score": 0.83
-    },
-    {
-      "a": 455,
-      "b": 593,
-      "names": [
-        "Суп: Форель с морковью",
-        "Уха из форели с пшеном и овощами"
-      ],
-      "score": 0.83
-    },
-    {
-      "a": 471,
-      "b": 590,
-      "names": [
-        "Суп: Курица с морковью",
-        "Куриный суп с рисом и овощами"
-      ],
-      "score": 0.83
-    },
-    {
       "a": 595,
       "b": 962,
       "names": [
@@ -74,17 +47,45 @@
     "main": {
       "count": 32,
       "kBefore": 19595.96,
-      "kAfter": 15911.08,
+      "kAfter": 15840.21,
       "pBefore": 782.3849999999999,
-      "pAfter": 1071.4161000000004
+      "pAfter": 1083.0691000000004
     }
   },
-  "status": "review_required",
+  "status": "preliminary_editorial_pass",
   "revisedAfterFirstScreen": [
     165,
     699,
     963,
     971,
-    965
-  ]
+    965,
+    589,
+    590,
+    593
+  ],
+  "reviewedSimilarPairs": [
+    {
+      "a": 124,
+      "b": 140,
+      "names": [
+        "Яйца с гречкой и морковью",
+        "Гречневые лепёшки с морковью и творогом"
+      ],
+      "score": 0.8,
+      "decision": "editorially_distinct",
+      "reason": "Separate eggs, boiled grain and stewed vegetables versus formed pan-cooked buckwheat and curd patties. Different structure, dairy exclusion and serving form."
+    },
+    {
+      "a": 595,
+      "b": 962,
+      "names": [
+        "Тыквенный суп-пюре с чечевицей и курицей",
+        "Густой суп из тыквы и чечевицы с морковью"
+      ],
+      "score": 0.83,
+      "decision": "editorially_distinct",
+      "reason": "Chicken-containing blended soup versus fully plant-based chunky lentil and pumpkin stew. Distinct dietary eligibility, texture and preparation."
+    }
+  ],
+  "unresolvedSimilarPairs": []
 }

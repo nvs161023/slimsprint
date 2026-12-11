@@ -2409,42 +2409,44 @@
         }
       },
       "proposed": {
-        "name": "Густые щи с говядиной и гречкой",
+        "name": "Густой суп с говядиной, чечевицей и кабачком",
         "ingredients": [
           [
             171767,
             180
           ],
           [
-            170685,
-            45
+            172420,
+            60
           ],
           [
-            169975,
-            190
+            169291,
+            180
           ],
           [
-            170026,
-            90
+            170393,
+            100
           ],
           [
             170000,
-            35
+            45
           ],
           [
             171413,
-            7
+            6
           ]
         ],
+        "min": 65,
+        "steps": "Нарежьте говядину кубиками около 2 см, залейте 400 мл воды на порцию, доведите до кипения, снимите пену и варите при слабом кипении 30–40 минут до мягкости. Промойте чечевицу, нарежьте морковь и лук. Добавьте чечевицу и морковь, варите до мягкости чечевицы согласно упаковке, примерно 20–30 минут. На масле прогрейте лук 3 минуты, добавьте кубики кабачка и тушите 5 минут. Переложите в суп за 5 минут до готовности. При необходимости продолжайте варку до мягкости мяса и чечевицы.",
         "computed": {
-          "k": 598.6,
-          "p": 49.4,
-          "f": 18.9,
-          "c": 63.8,
-          "g": 547
+          "k": 604.04,
+          "p": 57.873,
+          "f": 17.829,
+          "c": 57.391,
+          "g": 571
         }
       },
-      "reason": "Keep beef and potatoes, increase cabbage and decrease surplus dry grain and oil. Cook buckwheat and vegetables until tender; review actual broth volume and beef cooking time before integration.",
+      "reason": "Replaced after cross-catalog similarity screen; different core ingredients and cooking profile.",
       "status": "editorial_proposal_not_applied",
       "required": [
         "Review detailed instructions and cooking yield",
@@ -2492,7 +2494,7 @@
         }
       },
       "proposed": {
-        "name": "Куриный суп с рисом и овощами",
+        "name": "Томатный куриный суп с рисом и шпинатом",
         "ingredients": [
           [
             171077,
@@ -2500,15 +2502,15 @@
           ],
           [
             169756,
-            50
+            55
           ],
           [
-            170393,
-            150
+            170457,
+            220
           ],
           [
-            170026,
-            90
+            168462,
+            100
           ],
           [
             170000,
@@ -2516,18 +2518,20 @@
           ],
           [
             171413,
-            7
+            6
           ]
         ],
+        "min": 35,
+        "steps": "Промойте рис, нарежьте курицу кубиками 1–2 см, измельчите лук и томаты. Прогрейте лук на масле 3 минуты, добавьте томаты, тушите 5 минут. Влейте 300 мл воды на порцию, добавьте рис и курицу, варите 15–18 минут до мягкости риса и 74 °C внутри курицы. Добавьте промытый шпинат и варите ещё 2 минуты.",
         "computed": {
-          "k": 609.2,
-          "p": 47.8,
-          "f": 12.5,
-          "c": 74.3,
-          "g": 522
+          "k": 550.39,
+          "p": 49.7125,
+          "f": 11.954,
+          "c": 60.3635,
+          "g": 606
         }
       },
-      "reason": "Retain chicken and potato serving, replace some dry rice and oil with carrots and onion. Verify 74 °C in chicken, scale cooking water and revise exact steps before integration.",
+      "reason": "Replaced after cross-catalog similarity screen; different core ingredients and cooking profile.",
       "status": "editorial_proposal_not_applied",
       "required": [
         "Review detailed instructions and cooking yield",
@@ -2575,7 +2579,7 @@
         }
       },
       "proposed": {
-        "name": "Уха из форели с пшеном и овощами",
+        "name": "Уха из форели с пшеном, кабачком и луком-пореем",
         "ingredients": [
           [
             173717,
@@ -2586,31 +2590,33 @@
             45
           ],
           [
-            170393,
-            160
+            169291,
+            180
           ],
           [
             170026,
-            90
+            100
           ],
           [
-            170000,
-            45
+            169246,
+            60
           ],
           [
             171413,
-            6
+            5
           ]
         ],
+        "min": 35,
+        "steps": "Промойте пшено горячей водой. Картофель и кабачок нарежьте небольшими кубиками, порей разрежьте вдоль и промойте между слоями, нарежьте полукольцами. Прогрейте порей на масле 3 минуты, влейте 350 мл воды на порцию, добавьте картофель и пшено. Варите 12–15 минут, добавьте кабачок и проверенное на кости филе форели кусочками. Варите ещё 7–10 минут до мягкости крупы, овощей и 63 °C в центре рыбы.",
         "computed": {
-          "k": 629.8,
-          "p": 44.7,
-          "f": 19.5,
-          "c": 68.1,
-          "g": 526
+          "k": 612.3000000000001,
+          "p": 45.97899999999999,
+          "f": 18.869,
+          "c": 64.36049999999999,
+          "g": 570
         }
       },
-      "reason": "Retain fish and potato serving, decrease surplus oil and dry grain, increase vegetables. Rinse millet, cook until tender and add trout near the end until 63 °C; review actual broth volume.",
+      "reason": "Replaced after cross-catalog similarity screen; different core ingredients and cooking profile.",
       "status": "editorial_proposal_not_applied",
       "required": [
         "Review detailed instructions and cooking yield",

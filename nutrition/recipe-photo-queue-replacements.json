@@ -94,8 +94,8 @@
       "scene": "Готовое блюдо «Гречневые лепёшки с морковью и творогом». Изобразить итог приготовления по инструкции, а не набор сырых ингредиентов. Одна порция завтрака, с фактической формой и текстурой по инструкции. Никаких дополнительных продуктов, зелени, соусов или декора, если их нет в составе.",
       "review": {
         "status": "pending",
-        "sha256": null,
-        "origin": null,
+        "sha256": "f377828cd2ba30acf9adc7fb58105c5ebef5f1a7d5cab3edb7ed4404bb48e7c4",
+        "origin": "AI-generated illustration; image generation a2b3e21d-ef90-499b-acf1-3c851c07b781",
         "reviewer": null,
         "reviewedAt": null,
         "recipeMatch": null

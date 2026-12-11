@@ -20,7 +20,10 @@ jobs:
           node --check docs/account/account-production-v1.js
           node --check docs/account/workspace/private-loader-v1.js
           node --test scripts/legal-readiness.test.cjs
-          test ! -d docs/dev/menu
+          test "$(find docs/dev/menu -type f | wc -l)" -eq 1
+          test "$(wc -c < docs/dev/menu/index.html)" -lt 1024
+          grep -q 'url=/account/' docs/dev/menu/index.html
+          test ! -f docs/dev/menu/recipe-images.json
           test -z "$(find docs/account -type f -name 'recipe-*.webp' -print)"
       - name: Fetch pinned source for browser fixture only (never publish)
         run: git fetch --no-tags --depth=1 origin e8a7a7dbcb4c445205f0025e31bdbced032ed4fe

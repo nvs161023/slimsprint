@@ -43,5 +43,11 @@ jobs:
         run: node --test scripts/audit-recipe-expansion.test.cjs
       - name: Validate 111 corrected recipes and combined preview
         run: node --test scripts/audit-recipe-corrections.test.cjs
+      - name: Validate replacement photo briefs
+        run: node --test scripts/audit-recipe-replacement-photos.test.cjs
+      - name: Screen replacement and expansion photos together
+        run: |
+          python scripts/audit-recipe-photo-release.py --baseline "$RUNNER_TEMP/photo-review/baseline-fingerprints.json" > "$RUNNER_TEMP/photo-release.json"
+          python -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/photo-release.json")); print(json.dumps({k:r[k] for k in ("baseline_checked","queued","files_decoded","approved","pending","ready_for_integration")},ensure_ascii=False))'
       - name: Show audit totals
         run: node -e 'const r=require(process.env.RUNNER_TEMP+"/recipe-quality.json"); console.log(JSON.stringify({recipes:r.recipes,foods:r.foods,usedFoods:r.usedFoods,groups:r.groups,errors:r.errors,warnings:r.warnings.length,sharedIngredientSets:r.sharedIngredientSets.length},null,2))'

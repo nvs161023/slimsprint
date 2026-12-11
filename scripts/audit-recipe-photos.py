@@ -91,7 +91,7 @@ def resolve_reviewed_pairs(similar, items, reviews):
             unresolved.append(p)
     return cleared, unresolved
 
-def audit():
+def audit(fingerprints_out=None):
     manifest = json.loads((MENU/"recipe-images.json").read_text(encoding="utf-8"))["recipes"]
     queue = json.loads((ROOT/"nutrition/recipe-photo-queue-1105-1154.json").read_text(encoding="utf-8"))["entries"]
     items,missing,errors = [],[],[]
@@ -106,6 +106,11 @@ def audit():
                 items.append(load_item(id,file,new))
             except Exception as e:
                 errors.append({"id":id,"error":str(e)})
+    if fingerprints_out:
+        # Export only hashes, never source images or account information.
+        inventory={"schema":"slimsprint-photo-fingerprints-v1","variants":list(VARIANTS),
+                   "baseline":[i for i in items if not i["new"]],"errors":errors}
+        Path(fingerprints_out).write_text(json.dumps(inventory,ensure_ascii=False),encoding="utf-8")
     exact,similar,blocked = [],[],set()
     for a,b in itertools.combinations(items,2):
         pair = {"a":a["id"],"b":b["id"]}
@@ -132,8 +137,9 @@ def audit():
 if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--strict",action="store_true")
+    parser.add_argument("--fingerprints-out")
     args=parser.parse_args()
-    result=audit()
+    result=audit(args.fingerprints_out)
     print(json.dumps(result,ensure_ascii=False))
     if args.strict and (result["errors"] or result["candidate_missing"] or result["exact_pairs"] or result["unresolved_similar_pairs"]):
         raise SystemExit(1)

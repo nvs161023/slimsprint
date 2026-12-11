@@ -79,9 +79,11 @@ async function ready(page){
    await frame.locator('#prefManual').fill('творог');
    await frame.locator('#prefAdd').click();
    assert.equal(await frame.locator('#pref').inputValue(),'');
+   await frame.locator('#prefIngredientDetails').evaluate(el=>el.open=true);
    await frame.locator('#prefSearch').fill('творог');
    assert.equal(await frame.locator('#prefFoods label:visible').count(),0);
    await frame.locator('#prefSearch').fill('');
+   assert.ok(await frame.locator('#prefFoods label:visible').count()>0);
    await frame.locator('#maxCook').selectOption('30');assert.equal(await pork.count(),0);
    await frame.locator('#maxCook').selectOption('999');assert.equal(await pork.isVisible(),true);
    await frame.locator('#excludeGroups label').filter({hasText:'Молочные продукты'}).locator('input').uncheck();

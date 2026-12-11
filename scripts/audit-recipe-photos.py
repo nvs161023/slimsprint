@@ -71,6 +71,26 @@ def load_item(id, file, new):
         pixel, fps = features(im)
     return {"id":id,"new":new,"sha":hashlib.sha256(raw).hexdigest(),"pixel":pixel,"fps":fps}
 
+def resolve_reviewed_pairs(similar, items, reviews):
+    """Only clear a similarity flag after a specific visual review of unchanged bytes.
+    Exact duplicates are checked separately and can never be cleared here.
+    """
+    by_id = {i["id"]:i for i in items}
+    decisions = {(r["a"],r["b"]):r for r in reviews if r.get("status")=="visually_distinct"}
+    cleared, unresolved = [], []
+    for p in similar:
+        a,b = p["a"],p["b"]
+        review = decisions.get((a,b))
+        if (review and not by_id[a]["new"] and not by_id[b]["new"]
+            and review.get("a_sha256")==by_id[a]["sha"]
+            and review.get("b_sha256")==by_id[b]["sha"]
+            and review.get("evidence") and review.get("reviewer")
+            and review.get("reviewedAt") and review.get("reviewArtifactId")):
+            cleared.append(p)
+        else:
+            unresolved.append(p)
+    return cleared, unresolved
+
 def audit():
     manifest = json.loads((MENU/"recipe-images.json").read_text(encoding="utf-8"))["recipes"]
     queue = json.loads((ROOT/"nutrition/recipe-photo-queue-1105-1154.json").read_text(encoding="utf-8"))["entries"]
@@ -99,7 +119,11 @@ def audit():
             similar.append({**pair,**evidence})
             for x in (a,b):
                 if x["new"]: blocked.add(x["id"])
-    return {"baseline_checked":sum(not i["new"] for i in items),
+    review_path=ROOT/"nutrition/recipe-photo-similarity-review.json"
+    reviews=json.loads(review_path.read_text(encoding="utf-8"))["similarPairs"] if review_path.exists() else []
+    cleared,unresolved=resolve_reviewed_pairs(similar,items,reviews)
+    return {"reviewed_similar_pairs":cleared,"unresolved_similar_pairs":unresolved,
+            "baseline_checked":sum(not i["new"] for i in items),
             "candidate_checked":sum(i["new"] for i in items),
             "candidate_missing":missing,"errors":errors,"exact_pairs":exact,
             "similar_pairs":similar,"blocked_candidate_ids":sorted(blocked),
@@ -111,5 +135,5 @@ if __name__ == "__main__":
     args=parser.parse_args()
     result=audit()
     print(json.dumps(result,ensure_ascii=False))
-    if args.strict and (result["errors"] or result["candidate_missing"] or result["exact_pairs"] or result["similar_pairs"]):
+    if args.strict and (result["errors"] or result["candidate_missing"] or result["exact_pairs"] or result["unresolved_similar_pairs"]):
         raise SystemExit(1)

@@ -18,6 +18,17 @@ jobs:
           node-version: '22'
       - name: Audit existing catalog and photo files
         run: node scripts/audit-recipe-quality.cjs > "$RUNNER_TEMP/recipe-quality.json"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image decoder
+        run: python -m pip install Pillow==11.3.0
+      - name: Test perceptual duplicate screening
+        run: python scripts/test-recipe-photo-audit.py
+      - name: Compare all recipe photos
+        run: |
+          python scripts/audit-recipe-photos.py > "$RUNNER_TEMP/recipe-photo-audit.json"
+          python -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/recipe-photo-audit.json")); print(json.dumps({**r,"similar_pairs":r["similar_pairs"][:30],"similar_pair_count":len(r["similar_pairs"])},ensure_ascii=False))'
       - name: Validate 50 recipe candidates
         run: node --test scripts/audit-recipe-expansion.test.cjs
       - name: Show audit totals

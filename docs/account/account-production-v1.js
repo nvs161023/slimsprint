@@ -182,7 +182,7 @@
      bound(id,generation,f);
      downloadJSON(data,'SlimSprint-'+data.exportedAt.slice(0,10)+'.json');
     },
-    healthChanged(changed){bound(id,generation,f);healthChanged=changed===true;},
+    healthChanged(changed){bound(id,generation,f);healthChanged=changed===true;if(healthChanged)healthReviewRequired=true;},
     replace(result){bound(id,generation,f);if(healthChanged)throw Error('Для указанных условий автоматическая программа не предусмотрена. Закройте кабинет и обратитесь к специалисту.');initial=structuredClone(checkWorkspace(result,id));watchFrame(frame);frame.contentWindow.location.reload();}
    });
   }

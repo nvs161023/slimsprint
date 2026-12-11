@@ -1,0 +1,29 @@
+name: Production automatic private workspace checks
+on:
+  push:
+    branches: ['release/prod-auto-workspace']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/release/prod-auto-workspace' || github.head_ref == 'release/prod-auto-workspace'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check docs/account/account-production-v1.js
+          node --check docs/account/workspace/private-loader-v1.js
+          node --test scripts/legal-readiness.test.cjs
+          test ! -d docs/dev/menu
+          test -z "$(find docs/account -type f -name 'recipe-*.webp' -print)"
+      - name: Fetch pinned source for browser fixture only (never publish)
+        run: git fetch --no-tags --depth=1 origin e8a7a7dbcb4c445205f0025e31bdbced032ed4fe
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/prod-auto-workspace-browser.test.cjs

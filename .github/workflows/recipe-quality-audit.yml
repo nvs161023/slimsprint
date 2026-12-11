@@ -28,7 +28,7 @@ jobs:
       - name: Compare all recipe photos
         run: |
           python scripts/audit-recipe-photos.py > "$RUNNER_TEMP/recipe-photo-audit.json"
-          python -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/recipe-photo-audit.json")); print(json.dumps({**r,"similar_pairs":r["similar_pairs"][:30],"similar_pair_count":len(r["similar_pairs"])},ensure_ascii=False))'
+          python -c 'import json,os; r=json.load(open(os.environ["RUNNER_TEMP"]+"/recipe-photo-audit.json")); print(json.dumps({**r,"similar_pairs":r["similar_pairs"][:30],"similar_pair_count":len(r["similar_pairs"]),"reviewed_pair_count":len(r["reviewed_similar_pairs"]),"unresolved_pair_count":len(r["unresolved_similar_pairs"])},ensure_ascii=False))'
       - name: Prepare visual review sheets
         run: python scripts/build-photo-review-sheets.py "$RUNNER_TEMP/photo-review"
       - uses: actions/upload-artifact@v4

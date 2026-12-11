@@ -1,14 +1,14 @@
 name: Production automatic private workspace checks
 on:
   push:
-    branches: ['release/prod-auto-workspace']
+    branches: ['fix/prod-profile-preference-ux']
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   checks:
-    if: github.ref == 'refs/heads/release/prod-auto-workspace' || github.head_ref == 'release/prod-auto-workspace'
+    if: github.ref == 'refs/heads/fix/prod-profile-preference-ux' || github.head_ref == 'fix/prod-profile-preference-ux'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -17,8 +17,8 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          node --check docs/account/account-production-v1.js
-          node --check docs/account/workspace/private-loader-v1.js
+          node --check docs/account/account-production-v2.js
+          node --check docs/account/workspace/private-loader-v2.js
           node --test scripts/legal-readiness.test.cjs
           test "$(find docs/dev/menu -type f | wc -l)" -eq 1
           test "$(wc -c < docs/dev/menu/index.html)" -lt 1024

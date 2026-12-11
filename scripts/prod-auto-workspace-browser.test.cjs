@@ -64,6 +64,22 @@ async function ready(page){
    assert.ok(f.calls.some(c=>c.path==='/workspace'));
    assert.ok(f.calls.some(c=>c.path==='/content'&&c.file==='index.html'));
    assert.ok(f.calls.filter(c=>c.path==='/content').every(c=>c.account===account.id));
+   assert.equal(await frame.getByRole('button',{name:'Скачать профиль, меню и дневник',exact:true}).count(),0);
+   await frame.locator('[data-tab=menu]').click();
+   await frame.locator('#menuSettings').evaluate(el=>el.open=true);
+   await frame.locator('#maxCook').selectOption('999');
+   const dairy=frame.getByRole('checkbox',{name:'Творог и йогурт',exact:true});
+   const duck=frame.getByRole('checkbox',{name:'Утка',exact:true});
+   const pork=frame.getByRole('checkbox',{name:'Свинина',exact:true});
+   const count=async checkbox=>checkbox.locator('..').locator('.pref-count').textContent();
+   assert.equal(await count(dairy),'117');assert.equal(await count(duck),'нет рецептов');assert.equal(await duck.isDisabled(),true);
+   await frame.locator('#excludeGroups label').filter({hasText:'Молочные продукты'}).locator('input').check();
+   assert.equal(await count(dairy),'исключено');assert.equal(await dairy.isDisabled(),true);
+   await frame.locator('#maxCook').selectOption('30');assert.equal(await count(pork),'дольше 30 мин');assert.equal(await pork.isDisabled(),true);
+   await frame.locator('#maxCook').selectOption('999');assert.equal(await pork.isEnabled(),true);
+   await frame.locator('#excludeGroups label').filter({hasText:'Молочные продукты'}).locator('input').uncheck();
+   assert.equal(await count(dairy),'117');assert.equal(await dairy.isEnabled(),true);
+   console.log('Profile export removed from everyday view; missing recipes, excluded ingredients and time filters are distinguished.');
    await frame.locator('[data-tab=library]').click();
    await frame.locator('.library-card').first().waitFor();
    const photo=frame.locator('.library-photo').first();await photo.scrollIntoViewIfNeeded();
@@ -112,7 +128,7 @@ async function ready(page){
    await f.page.locator('#loginForm input[name=email]').fill(account.email);
    await f.page.locator('#loginForm input[name=password]').fill('v7m2k9');
    await f.page.locator('#loginForm button[type=submit]').click();await ready(f.page);
-   await f.page.locator('#closeWorkspace').click();await f.page.locator('#logout').click();
+   await f.page.locator('#closeWorkspace').click();assert.equal(await f.page.locator('#downloadAccountData').count(),1);await f.page.locator('#logout').click();
    await f.page.locator('#loginForm').waitFor();assert.equal(await f.page.locator('iframe').count(),0);
    console.log('Manual login auto-opens full workspace, logout removes it.');
   }finally{await f.context.close();}

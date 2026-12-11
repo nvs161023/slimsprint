@@ -66,3 +66,25 @@ test('reviewed instructions render all 50 recipes at six portion scales without 
  assert.match(R.instructions(batch.find(x=>x.recipe.id===1126).recipe,.4).steps[0].text,/корица.*щепотка/);
  console.log('Validated '+batch.length*6+' recipe and portion combinations, '+liquids+' liquid declarations');
 });
+
+test('expanded menu preview and backend lookup agree; new recipes respect cooking and exclusion filters',()=>{
+ const {loadWave,preview,photoGate}=require('./preview-recipe-expansion.cjs');
+ const wave=loadWave(),p=preview(wave),a=p.api;
+ assert.equal(p.data.recipes.length,1148);assert.equal(Object.keys(p.server).length,1148);
+ for(const {recipe:r} of wave.candidates){
+  const n=a.nutrition(r);assert.ok(Math.abs(n.k-p.server[r.id].kcal)<1e-7,r.n);
+  assert.equal(a.batchLimit(r),1,r.n);
+  assert.ok(a.eligible(r.type,[]).some(x=>x.id===r.id),r.n);
+  for(const [id] of r.ingredients)assert.ok(!a.eligible(r.type,[id]).some(x=>x.id===r.id),r.n);
+ }
+ // Test all eating modes with real menu planner, not a mock replacement.
+ for(const m of [3,4,5,6]){
+  const days=a.plan(2000,m,[171287,323604,323697,172191],[],0,6,2,[],'mixed','second',30,'normal',{},'1');
+  assert.equal(days.length,7);
+  for(const row of days){assert.equal(row.length,m);for(const x of row){if(x.free)continue;assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>![171287,323604,323697,172191].includes(id)));assert.ok(x.scale>=.4&&x.scale<=2);}}
+ }
+ const gate=photoGate(wave);
+ assert.equal(gate.approved.length+gate.pending.length,50);
+ assert.equal(gate.ready,gate.approved.length===50);
+ console.log('Expanded preview: '+p.data.recipes.length+' recipes and '+Object.keys(p.server).length+' validation records; photos approved '+gate.approved.length+'/50.');
+});

@@ -43,6 +43,8 @@ jobs:
         run: node --test scripts/audit-recipe-expansion.test.cjs
       - name: Validate 111 corrected recipes and combined preview
         run: node --test scripts/audit-recipe-corrections.test.cjs
+      - name: Validate all expansion waves toward 1500 recipes
+        run: node --test scripts/audit-recipe-growth.test.cjs
       - name: Validate replacement photo briefs
         run: node --test scripts/audit-recipe-replacement-photos.test.cjs
       - name: Screen replacement and expansion photos together

@@ -26,5 +26,7 @@ jobs:
         if: always()
         with:
           name: launch-consolidated-candidate
-          path: nutrition/launch-consolidated-candidate.json
+          path: |
+            nutrition/launch-consolidated-candidate.json
+            nutrition/launch-photo-queue.json
           retention-days: 7

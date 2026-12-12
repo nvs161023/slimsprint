@@ -1,0 +1,30 @@
+name: Launch catalog completeness
+on:
+  push:
+    branches:
+      - recipe-quality-audit-1105
+    paths:
+      - 'nutrition/**'
+      - 'scripts/consolidate-launch-catalog.cjs'
+      - '.github/workflows/launch-catalog-completeness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Consolidate and verify
+        run: node scripts/consolidate-launch-catalog.cjs --write
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-consolidated-candidate
+          path: nutrition/launch-consolidated-candidate.json
+          retention-days: 7

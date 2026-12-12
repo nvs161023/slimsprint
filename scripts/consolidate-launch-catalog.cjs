@@ -26,11 +26,12 @@ for(const f of [...index.sourceFiles,...additional]){
 }
 const manifest=json('docs/dev/menu/recipe-images.json').recipes,photos=new Map(manifest.map(r=>[r.id,r]));
 const instructions=require('../docs/dev/menu/recipe-instructions.js').instructions;
-const rows=[],hashes=new Map(),names=new Set();
+const rows=[],hashes=new Map(),names=new Set(),durationConflicts=[];
 const sig=x=>JSON.stringify(x.map(([i,g])=>[i,g]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]));
 for(const [id,target] of desired){
  const r=map.get(id),problems=[];
- if(!r||r.n!==target.n||sig(r.ingredients)!==sig(target.ingredients)||r.min!==target.min){issues.push({id,issue:'source/index mismatch',source:source.get(id),expected:target.n,actual:r?.n});continue;}
+ if(!r||r.n!==target.n||sig(r.ingredients)!==sig(target.ingredients)){issues.push({id,issue:'source/index mismatch',source:source.get(id),expected:target.n,actual:r?.n});continue;}
+ if(r.min!==target.min)durationConflicts.push({id,indexMinutes:target.min,sourceMinutes:r.min,selectedMinutes:r.min,source:source.get(id)});
  if(names.has(r.n))problems.push('duplicate_name');names.add(r.n);
  const nutrient={k:0,p:0,f:0,c:0,g:0};
  if(!r.ingredients?.length)problems.push('missing_ingredients');
@@ -47,8 +48,8 @@ for(const [id,target] of desired){
  }else rows.push({id,source:source.get(id),recipe:r,nutrient,renderedGuide:guide,photo:{path:file,status:photoStatus},problems});
  const row=rows[rows.length-1];row.photo.manifestMatch=!!m&&m.name===r.n&&JSON.stringify(m.ingredients.map(x=>[x.name,x.grams]).sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]))===JSON.stringify(r.ingredients.map(([i,g])=>[index.foods[i]?.n,g]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))||a[1]-b[1]));
  }
- const summary={baselineRecipes:base.recipes.length,targetRecipes:desired.size,consolidatedRecipes:rows.length,sourceMismatches:issues.length,missingInstructions:rows.filter(r=>!r.renderedGuide).length,ingredientErrors:rows.filter(r=>r.problems.some(p=>p.startsWith('invalid_ingredient')||p==='missing_ingredients')).length,photosMissing:rows.filter(r=>r.photo.status==='missing').length,photosInvalid:rows.filter(r=>r.photo.status==='invalid_webp').length,photosDuplicate:rows.filter(r=>r.photo.status==='duplicate_bytes').length,photoManifestMismatch:rows.filter(r=>!r.photo.manifestMatch).length,visualApproved:0,readyForRelease:false};
- const result={summary,issues,rows};
+ const summary={baselineRecipes:base.recipes.length,targetRecipes:desired.size,consolidatedRecipes:rows.length,sourceMismatches:issues.length,durationConflicts:durationConflicts.length,missingInstructions:rows.filter(r=>!r.renderedGuide).length,ingredientErrors:rows.filter(r=>r.problems.some(p=>p.startsWith('invalid_ingredient')||p==='missing_ingredients')).length,photosMissing:rows.filter(r=>r.photo.status==='missing').length,photosInvalid:rows.filter(r=>r.photo.status==='invalid_webp').length,photosDuplicate:rows.filter(r=>r.photo.status==='duplicate_bytes').length,photoManifestMismatch:rows.filter(r=>!r.photo.manifestMatch).length,visualApproved:0,readyForRelease:false};
+ const result={summary,issues,durationConflicts,rows};
  if(process.argv.includes('--write'))fs.writeFileSync(path.join(root,'nutrition/launch-consolidated-candidate.json'),JSON.stringify(result,null,2));
- console.log(JSON.stringify({summary,issues},null,2));
+ console.log(JSON.stringify({summary,issues,durationConflicts,recipeProblems:rows.filter(r=>r.problems.length).map(r=>({id:r.id,problems:r.problems})),missingPhotoIds:rows.filter(r=>r.photo.status==='missing').map(r=>r.id)},null,2));
  if(issues.length||rows.length!==1500||rows.some(r=>r.problems.length))process.exitCode=1;

@@ -140,12 +140,12 @@
       "preparation": "Залейте хлопья 160 мл воды на порцию, варите 5–7 минут. Промойте шпинат и прогрейте на масле 2–3 минуты. Вмешайте шпинат в кашу, добавьте творог и нарезанный помидор.",
       "scene": "Готовое блюдо «Овсяная каша со шпинатом, творогом и помидором». Изобразить итог приготовления по инструкции, а не набор сырых ингредиентов. Одна порция завтрака, с фактической формой и текстурой по инструкции. Никаких дополнительных продуктов, зелени, соусов или декора, если их нет в составе.",
       "review": {
-        "status": "pending",
-        "sha256": null,
-        "origin": null,
-        "reviewer": null,
-        "reviewedAt": null,
-        "recipeMatch": null
+        "status": "approved",
+        "sha256": "8926c200265a816a289157ae59348fc0dbb33caa81dd472d8a8244ab6837853b",
+        "origin": "AI-generated illustration; OpenAI imagegen, independent generation for recipe 141",
+        "reviewer": "Codex (AI visual review)",
+        "reviewedAt": "2026-12-12T00:12:57+00:00",
+        "recipeMatch": true
       }
     },
     {

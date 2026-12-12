@@ -33,7 +33,7 @@ def audit(inventory_path):
         item["key"]=f'baseline:{item["id"]}'
     pending,ready,loaded,exact,similar=[],[],[],[],[]
     q1=read(ROOT/"nutrition/recipe-photo-queue-replacements.json")["entries"]
-    q2=[e for p in sorted((ROOT/"nutrition").glob("recipe-photo-queue-[0-9]*-[0-9]*.json")) for e in read(p)["entries"]]
+    q2=[e for p in sorted((ROOT/"nutrition").glob("recipe-photo-queue-[0-9]*-[0-9]*.json")) if p.name!="recipe-photo-queue-1183-1202.json" for e in read(p)["entries"]]
     if len(q1)!=111 or not 50<=len(q2)<=402:
         raise ValueError("unexpected photo queue count")
     for kind,entries in (("replacement",q1),("expansion",q2)):

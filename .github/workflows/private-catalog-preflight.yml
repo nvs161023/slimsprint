@@ -1,0 +1,41 @@
+name: Private launch catalog preflight (read only)
+on:
+  push:
+    branches:
+      - release/slimsprint-launch-ready
+    paths:
+      - 'scripts/check-launch-catalog-integration.cjs'
+      - 'backend/smart-cooking/**'
+      - '.github/workflows/private-catalog-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3bcd3a84cc445b14aa86efb8c2f8236826f5042d
+          path: recipe-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild frozen 1500-recipe candidate
+        working-directory: recipe-source
+        run: |
+          node scripts/consolidate-launch-catalog.cjs --write
+          node --test scripts/launch-planner.test.cjs
+      - name: Validate expanded catalog in protected account candidate
+        run: |
+          node --test backend/smart-cooking/core.test.js
+          node scripts/check-launch-catalog-integration.cjs recipe-source
+      - name: Keep public website untouched
+        run: |
+          test "$(find docs/dev/menu -type f | wc -l)" -eq 1
+          test "$(wc -c < docs/dev/menu/index.html)" -lt 1024

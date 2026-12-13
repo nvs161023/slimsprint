@@ -32,3 +32,19 @@ test('optional meal planning settings validate favorites, occupied slots and hou
  delete state.favorites;state.plans[4].pins=['3/0'];assert.equal(validState(state),false);
  state.plans[4].pins=[];state.plans[4].people=0;assert.equal(validState(state),false);
 });
+
+test('catalog-bound validation permits real expanded IDs and rejects holes in the catalog',()=>{
+ const {createCatalogValidator,validState}=require('./core');
+ const v=createCatalogValidator({1:{},1104:{},1105:{},1506:{}}),state=structuredClone(s);
+ state.plans[4]={k:1900,m:3,days:Array.from({length:2},()=>[{id:1105,scale:1},{id:1,scale:1},{id:1506,scale:1}])};
+ state.favorites=[1506];state.ratings[1105]=5;
+ const key=JSON.stringify([4,0,1,2,1506,1,2]);state.prepared[key]={at:'2026-12-01T10:00:00Z'};
+ assert.equal(validState(state),false);assert.equal(v(state),true);
+ for(const invalid of [1106,1507,0]){
+  const copy=structuredClone(state);copy.plans[4].days[0][0].id=invalid;assert.equal(v(copy),false);
+  const favorite=structuredClone(state);favorite.favorites=[invalid];assert.equal(v(favorite),false);
+  const rated=structuredClone(state);rated.ratings[invalid]=4;assert.equal(v(rated),false);
+  const batch=structuredClone(state);batch.prepared[JSON.stringify([4,0,1,1,invalid,1,2])]={at:'2026-12-01T10:00:00Z'};assert.equal(v(batch),false);
+ }
+ assert.throws(()=>createCatalogValidator({'01':{}}));assert.throws(()=>createCatalogValidator({}));
+});

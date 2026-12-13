@@ -1,7 +1,39 @@
 'use strict';
 const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {gzipSync}=require('node:zlib');const {chromium}=require('playwright');const {createHandler}=require('../backend/account/auth/core');const {validState}=require('../backend/smart-cooking/core');
 // Independent expectation from the static catalog, including all dairy ingredients.
-const recipeCatalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/dev/menu/index.html'),'utf8').match(/const DATA=(\{.*?\});/s)[1]);
+function readServedRecipeCatalog(){
+ const dir=path.join(__dirname,'../docs/dev/menu');
+ let source=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+ // Stage CI builds the content-addressed workspace before running this test.
+ // Read exactly the bundle selected by the page, not an arbitrary stale file.
+ const manifests=[...source.matchAll(/<script type="application\/json" id="workspace-assets">([^<]+)<\/script>/g)];
+ assert.ok(manifests.length<=1,'Duplicate workspace asset manifests');
+ if(manifests.length){
+  const assets=JSON.parse(manifests[0][1]);
+  assert.ok(Array.isArray(assets),'Invalid workspace asset list');
+  const bundles=assets.filter(n=>typeof n==='string'&&/^\.\/workspace-bundle\.[a-f0-9]{16}\.js$/.test(n));
+  assert.equal(bundles.length,1,'Expected one active workspace bundle');
+  const name=bundles[0].slice(2),bytes=fs.readFileSync(path.join(dir,name));
+  const digest=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,16);
+  assert.equal(name,'workspace-bundle.'+digest+'.js','Workspace bundle integrity mismatch');
+  source=bytes.toString('utf8');
+ }
+ const marker='const DATA=',start=source.indexOf(marker)+marker.length;
+ assert.ok(start>=marker.length&&source[start]==='{','Recipe catalog not found in served workspace');
+ let depth=0,quote=false,escaped=false,end=-1;
+ for(let i=start;i<source.length;i++){
+  const c=source[i];
+  if(quote){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quote=false;}
+  else if(c==='"')quote=true;
+  else if(c==='{')depth++;
+  else if(c==='}'&&--depth===0){end=i+1;break;}
+ }
+ assert.ok(end>start,'Unterminated recipe catalog');
+ const data=JSON.parse(source.slice(start,end));
+ assert.ok(Array.isArray(data.recipes)&&data.recipes.length>0&&data.foods,'Invalid recipe catalog');
+ return data;
+}
+const recipeCatalog=readServedRecipeCatalog();
 const dairyIds=new Set([9000001,9000002,9000003,170886,172217,328841,329370,330137,330415,746766,325036,173420,173414,171241,171251,173418,173435,170859,171257,171267,173432,171284,173430]);
 const expectedDairyFreeSoups=recipeCatalog.recipes.filter(r=>r.type==='main'&&r.course==='soup'&&r.min<=30&&!r.ingredients.some(([id])=>dairyIds.has(id))).length;
 assert.ok(expectedDairyFreeSoups>0);

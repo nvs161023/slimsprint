@@ -19,7 +19,7 @@ jobs:
           node-version: '22'
       - name: Protected account and server regression tests
         run: |
-          node --test backend/account/payment-core.test.js backend/account/auth/core.test.js backend/account/auth/notifications.test.js backend/account/auth/private-content.test.js backend/account/auth/live-payments.test.js backend/smart-cooking/core.test.js scripts/legal-readiness.test.cjs
+          node --test backend/account/auth/catalog-version.test.js backend/account/payment-core.test.js backend/account/auth/core.test.js backend/account/auth/notifications.test.js backend/account/auth/private-content.test.js backend/account/auth/live-payments.test.js backend/smart-cooking/core.test.js scripts/legal-readiness.test.cjs
       - name: Preserve public and private content boundary
         run: |
           node --check docs/account/account-production-v2.js

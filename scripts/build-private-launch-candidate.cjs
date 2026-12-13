@@ -22,7 +22,10 @@ function add(name,bytes){assert.ok(bytes.length>0&&bytes.length<=maxBytes,name+'
 pieces.forEach((name,i)=>add(name,parts[i]));assert.ok(Buffer.concat(parts).equals(runtime));
 for(const name of ['account-workspace.css','smart-cooking.js','recipe-instructions.js','smart-cooking-sync.js','reminders-core.js','account-workspace.js']){
  let s=read(path.join(dir,name));
- if(name==='smart-cooking.js')s=exact(s,'id=>Number.isInteger(id)&&id>=1&&id<=1104','id=>new Set('+JSON.stringify(ids)+').has(id)');
+ if(name==='smart-cooking.js'){
+  s=exact(s,'  function normalizeState(x) {','  const knownRecipeIds=new Set('+JSON.stringify(ids)+');\n  function normalizeState(x) {');
+  s=exact(s,'id=>Number.isInteger(id)&&id>=1&&id<=1104','id=>knownRecipeIds.has(id)');
+ }
  if(name==='recipe-instructions.js'){
   assert.ok(s.includes('function ingredientMeasure(')&&s.includes('return {instructions,ingredientMeasure,scaleServingLiquids};'));
   s=exact(s,"const grams=n=>Math.round(n*10)/10+' г';","const grams=ingredientGrams;");

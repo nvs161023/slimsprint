@@ -64,12 +64,14 @@ async function ready(page){
    assert.ok(f.calls.some(c=>c.file==='index.part-1.html'));
    assert.ok(f.calls.some(c=>c.file==='index.part-2.html'));
    assert.ok(!f.calls.some(c=>c.file==='index.html'));
-   assert.equal(await frame.locator('html').evaluate(()=>DATA.recipes.length),1500);
    await frame.locator('[data-tab=library]').click();
+   assert.equal((await frame.locator('#libraryTotal').textContent()).trim(),'1500');
+   assert.match(await frame.locator('#libraryResults').textContent(),/^Найдено: 1500$/);
    const card=frame.locator('.library-card[data-recipe-id="1506"]');await card.waitFor();await card.locator('summary').first().click();
+   const savedResponse=f.page.waitForResponse(r=>{const req=r.request();return new URL(r.url()).pathname==='/workspace'&&req.method()==='PUT'&&req.postDataJSON()?.workspace?.diary?.favorites?.includes(1506);},{timeout:20000});
    await card.getByRole('button',{name:'В избранное',exact:true}).click();
-   await f.page.waitForFunction(()=>document.querySelector('iframe').contentDocument.querySelector('.library-card[data-recipe-id="1506"] button[aria-pressed="true"]'));
-   await f.page.waitForTimeout(1200);
+   await card.getByRole('button',{name:'Убрать из избранного',exact:true}).waitFor();
+   assert.equal((await savedResponse).status(),200,'Server did not confirm favorite save');
    assert.ok(f.stored()?.diary?.favorites?.includes(1506),'New ID not saved by candidate server');
    await f.page.reload();frame=await ready(f.page);
    await frame.locator('[data-tab=library]').click();await frame.locator('#libraryFavorites').check();

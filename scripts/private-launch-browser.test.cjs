@@ -71,7 +71,7 @@ async function ready(page){
  const root=path.resolve(process.argv[3]),{catalog}=require(path.join(root,'scripts/audit-recipe-quality.cjs')),{preview}=require(path.join(root,'scripts/preview-recipe-expansion.cjs'));
  const old=preview({baseline:catalog(),candidates:[]});
  for(const m of [3,4,5,6]){
-  const days=old.api.plan(2000,m,[],[],0,6,2,[],'mixed','second',999,'normal',{},'1');
+  const days=JSON.parse(JSON.stringify(old.api.plan(2000,m,[],[],0,6,2,[],'mixed','second',999,'normal',{},'1')));
   const workspace={profile:null,startDate:'2026-12-01',diary:{...structuredClone(saved.diary),plans:{0:{k:2000,m,blocked:[],pref:'',freeDay:6,freeSlot:2,days:days.map(row=>row.map(x=>x.free?{free:true,k:x.k}:{id:x.recipe.id,scale:x.scale}))}}}};
   const api=service(workspace),before=await api.call('GET','/workspace'),view=JSON.parse(before.body);
   assert.equal(before.statusCode,200);assert.equal(view.catalogRelease,LEGACY_RELEASE);assert.deepEqual(view.workspace,workspace);

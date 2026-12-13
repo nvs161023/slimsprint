@@ -6,6 +6,8 @@ on:
     paths:
       - 'scripts/check-launch-catalog-integration.cjs'
       - 'scripts/build-private-launch-candidate.cjs'
+      - 'scripts/preserve-legacy-catalog.cjs'
+      - 'backend/account/auth/catalog-version.js'
       - 'scripts/private-launch-browser.test.cjs'
       - 'backend/smart-cooking/**'
       - '.github/workflows/private-catalog-preflight.yml'
@@ -39,6 +41,8 @@ jobs:
           node scripts/check-launch-catalog-integration.cjs recipe-source
       - name: Build private split candidate outside repository
         run: node scripts/build-private-launch-candidate.cjs recipe-source "$RUNNER_TEMP/ss-private-candidate"
+      - name: Fetch immutable legacy workspace for regression only
+        run: git fetch --no-tags --depth=1 origin e8a7a7dbcb4c445205f0025e31bdbced032ed4fe
       - name: Test full private workspace in Chromium (mock cloud)
         run: |
           npm install --no-save playwright@1.58.2

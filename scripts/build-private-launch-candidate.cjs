@@ -62,5 +62,6 @@ const SC=require(path.join(workspace,'smart-cooking.js'));assert.deepEqual(SC.no
 const check=require(path.join(backend,'smart-cooking/core.js')).createCatalogValidator(catalog);
 assert.ok(check({version:2,plans:{},checks:{},ratings:{1506:5},prepared:{},pantry:{},purchased:{},purchases:{},weights:[],favorites:[1506]}));
 assert.equal(fs.readdirSync(path.join(docs,'dev/menu')).length,1);
-const result={releaseId,recipes:ids.length,clientHtmlBytes:runtime.length,protectedPartBytes:parts.map(x=>x.length),maxBytes,missingPhotos:report.summary.photosMissing,visualApproved:report.summary.visualApproved,readyForRelease:false,manifest};
+const catalogVersions=require('./preserve-legacy-catalog.cjs')(root,out,releaseId);
+const result={releaseId,catalogVersions,recipes:ids.length,clientHtmlBytes:runtime.length,protectedPartBytes:parts.map(x=>x.length),maxBytes,missingPhotos:report.summary.photosMissing,visualApproved:report.summary.visualApproved,readyForRelease:false,manifest};
 fs.writeFileSync(path.join(out,'candidate-report.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));

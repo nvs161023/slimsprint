@@ -2,6 +2,7 @@
 const {createHandler,emailOf}=require('./core');
 const notifications=require('./notifications');
 const {configFromEnv}=require('./payments');
+const {liveConfigFromEnv}=require('./live-payments');
 const {createRepository}=require('./ydb');
 const {readPrivateContent}=require('./private-content');
 // The deployment bundle copies the existing validator; development uses its source unchanged.
@@ -22,7 +23,7 @@ exports.handler=async (event,context)=>{
     requestHandler:{connectionTimeout:3000,requestTimeout:5000}});
    const repo=createRepository({client,table:YDB_ACCOUNT_TABLE,GetItemCommand,PutItemCommand});repository=repo;
    scheduler=ACCOUNT_DEMO==='1'&&ACCOUNT_ORIGIN==='https://stage.slimsprint.ru'?()=>notifications.tick({repo,mailer,demo:true,emailOf}):null;
-   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',testPaymentConfig:configFromEnv(process.env),readContent:ACCOUNT_ORIGIN==='https://slimsprint.ru'&&ACCOUNT_DEMO!=='1'?readPrivateContent:null,onMailError:()=>console.error('Account mail enqueue failed')});
+   handler=createHandler({repo,mailer,validDiary:diaryValidator(),secret:ACCOUNT_KEY_SECRET,origin:ACCOUNT_ORIGIN,demo:ACCOUNT_DEMO==='1',testPaymentConfig:configFromEnv(process.env),livePaymentConfig:liveConfigFromEnv(process.env),readContent:ACCOUNT_ORIGIN==='https://slimsprint.ru'&&ACCOUNT_DEMO!=='1'?readPrivateContent:null,onMailError:()=>console.error('Account mail enqueue failed')});
   }
   if(scheduler&&!notifications.isHttp(event))return notifications.runTimer({repo:repository,event,tick:scheduler});
   return repository.withinBudget(()=>handler(event,context));

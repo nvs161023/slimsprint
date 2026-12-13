@@ -2,8 +2,8 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const {createHandler,hashPassword,verifyPassword,validWorkspace}=require('./core');const {createRepository}=require('./ydb');const {validState}=require('../../smart-cooking/core');
 const SECRET='unit-only-not-deployment-secret-123456';const ORIGIN='https://stage.slimsprint.ru';const PW='unique pass phrase!';
 function memoryRepo(){const rows=new Map();return {rows,async get(key){return structuredClone(rows.get(key)||null)},async cas(key,version,value){if((rows.get(key)?.version||0)!==version)return false;rows.set(key,{version:version+1,value:structuredClone(value)});return true;}};}
-function fixture(demo=true,testPaymentConfig=null){const repo=memoryRepo(),mail=[];let clock=1700000000000;const handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:SECRET,origin:ORIGIN,demo,testPaymentConfig,now:()=>clock});
- const call=async(method,path,body,cookie,account,headers={})=>{const r=await handler({httpMethod:method,path,headers:{Origin:ORIGIN,'X-SS-Request':'1',...(body?{'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{}),...(account?{'X-SS-Account':account}:{}),...headers},requestContext:{identity:{sourceIp:'192.0.2.1'}},body:body&&JSON.stringify(body)});return {...r,data:JSON.parse(r.body),cookie:r.headers['Set-Cookie']?.split(';')[0]};};
+function fixture(demo=true,testPaymentConfig=null,livePaymentConfig=null,origin=ORIGIN){const repo=memoryRepo(),mail=[];let clock=1700000000000;const handler=createHandler({repo,mailer:{send:async m=>{if(!m.skip)mail.push(m)}},validDiary:validState,secret:SECRET,origin,demo,testPaymentConfig,livePaymentConfig,now:()=>clock});
+ const call=async(method,path,body,cookie,account,headers={})=>{const r=await handler({httpMethod:method,path,headers:{Origin:origin,'X-SS-Request':'1',...(body?{'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{}),...(account?{'X-SS-Account':account}:{}),...headers},requestContext:{identity:{sourceIp:'192.0.2.1'}},body:body&&JSON.stringify(body)});return {...r,data:JSON.parse(r.body),cookie:r.headers['Set-Cookie']?.split(';')[0]};};
  const challenge=()=>new URLSearchParams(new URL(mail.at(-1).link).hash.slice(1));
  async function register(email){assert.equal((await call('POST','/register',{email})).statusCode,202);const t=challenge().get('token');assert.equal((await call('POST','/verify',{email,token:t,password:PW})).statusCode,200);return await call('POST','/login',{email,password:PW});}
  return {repo,mail,call,challenge,register,handler,advance:n=>clock+=n};}
@@ -304,4 +304,53 @@ test('six-character password works, five characters and obvious guesses are reje
  const b=await f.call('POST','/login',{email,password:'r8t4n2'});assert.equal(b.statusCode,200);
  assert.equal((await f.call('POST','/logout',{},b.cookie,b.data.account.id)).statusCode,200);
  assert.equal((await f.call('GET','/session',null,b.cookie)).statusCode,401);
+});
+
+test('production account routes real payment only on production origin with explicit consent',async()=>{
+ const cfg={...payConfig,checkoutEnabled:true};
+ const f=fixture(false,null,cfg,'https://slimsprint.ru'),a=await f.register('live@example.test'),id=a.data.account.id;
+ assert.equal(a.data.account.workspaceAllowed,false);assert.equal(a.data.account.testPayment,undefined);
+ assert.equal(a.data.account.livePayment.status,'none');
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null,previousInvoice:null};
+ const start=await f.call('POST','/payment/checkout',ack,a.cookie,id);assert.equal(start.statusCode,200);assert.equal(start.data.test,false);
+ const invoice=start.data.invoice,marker='slimsprint-live-v1',sum='799.000000';
+ const result=await f.handler({httpMethod:'POST',path:'/payment/result',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({InvId:invoice,OutSum:sum,Shp_mode:marker,SignatureValue:signature([sum,invoice,cfg.password2,'Shp_mode='+marker].join(':'),'sha256')}).toString()});
+ assert.equal(result.statusCode,200);assert.equal(result.body,'OK'+invoice);
+ const session=await f.call('GET','/session',null,a.cookie,id);assert.equal(session.data.account.workspaceAllowed,true);assert.equal(session.data.account.livePayment.status,'paid');
+});
+test('confirmed internal refund updates session and workspace gate; client cannot submit refund evidence',async()=>{
+ const {createLivePayments}=require('./live-payments');
+ const cfg={...payConfig,checkoutEnabled:true},origin='https://slimsprint.ru',clock=1700000000000;
+ const f=fixture(false,null,cfg,origin),a=await f.register('refund@example.test'),id=a.data.account.id;
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null,previousInvoice:null};
+ const start=await f.call('POST','/payment/checkout',ack,a.cookie,id),invoice=start.data.invoice,marker='slimsprint-live-v1',sum='799.000000';
+ const result=await f.handler({httpMethod:'POST',path:'/payment/result',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({InvId:invoice,OutSum:sum,Shp_mode:marker,SignatureValue:signature([sum,invoice,cfg.password2,'Shp_mode='+marker].join(':'),'sha256')}).toString()});
+ assert.equal(result.statusCode,200);assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
+ const evidence={invoice,requestId:'11111111-2222-4333-8444-555555555555',decisionId:'22222222-3333-4444-8555-666666666666',operatorId:'operator-unit',amount:79900,terminateOrder:true,providerStatus:'finished',originalInvoiceVerified:true};
+ assert.equal((await f.call('POST','/payment/refund',evidence,a.cookie,id)).statusCode,404);
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
+ const internal=createLivePayments({repo:f.repo,config:cfg,origin,demo:false,now:()=>clock});
+ assert.equal((await internal.recordConfirmedRefund(evidence)).recorded,true);
+ const session=await f.call('GET','/session',null,a.cookie,id);
+ assert.equal(session.data.account.workspaceAllowed,false);assert.equal(session.data.account.livePayment.history[0].refundedAmount,79900);
+ assert.equal(session.data.account.livePayment.history[0].terminated,true);
+ assert.ok(!JSON.stringify(session.data).includes(evidence.requestId)&&!JSON.stringify(session.data).includes(evidence.operatorId));
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,403);
+ assert.equal((await f.call('PUT','/workspace',{account:id,revision:0,workspace:workspace()},a.cookie,id)).statusCode,403);
+});
+test('missing payment recovery is internal only; confirmed recovery grants access without exposing audit metadata',async()=>{
+ const {createLiveLedger}=require('./live-refund-ledger'),cfg={...payConfig,checkoutEnabled:true},origin='https://slimsprint.ru',clock=1700000000000;
+ const f=fixture(false,null,cfg,origin),a=await f.register('recovery@example.test'),id=a.data.account.id;
+ const ack={warningVersion:'live-payment-v1',acknowledged:true,previousPaidInvoice:null,previousInvoice:null};
+ const start=await f.call('POST','/payment/checkout',ack,a.cookie,id),invoice=start.data.invoice;
+ const e={invoice,decisionId:'22222222-3333-4444-8555-666666666666',operatorId:'operator-unit',providerConfirmed:true,cabinetVerified:true};
+ assert.equal((await f.call('POST','/payment/recover',e,a.cookie,id)).statusCode,404);
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,403);
+ const ledger=createLiveLedger({repo:f.repo,merchant:cfg.merchant,now:()=>clock});
+ const preview=await ledger.previewRecovery(e);assert.ok(preview.version);
+ assert.equal((await ledger.recoverConfirmedPayment(e,preview.version)).recorded,true);
+ const session=await f.call('GET','/session',null,a.cookie,id);assert.equal(session.data.account.workspaceAllowed,true);
+ assert.equal(session.data.account.livePayment.status,'paid');assert.equal(session.data.account.livePayment.history.length,1);
+ assert.ok(!JSON.stringify(session.data).includes(e.decisionId)&&!JSON.stringify(session.data).includes(e.operatorId));
+ assert.equal((await f.call('GET','/workspace',null,a.cookie,id)).statusCode,200);
 });

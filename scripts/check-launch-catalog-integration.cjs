@@ -51,6 +51,22 @@ try{
  const cookingSource=read(path.join(source,'docs/dev/menu/smart-cooking.js'));
  const runtimeBytes=Buffer.byteLength(runtime);
  const blockers=[];
+ const oldCatalog=json(path.join(root,'backend/account/auth/catalog.json'));
+ const oldIdsChanged=Object.entries(oldCatalog).filter(([id,r])=>{const n=server[id];return !n||Math.abs(n.kcal-r.kcal)>1e-4||JSON.stringify([...n.ingredients].sort((a,b)=>a-b))!==JSON.stringify([...r.ingredients].sort((a,b)=>a-b))||n.type!==r.type||JSON.stringify(n.mealTypes||[])!==JSON.stringify(r.mealTypes||[]);}).map(([id])=>Number(id));
+ // Existing plans and prepared history reference stable IDs and original nutrition.
+ // Do not silently overwrite old user history or weaken energy validation.
+ const oldData=JSON.parse(html.slice(start,end)),oldPreview=preview({baseline:oldData,candidates:[]});
+ const oldValidate=require(path.join(root,'backend/smart-cooking/core.js')).validState;
+ const oldWorkspaceCheck=require(path.join(root,'backend/account/auth/core.js')).validWorkspace;
+ const migrationScenarios=[];
+ for(const m of [3,4,5,6]){
+  const days=oldPreview.api.plan(2000,m,[],[],0,6,2,[],'mixed','second',999,'normal',{},'1');
+  const oldDiary={version:2,plans:{0:{k:2000,m,blocked:[],pref:'',freeDay:6,freeSlot:2,days:days.map(row=>row.map(x=>x.free?{free:true,k:x.k}:{id:x.recipe.id,scale:x.scale}))}},checks:{},ratings:{},prepared:{},pantry:{},purchased:{},purchases:{},weights:[],restrictions:[]};
+  const saved={startDate:'2026-12-01',profile:null,diary:oldDiary};
+  migrationScenarios.push({meals:m,validBefore:oldWorkspaceCheck(saved,oldValidate),validAfter:validWorkspace(saved,validate)});
+ }
+ if(oldIdsChanged.length)blockers.push('existing_workspace_catalog_migration_required');
+ console.log(JSON.stringify({existingCatalogCompatibility:{changedIds:oldIdsChanged.length,migrationScenarios}},null,2));
  if(runtimeBytes>MAX_BYTES)blockers.push('private_content_size_limit');
  if(cookingSource.includes('id<=1104'))blockers.push('client_favorites_legacy_id_limit');
  if(!instructionSource.includes("const grams=n=>Math.round(n*10)/10+' г';"))blockers.push('production_loader_instruction_patch_requires_update');

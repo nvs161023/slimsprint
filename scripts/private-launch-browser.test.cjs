@@ -74,7 +74,11 @@ async function ready(page){
    assert.equal((await savedResponse).status(),200,'Server did not confirm favorite save');
    assert.ok(f.stored()?.diary?.favorites?.includes(1506),'New ID not saved by candidate server');
    await f.page.reload();frame=await ready(f.page);
-   await frame.locator('[data-tab=library]').click();await frame.locator('#libraryFavorites').check();
+   await frame.locator('[data-tab=library]').click();
+   const filters=frame.locator('#libraryAdvancedFilters');
+   if(!(await filters.evaluate(el=>el.open)))await filters.locator('summary').click();
+   assert.ok(await frame.locator('#libraryFavorites').isVisible(),'Mobile library filters did not open');
+   await frame.locator('#libraryFavorites').check();
    const favorite=frame.locator('.library-card[data-recipe-id="1506"]');await favorite.waitFor();
    assert.equal(f.errors.length,0);
    console.log('Protected 1500-recipe workspace opens; new favorite saves and survives reload.');

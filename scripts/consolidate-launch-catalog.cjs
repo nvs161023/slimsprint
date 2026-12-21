@@ -55,4 +55,4 @@ for(const [id,target] of desired){
  if(process.argv.includes('--write'))fs.writeFileSync(path.join(root,'nutrition/launch-photo-queue.json'),JSON.stringify({summary:photoSummary,entries:photoQueue},null,2));
  if(process.argv.includes('--write'))fs.writeFileSync(path.join(root,'nutrition/launch-consolidated-candidate.json'),JSON.stringify(result,null,2));
  console.log(JSON.stringify({summary,photoSummary,issues,durationConflicts,recipeProblems:rows.filter(r=>r.problems.length).map(r=>({id:r.id,problems:r.problems})),missingPhotoIds:rows.filter(r=>r.photo.status==='missing').map(r=>r.id)},null,2));
- if(issues.length||rows.length!==1500||rows.some(r=>r.problems.length))process.exitCode=1;
+ if(issues.length||rows.length!==desired.size||desired.size<index.recipes.length||rows.some(r=>r.problems.length))process.exitCode=1;

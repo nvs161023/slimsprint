@@ -25,3 +25,17 @@ for(const m of [3,4,5,6])test('weekly menu '+m+' meals, egg exclusions and 30 mi
  assert.equal(days.length,7);
  for(const day of days){assert.equal(day.length,m);for(const x of day){if(x.free)continue;assert.ok(x.recipe.min<=30,'duration '+x.recipe.id);assert.ok(x.recipe.ingredients.every(([id])=>!blocked.includes(id)),'exclusion '+x.recipe.id);assert.ok(x.scale>=.4&&x.scale<=2,'scale '+x.recipe.id);}}
 });
+
+ // Capacity tests use synthetic copies only in memory; no duplicate dishes are published.
+ for(const size of [3000,5000])test('planner capacity '+size+' entries across all meal modes',()=>{
+ const expanded=recipes.slice();let next=Math.max(...recipes.map(r=>r.id))+1;
+ while(expanded.length<size){const r=recipes[(expanded.length-recipes.length)%recipes.length];expanded.push({...r,id:next++,n:r.n+' [capacity fixture '+next+']'});}
+ const p=preview({baseline:{recipes:expanded,foods:index.foods},candidates:[]});
+ assert.equal(Object.keys(p.server).length,expanded.length);
+ for(const m of [3,4,5,6]){
+ const blocked=[171287,323604,323697,172191];
+ const days=p.api.plan(2000,m,blocked,[],0,6,2,[],'mixed','second',30,'normal',{},'1');
+ assert.equal(days.length,7);
+ for(const day of days){assert.equal(day.length,m);for(const x of day){if(x.free)continue;assert.ok(x.recipe.min<=30);assert.ok(x.recipe.ingredients.every(([id])=>!blocked.includes(id)));assert.ok(x.scale>=.4&&x.scale<=2);assert.ok(p.server[x.recipe.id]);}}
+ }
+ });

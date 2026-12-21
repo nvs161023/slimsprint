@@ -41,6 +41,25 @@ for(const f of batchFiles){
   desired.set(r.id,r);map.set(r.id,r);source.set(r.id,'nutrition/recipefactory-batches/'+f);
  }
 }
+// Revision records are append-only and use optimistic concurrency on the prior recipe.
+const revisionDir=path.join(root,'nutrition','recipefactory-revisions');
+const revisionFiles=fs.existsSync(revisionDir)?fs.readdirSync(revisionDir).filter(f=>/^revision-\d{8}\.json$/.test(f)).sort():[];
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+const digest=v=>crypto.createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
+const revisionPhotos=new Map();
+for(const f of revisionFiles){
+ const batch=json('nutrition/recipefactory-revisions/'+f);
+ if(batch.schemaVersion!==1||!Array.isArray(batch.revisions)||!batch.revisions.length||batch.revisions.length>50)throw Error('Invalid revision batch '+f);
+ const seen=new Set();
+ for(const entry of batch.revisions){
+  const r=entry.recipe,prior=map.get(r?.id);
+  if(!prior||!desired.has(r.id)||seen.has(r.id)||entry.previousRecipeSha256!==digest(prior)||entry.recipeSha256!==digest(r))throw Error('Stale or conflicting revision '+f+' '+r?.id);
+  if(typeof r.n!=='string'||!r.n.trim()||!Array.isArray(r.ingredients)||!r.ingredients.length||new Set(r.ingredients.map(i=>i[0])).size!==r.ingredients.length||!['breakfast','main','snack'].includes(r.type)||(r.type==='main'&&!['soup','second'].includes(r.course))||typeof r.steps!=='string'||!r.steps.trim()||!Array.isArray(r.guide?.steps)||r.guide.steps.length<3||r.guide.quantityMode!=='per-serving-v1')throw Error('Invalid revision recipe '+r.id);
+  if(!/^[a-f0-9]{64}$/.test(entry.photoSha256??''))throw Error('Missing revision photo digest '+r.id);
+  seen.add(r.id);map.set(r.id,r);desired.set(r.id,r);source.set(r.id,'nutrition/recipefactory-revisions/'+f);
+  revisionPhotos.set(r.id,entry.photoSha256);
+ }
+}
 const manifest=json('docs/dev/menu/recipe-images.json').recipes,photos=new Map(manifest.map(r=>[r.id,r]));
 const instructions=require('../docs/dev/menu/recipe-instructions.js').instructions;
 const rows=[],hashes=new Map(),names=new Set(),durationConflicts=[];
@@ -65,6 +84,7 @@ for(const [id,target] of desired){
  }else rows.push({id,source:source.get(id),recipe:r,nutrient,renderedGuide:guide,photo:{path:file,status:photoStatus},problems});
  const row=rows[rows.length-1];row.photo.manifestMatch=!!m&&m.name===r.n&&JSON.stringify(m.ingredients.map(x=>[x.name,x.grams]).sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]))===JSON.stringify(r.ingredients.map(([i,g])=>[index.foods[i]?.n,g]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))||a[1]-b[1]));
  }
+ for(const row of rows)if(revisionPhotos.has(row.id)&&(row.photo.sha256!==revisionPhotos.get(row.id)||row.photo.status!=='visual_review_required'||!row.photo.manifestMatch))row.problems.push('revision_photo_mismatch');
  const summary={baselineRecipes:base.recipes.length,targetRecipes:desired.size,consolidatedRecipes:rows.length,sourceMismatches:issues.length,durationConflicts:durationConflicts.length,missingInstructions:rows.filter(r=>!r.renderedGuide).length,ingredientErrors:rows.filter(r=>r.problems.some(p=>p.startsWith('invalid_ingredient')||p==='missing_ingredients')).length,photosMissing:rows.filter(r=>r.photo.status==='missing').length,photosInvalid:rows.filter(r=>r.photo.status==='invalid_webp').length,photosDuplicate:rows.filter(r=>r.photo.status==='duplicate_bytes').length,photoManifestMismatch:rows.filter(r=>!r.photo.manifestMatch).length,visualApproved:0,readyForRelease:false};
  const photoQueue=rows.filter(r=>r.photo.status!=='visual_review_required'||!r.photo.manifestMatch).map(r=>({id:r.id,name:r.recipe.n,path:r.photo.path,reason:r.photo.status==='missing'?'missing_file':r.photo.status!=='visual_review_required'?r.photo.status:'existing_file_manifest_mismatch_review_first',ingredients:r.recipe.ingredients.map(([id,grams])=>({id,name:index.foods[id].n,grams})),steps:r.renderedGuide?.steps??[],review:{status:'pending'}}));
  const photoSummary={missing:photoQueue.filter(r=>r.reason==='missing_file').length,existingMismatch:photoQueue.filter(r=>r.reason==='existing_file_manifest_mismatch_review_first').length,existingManifestMatch:rows.filter(r=>r.photo.manifestMatch&&r.photo.status==='visual_review_required').length,other:photoQueue.filter(r=>!['missing_file','existing_file_manifest_mismatch_review_first'].includes(r.reason)).length};

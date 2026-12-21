@@ -6,6 +6,10 @@ on:
     paths:
       - 'nutrition/**'
       - 'scripts/consolidate-launch-catalog.cjs'
+      - 'scripts/launch-planner.test.cjs'
+      - 'scripts/build-recipefactory-catalog.cjs'
+      - 'scripts/preview-recipe-expansion.cjs'
+      - 'docs/dev/menu/**'
       - '.github/workflows/launch-catalog-completeness.yml'
   workflow_dispatch:
 permissions:
@@ -24,6 +28,8 @@ jobs:
         run: node scripts/consolidate-launch-catalog.cjs --write
       - name: Test consolidated catalog in actual menu planner
         run: node --test scripts/launch-planner.test.cjs
+      - name: Build paired catalog previews
+        run: node scripts/build-recipefactory-catalog.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -31,4 +37,5 @@ jobs:
           path: |
             nutrition/launch-consolidated-candidate.json
             nutrition/launch-photo-queue.json
+            nutrition/recipefactory-build/
           retention-days: 7

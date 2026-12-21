@@ -8,8 +8,10 @@ const report=JSON.parse(fs.readFileSync(path.join(root,'nutrition/launch-consoli
 const index=JSON.parse(fs.readFileSync(path.join(root,'nutrition/recipe-growth-index-1500-audit-v19.json'),'utf8'));
 const recipes=report.rows.map(r=>r.recipe);
 const p=preview({baseline:{recipes,foods:index.foods},candidates:[]}),a=p.api;
-test('exactly 1500 consistent client and server entries',()=>{
- assert.equal(recipes.length,1500);assert.equal(new Set(recipes.map(r=>r.id)).size,1500);assert.equal(Object.keys(p.server).length,1500);
+test('all catalog entries are consistent between client and server',()=>{
+ const expected=report.summary.targetRecipes;
+ assert.ok(Number.isSafeInteger(expected)&&expected>=index.recipes.length);assert.equal(recipes.length,expected);assert.equal(new Set(recipes.map(r=>r.id)).size,expected);assert.equal(Object.keys(p.server).length,expected);
+ const ids=new Set(recipes.map(r=>r.id));for(const r of index.recipes)assert.ok(ids.has(r.id),'missing baseline recipe '+r.id);
  for(const r of recipes){const n=a.nutrition(r);assert.ok(Math.abs(n.k-p.server[r.id].kcal)<1e-7,String(r.id));for(const key of ['k','p','f','c'])assert.ok(Number.isFinite(n[key]),r.id+' '+key);for(const [id] of r.ingredients)assert.ok(!a.eligible(r.type,[id]).some(x=>x.id===r.id),'excluded ingredient '+r.id+' '+id);}
 });
 test('instructions render for all recipes at supported portion scales',()=>{

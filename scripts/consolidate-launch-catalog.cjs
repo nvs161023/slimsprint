@@ -24,6 +24,23 @@ for(const f of [...index.sourceFiles,...additional]){
   if(additional.includes(f))desired.set(r.id,r);
  }
 }
+// Append immutable, reviewed expansion batches in numeric filename order.
+const batchDir=path.join(root,'nutrition','recipefactory-batches');
+const batchFiles=fs.existsSync(batchDir)?fs.readdirSync(batchDir).filter(f=>/^batch-\d{8}\.json$/.test(f)).sort():[];
+for(const f of batchFiles){
+ const batch=json('nutrition/recipefactory-batches/'+f);
+ if(batch.schemaVersion!==1||!Array.isArray(batch.recipes)||!batch.recipes.length||batch.recipes.length>50)throw Error('Invalid expansion batch '+f);
+ for(const [id,food] of Object.entries(batch.foods??{})){
+  if(!/^\d+$/.test(id)||!food||typeof food.n!=='string'||!food.n.trim()||!['k','p','f','c'].every(k=>Number.isFinite(food[k])&&food[k]>=0))throw Error('Invalid food '+id+' '+f);
+  if(index.foods[id]&&JSON.stringify(index.foods[id])!==JSON.stringify(food))throw Error('Existing food conflict '+id+' '+f);
+  index.foods[id]=food;
+ }
+ for(const r of batch.recipes){
+  if(!r||!Number.isSafeInteger(r.id)||r.id<=0||desired.has(r.id)||map.has(r.id)||typeof r.n!=='string'||!r.n.trim()||!Array.isArray(r.ingredients)||!r.ingredients.length||!['breakfast','main','snack'].includes(r.type)||(r.type==='main'&&!['soup','second'].includes(r.course))||typeof r.steps!=='string'||!r.steps.trim()||!Array.isArray(r.guide?.steps)||r.guide.steps.length<3||r.guide.quantityMode!=='per-serving-v1')throw Error('Invalid or conflicting expansion recipe '+r?.id+' '+f);
+  if(new Set(r.ingredients.map(i=>i[0])).size!==r.ingredients.length)throw Error('Repeated ingredient '+r.id);
+  desired.set(r.id,r);map.set(r.id,r);source.set(r.id,'nutrition/recipefactory-batches/'+f);
+ }
+}
 const manifest=json('docs/dev/menu/recipe-images.json').recipes,photos=new Map(manifest.map(r=>[r.id,r]));
 const instructions=require('../docs/dev/menu/recipe-instructions.js').instructions;
 const rows=[],hashes=new Map(),names=new Set(),durationConflicts=[];
@@ -51,7 +68,7 @@ for(const [id,target] of desired){
  const summary={baselineRecipes:base.recipes.length,targetRecipes:desired.size,consolidatedRecipes:rows.length,sourceMismatches:issues.length,durationConflicts:durationConflicts.length,missingInstructions:rows.filter(r=>!r.renderedGuide).length,ingredientErrors:rows.filter(r=>r.problems.some(p=>p.startsWith('invalid_ingredient')||p==='missing_ingredients')).length,photosMissing:rows.filter(r=>r.photo.status==='missing').length,photosInvalid:rows.filter(r=>r.photo.status==='invalid_webp').length,photosDuplicate:rows.filter(r=>r.photo.status==='duplicate_bytes').length,photoManifestMismatch:rows.filter(r=>!r.photo.manifestMatch).length,visualApproved:0,readyForRelease:false};
  const photoQueue=rows.filter(r=>r.photo.status!=='visual_review_required'||!r.photo.manifestMatch).map(r=>({id:r.id,name:r.recipe.n,path:r.photo.path,reason:r.photo.status==='missing'?'missing_file':r.photo.status!=='visual_review_required'?r.photo.status:'existing_file_manifest_mismatch_review_first',ingredients:r.recipe.ingredients.map(([id,grams])=>({id,name:index.foods[id].n,grams})),steps:r.renderedGuide?.steps??[],review:{status:'pending'}}));
  const photoSummary={missing:photoQueue.filter(r=>r.reason==='missing_file').length,existingMismatch:photoQueue.filter(r=>r.reason==='existing_file_manifest_mismatch_review_first').length,existingManifestMatch:rows.filter(r=>r.photo.manifestMatch&&r.photo.status==='visual_review_required').length,other:photoQueue.filter(r=>!['missing_file','existing_file_manifest_mismatch_review_first'].includes(r.reason)).length};
- const result={summary,issues,durationConflicts,rows,photoSummary};
+ const result={summary,issues,durationConflicts,rows,photoSummary,foods:index.foods};
  if(process.argv.includes('--write'))fs.writeFileSync(path.join(root,'nutrition/launch-photo-queue.json'),JSON.stringify({summary:photoSummary,entries:photoQueue},null,2));
  if(process.argv.includes('--write'))fs.writeFileSync(path.join(root,'nutrition/launch-consolidated-candidate.json'),JSON.stringify(result,null,2));
  console.log(JSON.stringify({summary,photoSummary,issues,durationConflicts,recipeProblems:rows.filter(r=>r.problems.length).map(r=>({id:r.id,problems:r.problems})),missingPhotoIds:rows.filter(r=>r.photo.status==='missing').map(r=>r.id)},null,2));

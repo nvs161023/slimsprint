@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..');
 const report=JSON.parse(fs.readFileSync(path.join(root,'nutrition/launch-consolidated-candidate.json'),'utf8'));
 const index=JSON.parse(fs.readFileSync(path.join(root,'nutrition/recipe-growth-index-1500-audit-v19.json'),'utf8'));
 const recipes=report.rows.map(r=>r.recipe);
-const p=preview({baseline:{recipes,foods:index.foods},candidates:[]}),a=p.api;
+const p=preview({baseline:{recipes,foods:report.foods??index.foods},candidates:[]}),a=p.api;
 test('all catalog entries are consistent between client and server',()=>{
  const expected=report.summary.targetRecipes;
  assert.ok(Number.isSafeInteger(expected)&&expected>=index.recipes.length);assert.equal(recipes.length,expected);assert.equal(new Set(recipes.map(r=>r.id)).size,expected);assert.equal(Object.keys(p.server).length,expected);
@@ -30,7 +30,7 @@ for(const m of [3,4,5,6])test('weekly menu '+m+' meals, egg exclusions and 30 mi
  for(const size of [3000,5000])test('planner capacity '+size+' entries across all meal modes',()=>{
  const expanded=recipes.slice();let next=Math.max(...recipes.map(r=>r.id))+1;
  while(expanded.length<size){const r=recipes[(expanded.length-recipes.length)%recipes.length];expanded.push({...r,id:next++,n:r.n+' [capacity fixture '+next+']'});}
- const p=preview({baseline:{recipes:expanded,foods:index.foods},candidates:[]});
+ const p=preview({baseline:{recipes:expanded,foods:report.foods??index.foods},candidates:[]});
  assert.equal(Object.keys(p.server).length,expanded.length);
  for(const m of [3,4,5,6]){
  const blocked=[171287,323604,323697,172191];
